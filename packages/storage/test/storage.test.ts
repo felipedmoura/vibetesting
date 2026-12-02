@@ -6,6 +6,7 @@ import {
   Database,
   EnvironmentRepository,
   EnvironmentVariableRepository,
+  PageSnapshotRepository,
   ProjectRepository,
   SettingsRepository,
   schemaVersion,
@@ -60,6 +61,30 @@ describe('storage', () => {
     expect(database.get<{ user_version: number }>('PRAGMA user_version')?.user_version).toBe(
       schemaVersion,
     );
+  });
+
+  it('keeps one snapshot per page and drops it with its environment', () => {
+    const projects = new ProjectRepository(database);
+    const environments = new EnvironmentRepository(database);
+    const snapshots = new PageSnapshotRepository(database);
+    const project = makeProject();
+    projects.insert(project);
+    const environment = makeEnvironment(project.id);
+    environments.insert(environment);
+
+    const save = (data: string, capturedAt: string) =>
+      snapshots.save({ environmentId: environment.id, url: 'http://x/login', data, capturedAt });
+    save('{"v":1}', now);
+    save('{"v":2}', '2026-01-02T00:00:00.000Z');
+
+    expect(snapshots.find(environment.id, 'http://x/login')).toMatchObject({
+      data: '{"v":2}',
+      capturedAt: '2026-01-02T00:00:00.000Z',
+    });
+    expect(snapshots.find(environment.id, 'http://x/other')).toBeUndefined();
+
+    environments.delete(environment.id);
+    expect(snapshots.find(environment.id, 'http://x/login')).toBeUndefined();
   });
 
   it('persists projects and counts environments', () => {

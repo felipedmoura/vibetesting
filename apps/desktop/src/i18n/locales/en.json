@@ -381,7 +381,7 @@
   "pageFields": {
     "open": "Form fields",
     "hide": "Hide fields",
-    "hint": "Reads this page in a hidden browser and lists its form fields with the identifier each step uses to find them. Give a field a variable name and a value; recorded steps are pointed at the variable and missing ones are added.",
+    "hint": "Shows the form fields of this page as last seen (every run refreshes them), with the identifier each step uses to find them. Give a field a variable name and a value; recorded steps are pointed at the variable and missing ones are added. “Read again” opens the page in a hidden browser.",
     "scanning": "Reading the page…",
     "rescan": "Read again",
     "found": "Fields found on “{{title}}”",
@@ -422,6 +422,8 @@
     "apply_other": "Apply {{count}} fields",
     "shotLabel": "Page preview with numbered fields",
     "shotAlt": "Screenshot of the page",
-    "shotField": "Field {{number}}: {{title}}"
+    "shotField": "Field {{number}}: {{title}}",
+    "loading": "Loading the saved page…",
+    "capturedAt": "read {{date}}"
   }
 }

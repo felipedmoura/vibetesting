@@ -75,6 +75,19 @@ describe.skipIf(!chromiumInstalled)('page inspection (real Chromium)', () => {
       await test.call(RpcMethod.PagesInspect, { environmentId: environment.id, url }),
     );
 
+  it('keeps what it read so the page can be shown without a browser', async () => {
+    const snapshot = async (url: string) =>
+      resultOf<PageInspectionResource | null>(
+        await test.call(RpcMethod.PagesSnapshot, { environmentId: environment.id, url }),
+      );
+    expect(await snapshot('/login')).toBeNull();
+
+    const read = await inspect('/login');
+    // The same page under its absolute address is the same snapshot.
+    expect(await snapshot(`${baseUrl}login#top`)).toEqual(read);
+    expect(await snapshot('/other')).toBeNull();
+  });
+
   it('lists the visible controls of a page with verified locators and proposed names', async () => {
     const inspection = await inspect('/login');
 

@@ -387,7 +387,7 @@
   "pageFields": {
     "open": "Champs du formulaire",
     "hide": "Masquer les champs",
-    "hint": "Lit cette page dans un navigateur masqué et liste ses champs de formulaire avec l’identifiant que chaque étape utilise pour les trouver. Donnez à un champ un nom de variable et une valeur ; les étapes enregistrées utilisent la variable et les manquantes sont ajoutées.",
+    "hint": "Affiche les champs de formulaire de cette page tels qu’ils ont été vus la dernière fois (chaque exécution les met à jour), avec l’identifiant que chaque étape utilise pour les trouver. Donnez à un champ un nom de variable et une valeur ; les étapes enregistrées utilisent la variable et les manquantes sont ajoutées. « Lire à nouveau » ouvre la page dans un navigateur masqué.",
     "scanning": "Lecture de la page…",
     "rescan": "Relire",
     "found": "Champs trouvés sur « {{title}} »",
@@ -429,6 +429,8 @@
     "apply_other": "Appliquer {{count}} champs",
     "shotLabel": "Aperçu de la page avec les champs numérotés",
     "shotAlt": "Capture d’écran de la page",
-    "shotField": "Champ {{number}} : {{title}}"
+    "shotField": "Champ {{number}} : {{title}}",
+    "loading": "Chargement de la page enregistrée…",
+    "capturedAt": "lue le {{date}}"
   }
 }

@@ -2,147 +2,97 @@ import { RpcMethod, type PageInspectionResource } from '@vibetesting/contracts';
 import { engineRequest } from './engine-client.ts';
 
 /**
- * Reads of a page's form fields, served from memory when possible.
+ * Readings of a page's form fields.
  *
- * Reading a page opens a hidden browser, and the engine allows one browser at a
- * time, so every read goes through one queue: a read the user asked for jumps
- * ahead of background ones, and the same page is never read twice at once.
- * Results are kept briefly in memory only (never persisted) and the cache is
- * small, since each entry holds a screenshot.
+ * The engine keeps the last reading of every page (each run refreshes it), so
+ * showing a page is normally a database lookup: no browser, no waiting. Only a
+ * page that was never read, or an explicit "read again", opens a hidden browser.
+ * A small in-memory copy makes reopening a page in the same session instant.
  */
 
 const MAX_ENTRIES = 12;
-const TTL_MS = 5 * 60_000;
-/** Background reads started per request: enough to cover the next pages, not the whole workflow. */
-const MAX_PREFETCH = 4;
+const MEMORY_TTL_MS = 2 * 60_000;
 
 interface Entry {
   value: PageInspectionResource;
   at: number;
 }
 
-interface Job {
-  key: string;
-  environmentId: string;
-  url: string;
-  settle: (result: { value: PageInspectionResource } | { error: unknown }) => void;
-}
-
-const cache = new Map<string, Entry>();
-const inflight = new Map<string, Promise<PageInspectionResource>>();
-const queue: Job[] = [];
-let running = false;
+const memory = new Map<string, Entry>();
+const loading = new Map<string, Promise<PageInspectionResource>>();
+const reading = new Map<string, Promise<PageInspectionResource>>();
 
 const keyOf = (environmentId: string, url: string) => `${environmentId}\n${url}`;
 
-/** What is already known about a page, without reading it. */
+/** What is already in memory for a page, without asking the engine. */
 export function peekPage(environmentId: string, url: string): PageInspectionResource | undefined {
   const key = keyOf(environmentId, url);
-  const entry = cache.get(key);
+  const entry = memory.get(key);
   if (!entry) return undefined;
-  if (Date.now() - entry.at > TTL_MS) {
-    cache.delete(key);
+  if (Date.now() - entry.at > MEMORY_TTL_MS) {
+    memory.delete(key);
     return undefined;
   }
   return entry.value;
 }
 
-/** Drops a page so the next read looks at it again ("Read again"). */
-export function forgetPage(environmentId: string, url: string): void {
-  cache.delete(keyOf(environmentId, url));
-}
-
-/** Reads a page for the user: from memory, from a read already under way, or now. */
-export function readPage(environmentId: string, url: string): Promise<PageInspectionResource> {
+/** The stored reading, or a first reading when the page was never read. */
+export function loadPage(environmentId: string, url: string): Promise<PageInspectionResource> {
   const cached = peekPage(environmentId, url);
   if (cached) return Promise.resolve(cached);
-  return enqueue(environmentId, url, 'front');
+  return shared(loading, environmentId, url, async () => {
+    const stored = await engineRequest(RpcMethod.PagesSnapshot, { environmentId, url });
+    return stored ?? (await inspect(environmentId, url));
+  });
+}
+
+/** Opens the page in the hidden browser and stores what it finds. */
+export function rereadPage(environmentId: string, url: string): Promise<PageInspectionResource> {
+  return shared(reading, environmentId, url, () => inspect(environmentId, url));
+}
+
+async function inspect(environmentId: string, url: string): Promise<PageInspectionResource> {
+  return engineRequest(RpcMethod.PagesInspect, { environmentId, url });
 }
 
 /**
- * Warms the cache for pages the user is likely to open next. Failures are
- * ignored (a browser that is busy with a recording or a run simply means no head
- * start), and nothing is read for pages already known.
+ * Runs `work` once per page at a time and remembers its result. Sharing matters
+ * because the engine allows a single browser: a repeated mount (React StrictMode
+ * in development) must not start a second read that would be refused as busy.
  */
-export function prefetchPages(environmentId: string, urls: readonly string[]): void {
-  const wanted = [...new Set(urls)]
-    .filter((url) => !peekPage(environmentId, url) && !inflight.has(keyOf(environmentId, url)))
-    .slice(0, MAX_PREFETCH);
-  for (const url of wanted) {
-    enqueue(environmentId, url, 'back').catch(() => undefined);
-  }
-}
-
-function enqueue(
+function shared(
+  inflight: Map<string, Promise<PageInspectionResource>>,
   environmentId: string,
   url: string,
-  where: 'front' | 'back',
+  work: () => Promise<PageInspectionResource>,
 ): Promise<PageInspectionResource> {
   const key = keyOf(environmentId, url);
-  const existing = inflight.get(key);
-  if (existing) {
-    if (where === 'front') promote(key);
-    return existing;
-  }
+  const pending = inflight.get(key);
+  if (pending) return pending;
 
-  const promise = new Promise<PageInspectionResource>((resolve, reject) => {
-    const job: Job = {
-      key,
-      environmentId,
-      url,
-      settle: (result) => ('value' in result ? resolve(result.value) : reject(result.error)),
-    };
-    if (where === 'front') queue.unshift(job);
-    else queue.push(job);
+  const started = work().then((value) => {
+    remember(key, value);
+    return value;
   });
-  inflight.set(key, promise);
-  void pump();
-  return promise;
-}
-
-/** A background read the user now needs moves to the head of the line. */
-function promote(key: string): void {
-  const at = queue.findIndex((job) => job.key === key);
-  const [job] = at > 0 ? queue.splice(at, 1) : [];
-  if (job) queue.unshift(job);
-}
-
-async function pump(): Promise<void> {
-  if (running) return;
-  running = true;
-  try {
-    for (let job = queue.shift(); job; job = queue.shift()) {
-      try {
-        const value = await engineRequest(RpcMethod.PagesInspect, {
-          environmentId: job.environmentId,
-          url: job.url,
-        });
-        remember(job.key, value);
-        job.settle({ value });
-      } catch (error) {
-        job.settle({ error });
-      } finally {
-        inflight.delete(job.key);
-      }
-    }
-  } finally {
-    running = false;
-  }
+  inflight.set(key, started);
+  const done = () => void inflight.delete(key);
+  started.then(done, done);
+  return started;
 }
 
 function remember(key: string, value: PageInspectionResource): void {
-  cache.delete(key);
-  cache.set(key, { value, at: Date.now() });
+  memory.delete(key);
+  memory.set(key, { value, at: Date.now() });
   // Maps iterate in insertion order, so the first key is the least recently stored.
-  for (const oldest of cache.keys()) {
-    if (cache.size <= MAX_ENTRIES) break;
-    cache.delete(oldest);
+  for (const oldest of memory.keys()) {
+    if (memory.size <= MAX_ENTRIES) break;
+    memory.delete(oldest);
   }
 }
 
 /** For tests: forget everything. */
 export function resetPageInspections(): void {
-  cache.clear();
-  inflight.clear();
-  queue.length = 0;
+  memory.clear();
+  loading.clear();
+  reading.clear();
 }

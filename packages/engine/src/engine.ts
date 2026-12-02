@@ -3,6 +3,7 @@ import {
   type Database,
   EnvironmentRepository,
   EnvironmentVariableRepository,
+  PageSnapshotRepository,
   ProjectRepository,
   SettingsRepository,
   WorkflowRepository,
@@ -118,7 +119,13 @@ export function createEngine({
 
   const recorder = new RecorderService(database, browser, environments, events, notifier, logger);
 
-  const pages = new PageInspectorService(browser, environments, logger);
+  const pages = new PageInspectorService(
+    browser,
+    environments,
+    new PageSnapshotRepository(database),
+    clock,
+    logger,
+  );
 
   const runs = new RunService(
     { dataDir, stepTimeoutMs },
@@ -127,6 +134,7 @@ export function createEngine({
     environments,
     new WorkflowRunRepository(database),
     browser,
+    pages,
     shell,
     events,
     notifier,

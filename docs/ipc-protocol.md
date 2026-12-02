@@ -137,10 +137,17 @@ at most 1280x2400) and every field a `box` (`{ x, y, width, height }` as fractio
 when outside it), so the UI can draw numbered frames over the controls. The screenshot is taken before
 anything is typed, so it holds no user data.
 
-The desktop app (`apps/desktop/src/lib/page-inspections.ts`) keeps results in memory only: at most
-12 pages for 5 minutes, one read at a time through a queue where a read the user asked for goes
-ahead of background ones. When the user opens one page it also reads up to 4 other pages of the same
-workflow ahead of time; a failure there (for example the browser being busy) is ignored.
+Each result also has `capturedAt`. The engine keeps the last reading of every page per environment
+(table `page_snapshots`, replaced each time, removed with the environment), under the page's absolute
+address without fragment. It is refreshed by `pages.inspect` and by every run: after a navigate step
+passes, the run reads the page it opened (waiting at most 1.5 s for a form, best effort, failures
+ignored). `pages.snapshot { environmentId, url }` returns the kept reading or `null`, without opening
+a browser. Like run evidence, snapshots stay on the user's machine and may show what the page
+displayed; unlike business data they are a cache, so they are not audited.
+
+The desktop app (`apps/desktop/src/lib/page-inspections.ts`) asks for the snapshot first and only
+calls `pages.inspect` for a page never read or on "Read again"; a small in-memory copy (12 pages,
+2 minutes) makes reopening a page instant.
 
 ## Lifecycle
 

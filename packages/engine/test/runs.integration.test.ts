@@ -16,6 +16,7 @@ import {
   ShellMethod,
   type BrowserStateResource,
   type EnvironmentResource,
+  type PageInspectionResource,
   type ProjectResource,
   type RunEvidenceResource,
   type RunResource,
@@ -189,6 +190,28 @@ describe.skipIf(!chromiumInstalled)('workflow runs (real Chromium)', () => {
       await test.call(RpcMethod.RunsList, { workflowId: workflow.id }),
     );
     expect(listed.map(({ id }) => id)).toEqual([run.id]);
+  });
+
+  it('keeps a snapshot of every page a run opens, replacing the previous one', async () => {
+    const snapshot = async () =>
+      resultOf<PageInspectionResource | null>(
+        await test.call(RpcMethod.PagesSnapshot, { environmentId: environment.id, url: '/' }),
+      );
+    expect(await snapshot()).toBeNull();
+
+    const workflow = await createWorkflow(loginSteps());
+    await finished((await startRun(workflow.id)).id);
+
+    const first = await snapshot();
+    expect(first?.forms.flatMap(({ fields }) => fields.map(({ label }) => label))).toEqual([
+      'Email',
+      'Password',
+    ]);
+    expect(first?.screenshot?.data.length).toBeGreaterThan(100);
+
+    await finished((await startRun(workflow.id)).id);
+    const second = await snapshot();
+    expect(second?.capturedAt).not.toBe(first?.capturedAt);
   });
 
   it('fetches a secret from the shell, only the ones the workflow uses, and never logs it', async () => {

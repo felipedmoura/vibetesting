@@ -19,6 +19,11 @@ export interface RunHooks {
   onStepStarted?(step: Step, position: number): void;
   /** Called after every step, including skipped ones, in order. */
   onStepFinished?(result: StepResult): void;
+  /**
+   * Called after a step passed, before the next one starts, and awaited (cut short by an abort).
+   * Failures are ignored: it must not decide the outcome of the run.
+   */
+  afterStepPassed?(step: Step, position: number): Promise<void>;
   /** Called when a step fails, while the page is still in the failing state. */
   onStepFailed?(step: Step, position: number): Promise<string | null>;
   /** Aborting stops the run before the next step and ends it as cancelled. */
@@ -95,6 +100,10 @@ export async function runWorkflow(
         usedFallback,
         durationMs: Date.now() - startedAt,
       });
+      await raceAbort(
+        hooks.afterStepPassed?.(step, position) ?? Promise.resolve(),
+        hooks.signal,
+      ).catch(() => undefined);
     } catch (error) {
       // An abort closes the browser, which surfaces as a step error: it is a cancel, not a failure.
       if (hooks.signal?.aborted || hooks.isCancelled?.()) {

@@ -71,6 +71,8 @@ export interface PageInspectionResource {
   /** Final address after redirects. */
   url: string;
   title: string;
+  /** When the page was read (ISO 8601 UTC). */
+  capturedAt: string;
   forms: PageFormResource[];
   /** What the page looks like, so fields can be pointed out visually; null if it could not be taken. */
   screenshot: PageScreenshotResource | null;

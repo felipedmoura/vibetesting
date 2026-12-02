@@ -11,10 +11,13 @@ import i18n from '../src/i18n/index.ts';
 
 const requests: { method: string; params: Record<string, unknown> }[] = [];
 const secrets: { secretRef: string; value: string }[] = [];
+/** What `pages.snapshot` answers: null = the page was never read. */
+let stored: PageInspectionResource | null = null;
 
 const inspection: PageInspectionResource = {
   url: 'http://demo.example.com/login',
   title: 'Sign in',
+  capturedAt: '2026-01-02T10:00:00.000Z',
   forms: [
     {
       inForm: true,
@@ -57,6 +60,7 @@ vi.mock('@tauri-apps/api/core', () => ({
       return Promise.resolve();
     }
     requests.push({ method: args.method ?? '', params: args.params ?? {} });
+    if (args.method === RpcMethod.PagesSnapshot) return Promise.resolve(stored);
     if (args.method === RpcMethod.PagesInspect) return Promise.resolve(inspection);
     if (args.method === RpcMethod.EnvironmentVariablesSet) {
       return Promise.resolve({
@@ -82,6 +86,7 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   resetPageInspections();
+  stored = null;
   requests.length = 0;
   secrets.length = 0;
   Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
@@ -109,10 +114,11 @@ describe('page fields panel', () => {
       />,
     );
     await act(async () => undefined);
-    expect(requests[0]).toEqual({
-      method: RpcMethod.PagesInspect,
-      params: { environmentId: 'env-1', url: '/login' },
-    });
+    // Nothing stored yet: the page is read once, then kept by the engine.
+    expect(requests.slice(0, 2)).toEqual([
+      { method: RpcMethod.PagesSnapshot, params: { environmentId: 'env-1', url: '/login' } },
+      { method: RpcMethod.PagesInspect, params: { environmentId: 'env-1', url: '/login' } },
+    ]);
     expect(screen.getAllByText('Identifier')).toHaveLength(2);
     // The screenshot marks each field with its number.
     expect(screen.getAllByRole('button', { name: /Field [12]:/ })).toHaveLength(2);
@@ -185,29 +191,34 @@ describe('page fields panel', () => {
     });
   });
 
-  it('opens instantly the second time and reads the other pages ahead', async () => {
-    const steps: Step[] = [navigate, { ...navigate, id: 'n2', url: '/home' }];
+  it('shows the stored reading without opening a browser, and reads again on request', async () => {
+    stored = inspection;
     const props = {
       environment,
-      steps,
+      steps: [navigate],
       index: 0,
       onApply: () => undefined,
       onEnvironmentChanged: () => undefined,
     };
+    const methods = () => requests.map(({ method }) => method);
+
     const first = render(<PageFieldsPanel {...props} />);
-    expect(screen.getByRole('status')).toBeTruthy();
     await act(async () => undefined);
+    expect(screen.getAllByText('Identifier')).toHaveLength(2);
+    expect(screen.getByText(/read /)).toBeTruthy();
+    expect(methods()).toEqual([RpcMethod.PagesSnapshot]);
     first.unmount();
 
-    const urls = () =>
-      requests.filter(({ method }) => method === RpcMethod.PagesInspect).map((r) => r.params.url);
-    expect(urls()).toEqual(['/login', '/home']);
-
+    // Reopened in the same session: from memory, not even a lookup.
     render(<PageFieldsPanel {...props} />);
-    // Known page: no loading state, no new read.
     expect(screen.queryByRole('status')).toBeNull();
     expect(screen.getAllByText('Identifier')).toHaveLength(2);
+    expect(methods()).toEqual([RpcMethod.PagesSnapshot]);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Read again' }));
+    });
     await act(async () => undefined);
-    expect(urls()).toEqual(['/login', '/home']);
+    expect(methods()).toEqual([RpcMethod.PagesSnapshot, RpcMethod.PagesInspect]);
   });
 });

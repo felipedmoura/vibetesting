@@ -143,6 +143,21 @@ const migrations: readonly Migration[] = [
         CHECK (restrict_navigation IN (0, 1));
     `,
   },
+  {
+    version: 5,
+    name: 'page_snapshots',
+    sql: `
+      -- The last reading of a page (form fields + screenshot) per environment and address,
+      -- replaced by every run or manual reading. \`data\` is the page inspection as JSON.
+      CREATE TABLE page_snapshots (
+        environment_id TEXT NOT NULL REFERENCES environments(id) ON DELETE CASCADE,
+        url TEXT NOT NULL,
+        data TEXT NOT NULL,
+        captured_at TEXT NOT NULL,
+        PRIMARY KEY (environment_id, url)
+      );
+    `,
+  },
 ];
 
 export const schemaVersion = migrations.at(-1)?.version ?? 0;

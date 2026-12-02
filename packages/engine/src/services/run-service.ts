@@ -22,6 +22,7 @@ import type { Notifier } from '../rpc/notifier.ts';
 import type { ShellClient } from '../rpc/shell-client.ts';
 import type { BrowserService } from './browser-service.ts';
 import type { EnvironmentService, EnvironmentWithVariables } from './environment-service.ts';
+import type { PageInspectorService } from './page-inspector-service.ts';
 import type { WorkflowDetails, WorkflowService } from './workflow-service.ts';
 
 export interface RunServiceOptions {
@@ -59,6 +60,7 @@ export class RunService {
     private readonly environments: EnvironmentService,
     private readonly runs: WorkflowRunRepository,
     private readonly browser: BrowserService,
+    private readonly pages: PageInspectorService,
     private readonly shell: ShellClient,
     private readonly events: EventBus,
     private readonly notifier: Notifier,
@@ -198,6 +200,11 @@ export class RunService {
           signal: active.controller.signal,
           isCancelled: () => page.isClosed(),
           onStepFinished: (result) => this.recordStep(active.run, result),
+          // Every opened page is read again so the editor can show it without a browser.
+          afterStepPassed: (step) =>
+            step.type === 'navigate'
+              ? this.pages.capture(environment.environment.id, step.url, page)
+              : Promise.resolve(),
           onStepFailed: (step) => this.captureEvidence(active.run, step, page),
         },
       );

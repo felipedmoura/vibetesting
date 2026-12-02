@@ -381,7 +381,7 @@
   "pageFields": {
     "open": "Campos del formulario",
     "hide": "Ocultar campos",
-    "hint": "Lee esta página en un navegador oculto y lista sus campos de formulario con el identificador que usa cada paso para encontrarlos. Dale a un campo un nombre de variable y un valor; los pasos grabados pasan a usar la variable y los que faltan se añaden.",
+    "hint": "Muestra los campos del formulario de esta página tal como se vieron por última vez (cada ejecución los actualiza), con el identificador que usa cada paso para encontrarlos. Dale a un campo un nombre de variable y un valor; los pasos grabados pasan a usar la variable y los que faltan se añaden. «Leer de nuevo» abre la página en un navegador oculto.",
     "scanning": "Leyendo la página…",
     "rescan": "Leer de nuevo",
     "found": "Campos encontrados en «{{title}}»",
@@ -422,6 +422,8 @@
     "apply_other": "Aplicar {{count}} campos",
     "shotLabel": "Vista previa de la página con los campos numerados",
     "shotAlt": "Captura de pantalla de la página",
-    "shotField": "Campo {{number}}: {{title}}"
+    "shotField": "Campo {{number}}: {{title}}",
+    "loading": "Cargando la página guardada…",
+    "capturedAt": "leída el {{date}}"
   }
 }

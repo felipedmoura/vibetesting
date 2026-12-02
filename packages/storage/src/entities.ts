@@ -89,3 +89,13 @@ export interface AuditEntry {
   context: Record<string, unknown> | null;
   createdAt: string;
 }
+
+/** Last reading of a page, kept so it can be shown without opening a browser. */
+export interface PageSnapshot {
+  environmentId: string;
+  /** Normalized address (absolute, without fragment). */
+  url: string;
+  /** The page inspection (fields and screenshot) serialized as JSON. */
+  data: string;
+  capturedAt: string;
+}

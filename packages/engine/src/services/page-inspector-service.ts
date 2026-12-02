@@ -9,6 +9,8 @@ import {
 } from '@vibetesting/contracts';
 import type { LocatorCandidate } from '@vibetesting/workflow-schema';
 import { toPlaywrightLocator } from '@vibetesting/execution';
+import type { PageSnapshotRepository } from '@vibetesting/storage';
+import type { Clock } from '../clock.ts';
 import { EngineError } from '../errors.ts';
 import { extractFieldsScript } from '../inspector/extract-fields.ts';
 import {
@@ -24,7 +26,11 @@ import type { BrowserService } from './browser-service.ts';
 import type { EnvironmentService } from './environment-service.ts';
 
 const PAGE_LOAD_TIMEOUT_MS = 15_000;
+/** How long a manual reading waits for the first control; a run waits less, since it has other steps to do. */
 const FIELDS_APPEAR_TIMEOUT_MS = 8_000;
+const FIELDS_APPEAR_DURING_RUN_MS = 1_500;
+const MIN_SHOT_WIDTH = 320;
+const MAX_SHOT_WIDTH = 1920;
 const SETTLE_MS = 300;
 const MAX_FALLBACKS = 5;
 const VIEWPORT = { width: 1280, height: 800 };
@@ -53,12 +59,15 @@ interface Shot {
  * Reads the form controls of a page so the user can attach variables to them.
  * It opens the page in a short-lived headless session of the environment
  * (same navigation rules, same one-session-at-a-time limit) and never reads
- * what is typed in the fields.
+ * what is typed in the fields. The last reading of every page is kept (a run
+ * refreshes it for each page it opens), so it can be shown without a browser.
  */
 export class PageInspectorService {
   constructor(
     private readonly browser: BrowserService,
     private readonly environments: EnvironmentService,
+    private readonly snapshots: PageSnapshotRepository,
+    private readonly clock: Clock,
     private readonly logger: Logger,
   ) {}
 
@@ -79,23 +88,9 @@ export class PageInspectorService {
       await page.setViewportSize(VIEWPORT);
       const target = url.startsWith('/') ? new URL(url, environment.baseUrl).toString() : url;
       await page.goto(target, { waitUntil: 'domcontentloaded', timeout: PAGE_LOAD_TIMEOUT_MS });
-      // Single-page apps draw their forms after load; wait for the first control, if any.
-      await page
-        .waitForSelector('input, select, textarea', {
-          state: 'visible',
-          timeout: FIELDS_APPEAR_TIMEOUT_MS,
-        })
-        .catch(() => undefined);
-      await page.waitForTimeout(SETTLE_MS);
-
-      const extracted = (await page.evaluate(extractFieldsScript)) as ExtractedPage;
-      const shot = await this.takeScreenshot(page, extracted.page.height);
-      return {
-        url: page.url(),
-        title: extracted.title,
-        forms: await this.describe(page, extracted.fields, shot),
-        screenshot: shot?.resource ?? null,
-      };
+      const inspection = await this.read(page, FIELDS_APPEAR_TIMEOUT_MS);
+      this.save(environment.baseUrl, environmentId, url, inspection);
+      return inspection;
     } catch (error) {
       if (error instanceof EngineError) throw error;
       this.logger.warn('Page inspection failed', { error, url });
@@ -105,18 +100,77 @@ export class PageInspectorService {
     }
   }
 
+  /** The last reading kept for a page, or null when it was never read. */
+  snapshot(environmentId: string, url: string): PageInspectionResource | null {
+    const environment = this.environments.get(environmentId);
+    const row = this.snapshots.find(environmentId, snapshotKey(environment.baseUrl, url));
+    return row ? (JSON.parse(row.data) as PageInspectionResource) : null;
+  }
+
+  /**
+   * Reads the page a run just opened and keeps it as that page's snapshot. Best
+   * effort and quick: a failure here never affects the run.
+   */
+  async capture(environmentId: string, url: string, page: Page): Promise<void> {
+    try {
+      const environment = this.environments.get(environmentId);
+      if (!/^https?:/.test(page.url())) return;
+      const inspection = await this.read(page, FIELDS_APPEAR_DURING_RUN_MS);
+      this.save(environment.baseUrl, environmentId, url, inspection);
+    } catch (error) {
+      this.logger.warn('Could not capture the page', { error, url });
+    }
+  }
+
+  private save(
+    baseUrl: string,
+    environmentId: string,
+    url: string,
+    inspection: PageInspectionResource,
+  ) {
+    this.snapshots.save({
+      environmentId,
+      url: snapshotKey(baseUrl, url),
+      data: JSON.stringify(inspection),
+      capturedAt: inspection.capturedAt,
+    });
+  }
+
+  /** Reads the fields and a picture of the page the browser currently shows. */
+  private async read(page: Page, fieldsTimeoutMs: number): Promise<PageInspectionResource> {
+    // Single-page apps draw their forms after load; wait for the first control, if any.
+    await page
+      .waitForSelector('input, select, textarea', { state: 'visible', timeout: fieldsTimeoutMs })
+      .catch(() => undefined);
+    await page.waitForTimeout(SETTLE_MS);
+
+    const extracted = (await page.evaluate(extractFieldsScript)) as ExtractedPage;
+    const shot = await this.takeScreenshot(page, extracted.page);
+    return {
+      url: page.url(),
+      title: extracted.title,
+      capturedAt: this.clock.now(),
+      forms: await this.describe(page, extracted.fields, shot),
+      screenshot: shot?.resource ?? null,
+    };
+  }
+
   /** A picture of the top of the page; failing to take it only costs the visual help. */
-  private async takeScreenshot(page: Page, pageHeight: number): Promise<Shot | undefined> {
-    const height = Math.max(1, Math.min(Math.ceil(pageHeight), MAX_SHOT_HEIGHT));
+  private async takeScreenshot(
+    page: Page,
+    size: { width: number; height: number },
+  ): Promise<Shot | undefined> {
+    const width = Math.min(Math.max(Math.ceil(size.width), MIN_SHOT_WIDTH), MAX_SHOT_WIDTH);
+    const height = Math.max(1, Math.min(Math.ceil(size.height), MAX_SHOT_HEIGHT));
     try {
       const buffer = await page.screenshot({
         type: 'jpeg',
         quality: SHOT_QUALITY,
         fullPage: true,
-        clip: { x: 0, y: 0, width: VIEWPORT.width, height },
+        clip: { x: 0, y: 0, width, height },
       });
       return {
-        resource: { data: buffer.toString('base64'), width: VIEWPORT.width, height },
+        resource: { data: buffer.toString('base64'), width, height },
       };
     } catch (error) {
       this.logger.warn('Page screenshot failed', { error });
@@ -181,4 +235,15 @@ function boxOnShot(box: RawBox, shot: PageScreenshotResource): PageBoxResource |
     width: width / shot.width,
     height: height / shot.height,
   };
+}
+
+/** The address a snapshot is filed under: absolute, without a fragment. */
+function snapshotKey(baseUrl: string, url: string): string {
+  try {
+    const address = new URL(url, baseUrl);
+    address.hash = '';
+    return address.toString();
+  } catch {
+    return url;
+  }
 }
