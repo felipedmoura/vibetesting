@@ -8,9 +8,11 @@ import {
   type EnvironmentResource,
   type WorkflowSummaryResource,
 } from '@vibetesting/contracts';
+import type { Step } from '@vibetesting/workflow-schema';
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
+import { StepEditor } from '../../components/StepEditor.tsx';
 import { StepList } from '../../components/StepList.tsx';
 import {
   engineRequest,
@@ -43,6 +45,9 @@ export function WorkflowDetail({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [confirmingProduction, setConfirmingProduction] = useState(false);
   const [error, setError] = useState<EngineRequestError>();
+  const [editedSteps, setEditedSteps] = useState<Step[]>();
+  const [saveError, setSaveError] = useState<EngineRequestError>();
+  const [savingSteps, setSavingSteps] = useState(false);
 
   const full = useAsync(
     () => engineRequest(RpcMethod.WorkflowsGet, { id: workflow.id }),
@@ -57,6 +62,21 @@ export function WorkflowDetail({
   const running = automation.run?.status === RunStatus.Running;
   const steps = full.data?.workflow.steps ?? [];
   const isProduction = environment?.kind === EnvironmentKind.Production;
+
+  async function saveSteps() {
+    if (!editedSteps) return;
+    setSavingSteps(true);
+    setSaveError(undefined);
+    try {
+      await engineRequest(RpcMethod.WorkflowsUpdate, { id: workflow.id, steps: editedSteps });
+      setEditedSteps(undefined);
+      onChanged();
+    } catch (caught) {
+      setSaveError(toEngineRequestError(caught));
+    } finally {
+      setSavingSteps(false);
+    }
+  }
 
   function run() {
     setConfirmingProduction(false);
@@ -126,6 +146,14 @@ export function WorkflowDetail({
             <button
               type="button"
               className="button button-small"
+              disabled={running || editedSteps !== undefined || full.data === undefined}
+              onClick={() => setEditedSteps(full.data?.workflow.steps)}
+            >
+              {t('workflows.editSteps')}
+            </button>
+            <button
+              type="button"
+              className="button button-small"
               onClick={() => {
                 setName(workflow.name);
                 setRenaming(true);
@@ -154,7 +182,7 @@ export function WorkflowDetail({
             <button
               type="button"
               className="button button-primary"
-              disabled={running || steps.length === 0}
+              disabled={running || steps.length === 0 || editedSteps !== undefined}
               onClick={() => (isProduction ? setConfirmingProduction(true) : run())}
             >
               {t('runs.start')}
@@ -171,7 +199,51 @@ export function WorkflowDetail({
               <span className="faint">{t('runs.otherInProgress')}</span>
             ) : null}
           </div>
-          {steps.length > 0 && !current ? (
+          {editedSteps ? (
+            <div className="stack">
+              <StepEditor
+                steps={editedSteps}
+                variables={environment?.variables ?? []}
+                onChange={setEditedSteps}
+              />
+              <ErrorBanner error={saveError?.issues.length ? undefined : saveError} />
+              {saveError?.issues.length ? (
+                <ul className="warning-list" role="alert">
+                  {saveError.issues.map((issue) => (
+                    <li key={`${issue.path}:${issue.key}`} className="banner">
+                      {issue.path.startsWith('steps.')
+                        ? t('workflows.stepIssue', {
+                            index: Number(issue.path.split('.')[1]) + 1,
+                            message: t(issue.key),
+                          })
+                        : t(issue.key)}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <div className="row">
+                <button
+                  type="button"
+                  className="button button-primary"
+                  disabled={savingSteps}
+                  onClick={() => void saveSteps()}
+                >
+                  {savingSteps ? t('common.saving') : t('workflows.saveSteps')}
+                </button>
+                <button
+                  type="button"
+                  className="button"
+                  disabled={savingSteps}
+                  onClick={() => {
+                    setEditedSteps(undefined);
+                    setSaveError(undefined);
+                  }}
+                >
+                  {t('workflows.discardEdits')}
+                </button>
+              </div>
+            </div>
+          ) : steps.length > 0 && !current ? (
             <StepList steps={steps} />
           ) : steps.length === 0 && !full.loading ? (
             <p className="faint" style={{ margin: 0 }}>

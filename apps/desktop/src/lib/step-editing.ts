@@ -1,0 +1,110 @@
+import {
+  StepType,
+  type Locator,
+  type LocatorCandidate,
+  type Step,
+} from '@vibetesting/workflow-schema';
+
+/** Pure helpers behind the step editor; they never mutate their input. */
+
+/** Moves a step by `delta` positions, staying inside the list. */
+export function moveStep(steps: readonly Step[], index: number, delta: -1 | 1): Step[] {
+  const target = index + delta;
+  if (index < 0 || index >= steps.length || target < 0 || target >= steps.length) {
+    return [...steps];
+  }
+  const next = [...steps];
+  const moved = next[index];
+  if (!moved) return next;
+  next.splice(index, 1);
+  next.splice(target, 0, moved);
+  return next;
+}
+
+export function removeStep(steps: readonly Step[], id: string): Step[] {
+  return steps.filter((step) => step.id !== id);
+}
+
+export function replaceStep(steps: readonly Step[], replacement: Step): Step[] {
+  return steps.map((step) => (step.id === replacement.id ? replacement : step));
+}
+
+/** Inserts `step` right after position `index` (-1 = at the start). */
+export function insertStepAfter(steps: readonly Step[], index: number, step: Step): Step[] {
+  const next = [...steps];
+  next.splice(index + 1, 0, step);
+  return next;
+}
+
+/** The preferred locator followed by its backups: what the user can choose among. */
+export function candidatesOf(locator: Locator): LocatorCandidate[] {
+  const { fallbacks, ...preferred } = locator;
+  return [preferred, ...fallbacks];
+}
+
+/**
+ * Makes candidate `index` the preferred locator. The previous preferred one
+ * becomes a backup, so nothing the recorder verified is lost.
+ */
+export function preferCandidate(locator: Locator, index: number): Locator {
+  const all = candidatesOf(locator);
+  const chosen = all[index];
+  if (!chosen || index === 0) return locator;
+  const rest = all.filter((_, position) => position !== index);
+  return { ...chosen, fallbacks: rest };
+}
+
+export type LocatorSlot = 'target' | 'source';
+
+/** Every locator a step holds, with the slot it lives in. */
+export function locatorSlots(step: Step): { slot: LocatorSlot; locator: Locator }[] {
+  switch (step.type) {
+    case StepType.Click:
+    case StepType.Fill:
+    case StepType.Select:
+    case StepType.Check:
+    case StepType.Hover:
+    case StepType.Upload:
+      return [{ slot: 'target', locator: step.target }];
+    case StepType.Press:
+      return step.target ? [{ slot: 'target', locator: step.target }] : [];
+    case StepType.Drag:
+      return [
+        { slot: 'source', locator: step.source },
+        { slot: 'target', locator: step.target },
+      ];
+    case StepType.WaitFor:
+      return 'target' in step.condition ? [{ slot: 'target', locator: step.condition.target }] : [];
+    case StepType.Navigate:
+      return [];
+  }
+}
+
+export function withLocator(step: Step, slot: LocatorSlot, locator: Locator): Step {
+  if (step.type === StepType.Drag) {
+    return slot === 'source' ? { ...step, source: locator } : { ...step, target: locator };
+  }
+  if (step.type === StepType.WaitFor) {
+    return 'target' in step.condition
+      ? { ...step, condition: { ...step.condition, target: locator } }
+      : step;
+  }
+  return 'target' in step ? ({ ...step, target: locator } as Step) : step;
+}
+
+export type WaitKind = 'delay' | 'url' | 'visible';
+
+/** A fresh wait step. `visible` reuses the locator of the step it follows. */
+export function newWaitStep(kind: WaitKind, after: Step | undefined, id: string): Step | undefined {
+  const base = { id, enabled: true, type: StepType.WaitFor } as const;
+  switch (kind) {
+    case 'delay':
+      return { ...base, condition: { kind: 'delay', ms: 1000 } };
+    case 'url':
+      return { ...base, condition: { kind: 'url', contains: '/' } };
+    case 'visible': {
+      const locator = after ? locatorSlots(after).at(-1)?.locator : undefined;
+      return locator ? { ...base, condition: { kind: 'visible', target: locator } } : undefined;
+    }
+  }
+}

@@ -242,7 +242,11 @@
     "version": "versión {{version}}",
     "noSteps": "Esta grabación no tiene pasos.",
     "deleteTitle": "¿Eliminar la grabación?",
-    "deleteBody": "«{{name}}» y su historial de ejecuciones se eliminarán de forma permanente."
+    "deleteBody": "«{{name}}» y su historial de ejecuciones se eliminarán de forma permanente.",
+    "editSteps": "Editar pasos",
+    "saveSteps": "Guardar cambios",
+    "discardEdits": "Descartar cambios",
+    "stepIssue": "Paso {{index}}: {{message}}"
   },
   "runs": {
     "start": "Ejecutar",
@@ -306,6 +310,42 @@
       "waitHidden": "Esperar a que {{target}} desaparezca",
       "waitUrl": "Esperar a que la dirección contenga «{{text}}»",
       "waitDelay": "Esperar {{seconds}} s"
+    },
+    "edit": {
+      "moveUp": "Subir el paso {{index}}",
+      "moveDown": "Bajar el paso {{index}}",
+      "enabled": "Activado",
+      "details": "Editar",
+      "hideDetails": "Ocultar",
+      "remove": "Quitar",
+      "waitKind": "Tipo de espera",
+      "waitDelay": "Esperar un tiempo fijo",
+      "waitUrl": "Esperar la dirección",
+      "waitVisible": "Esperar el elemento",
+      "addWait": "Añadir espera después",
+      "locator": "Localizador del elemento",
+      "sourceLocator": "Localizador del elemento de origen",
+      "locatorHint": "Se usa primero el primero; los demás son de respaldo.",
+      "url": "Dirección",
+      "button": "Botón del ratón",
+      "buttonLeft": "Izquierdo",
+      "buttonRight": "Derecho",
+      "buttonMiddle": "Central",
+      "doubleClick": "Doble clic",
+      "valueKind": "Valor a escribir",
+      "valueText": "Texto",
+      "valueVariable": "Variable",
+      "text": "Texto",
+      "variable": "Variable",
+      "variableMissing": "El entorno no tiene una variable llamada {{name}}.",
+      "secret": "secreta",
+      "option": "Opción",
+      "checked": "Marcado",
+      "key": "Tecla",
+      "files": "Archivos",
+      "filesHint": "Una ruta por línea.",
+      "urlContains": "La dirección contiene",
+      "delaySeconds": "Segundos de espera"
     }
   }
 }

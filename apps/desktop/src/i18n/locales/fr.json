@@ -246,7 +246,11 @@
     "version": "version {{version}}",
     "noSteps": "Cet enregistrement n’a aucune étape.",
     "deleteTitle": "Supprimer l’enregistrement ?",
-    "deleteBody": "« {{name}} » et son historique d’exécutions seront supprimés définitivement."
+    "deleteBody": "« {{name}} » et son historique d’exécutions seront supprimés définitivement.",
+    "editSteps": "Modifier les étapes",
+    "saveSteps": "Enregistrer les modifications",
+    "discardEdits": "Abandonner les modifications",
+    "stepIssue": "Étape {{index}} : {{message}}"
   },
   "runs": {
     "start": "Exécuter",
@@ -312,6 +316,42 @@
       "waitHidden": "Attendre que {{target}} disparaisse",
       "waitUrl": "Attendre que l’adresse contienne « {{text}} »",
       "waitDelay": "Attendre {{seconds}} s"
+    },
+    "edit": {
+      "moveUp": "Monter l’étape {{index}}",
+      "moveDown": "Descendre l’étape {{index}}",
+      "enabled": "Activée",
+      "details": "Modifier",
+      "hideDetails": "Masquer",
+      "remove": "Supprimer",
+      "waitKind": "Type d’attente",
+      "waitDelay": "Attendre une durée fixe",
+      "waitUrl": "Attendre l’adresse",
+      "waitVisible": "Attendre l’élément",
+      "addWait": "Ajouter une attente après",
+      "locator": "Localisateur de l’élément",
+      "sourceLocator": "Localisateur de l’élément source",
+      "locatorHint": "Le premier est utilisé en premier ; les autres sont des secours.",
+      "url": "Adresse",
+      "button": "Bouton de la souris",
+      "buttonLeft": "Gauche",
+      "buttonRight": "Droit",
+      "buttonMiddle": "Central",
+      "doubleClick": "Double-clic",
+      "valueKind": "Valeur à saisir",
+      "valueText": "Texte",
+      "valueVariable": "Variable",
+      "text": "Texte",
+      "variable": "Variable",
+      "variableMissing": "L’environnement n’a aucune variable nommée {{name}}.",
+      "secret": "secrète",
+      "option": "Option",
+      "checked": "Coché",
+      "key": "Touche",
+      "files": "Fichiers",
+      "filesHint": "Un chemin par ligne.",
+      "urlContains": "L’adresse contient",
+      "delaySeconds": "Secondes d’attente"
     }
   }
 }

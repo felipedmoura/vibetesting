@@ -242,7 +242,11 @@
     "version": "version {{version}}",
     "noSteps": "This recording has no steps.",
     "deleteTitle": "Delete recording?",
-    "deleteBody": "“{{name}}” and its run history will be permanently deleted."
+    "deleteBody": "“{{name}}” and its run history will be permanently deleted.",
+    "editSteps": "Edit steps",
+    "saveSteps": "Save changes",
+    "discardEdits": "Discard changes",
+    "stepIssue": "Step {{index}}: {{message}}"
   },
   "runs": {
     "start": "Run",
@@ -306,6 +310,42 @@
       "waitHidden": "Wait until {{target}} is gone",
       "waitUrl": "Wait until the address contains “{{text}}”",
       "waitDelay": "Wait {{seconds}} s"
+    },
+    "edit": {
+      "moveUp": "Move step {{index}} up",
+      "moveDown": "Move step {{index}} down",
+      "enabled": "Enabled",
+      "details": "Edit",
+      "hideDetails": "Hide",
+      "remove": "Remove",
+      "waitKind": "Kind of wait",
+      "waitDelay": "Wait a fixed time",
+      "waitUrl": "Wait for the address",
+      "waitVisible": "Wait for the element",
+      "addWait": "Add wait after",
+      "locator": "Element locator",
+      "sourceLocator": "Source element locator",
+      "locatorHint": "The first one is used first; the others are backups.",
+      "url": "Address",
+      "button": "Mouse button",
+      "buttonLeft": "Left",
+      "buttonRight": "Right",
+      "buttonMiddle": "Middle",
+      "doubleClick": "Double-click",
+      "valueKind": "Value to type",
+      "valueText": "Text",
+      "valueVariable": "Variable",
+      "text": "Text",
+      "variable": "Variable",
+      "variableMissing": "The environment has no variable named {{name}}.",
+      "secret": "secret",
+      "option": "Option",
+      "checked": "Checked",
+      "key": "Key",
+      "files": "Files",
+      "filesHint": "One path per line.",
+      "urlContains": "The address contains",
+      "delaySeconds": "Seconds to wait"
     }
   }
 }

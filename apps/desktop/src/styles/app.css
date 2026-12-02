@@ -904,3 +904,22 @@ h3 {
 .delete-impact {
   color: var(--coral);
 }
+
+.step-controls {
+  flex-wrap: wrap;
+}
+
+.step-add-wait {
+  opacity: 0.7;
+}
+
+.step-add-wait:focus-within,
+.step-editor li:hover .step-add-wait {
+  opacity: 1;
+}
+
+.step-params {
+  padding: var(--space-3);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-m);
+}

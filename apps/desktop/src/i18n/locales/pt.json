@@ -242,7 +242,11 @@
     "version": "versão {{version}}",
     "noSteps": "Esta gravação não tem passos.",
     "deleteTitle": "Excluir gravação?",
-    "deleteBody": "“{{name}}” e o histórico de execuções serão excluídos permanentemente."
+    "deleteBody": "“{{name}}” e o histórico de execuções serão excluídos permanentemente.",
+    "editSteps": "Editar passos",
+    "saveSteps": "Salvar alterações",
+    "discardEdits": "Descartar alterações",
+    "stepIssue": "Passo {{index}}: {{message}}"
   },
   "runs": {
     "start": "Executar",
@@ -306,6 +310,42 @@
       "waitHidden": "Esperar {{target}} desaparecer",
       "waitUrl": "Esperar o endereço conter “{{text}}”",
       "waitDelay": "Esperar {{seconds}} s"
+    },
+    "edit": {
+      "moveUp": "Mover o passo {{index}} para cima",
+      "moveDown": "Mover o passo {{index}} para baixo",
+      "enabled": "Ativado",
+      "details": "Editar",
+      "hideDetails": "Ocultar",
+      "remove": "Remover",
+      "waitKind": "Tipo de espera",
+      "waitDelay": "Esperar um tempo fixo",
+      "waitUrl": "Esperar pelo endereço",
+      "waitVisible": "Esperar pelo elemento",
+      "addWait": "Adicionar espera depois",
+      "locator": "Localizador do elemento",
+      "sourceLocator": "Localizador do elemento de origem",
+      "locatorHint": "O primeiro é usado antes; os outros são reservas.",
+      "url": "Endereço",
+      "button": "Botão do mouse",
+      "buttonLeft": "Esquerdo",
+      "buttonRight": "Direito",
+      "buttonMiddle": "Do meio",
+      "doubleClick": "Duplo clique",
+      "valueKind": "Valor a digitar",
+      "valueText": "Texto",
+      "valueVariable": "Variável",
+      "text": "Texto",
+      "variable": "Variável",
+      "variableMissing": "O ambiente não tem uma variável chamada {{name}}.",
+      "secret": "secreta",
+      "option": "Opção",
+      "checked": "Marcado",
+      "key": "Tecla",
+      "files": "Arquivos",
+      "filesHint": "Um caminho por linha.",
+      "urlContains": "O endereço contém",
+      "delaySeconds": "Segundos de espera"
     }
   }
 }
