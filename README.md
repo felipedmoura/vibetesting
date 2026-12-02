@@ -17,8 +17,8 @@ VibeTesting lets anyone record, describe or edit a test scenario, run it in a re
 evidence that the application actually worked. It is a **local-first desktop app**: projects stay on
 your computer, tests run in an isolated Chromium, and no telemetry is collected.
 
-> **Status: Phase 1 (foundations).** Projects, environments, secret variables, browser
-> management and the desktop shell work today. The recorder, AI Test Builder, network inspector,
+> **Status: Phase 2 (recorder).** Projects, environments, secret variables, browser management,
+> recording, editing and replaying workflows work today. The AI Test Builder, network inspector,
 > assertions and reports arrive in the next phases (see [Roadmap](#roadmap)).
 
 ## What works today
@@ -76,12 +76,20 @@ Packaging (bundles the engine, Playwright and the Node runtime as a sidecar):
 pnpm --filter @vibetesting/desktop bundle
 ```
 
+- **Recorder**: record clicks, typing, selections, uploads and more in the dedicated browser,
+  with semantic locators and backups. Passwords are never captured; they become a secret
+  variable.
+- **Workflows**: review, rename and edit steps (reorder, enable, change parameters, choose
+  locators, add waits), stored as versioned JSON ([DSL reference](docs/workflow-dsl.md)).
+- **Runs**: replay a workflow (headed by default), watch it live, cancel it, and see the history
+  with a screenshot of the failing step.
+
 Windows notes are in [docs/development.md](docs/development.md).
 
 ## Roadmap
 
 1. **Foundations** (done): desktop shell, projects, environments, persistence, browser management.
-2. **Recorder**: capture interactions with semantic selectors, editable timeline, replay.
+2. **Recorder** (done): capture interactions with semantic selectors, editable steps, replay.
 3. **AI Test Builder**: natural language → validated workflow DSL, conversational edits, approval
    before execution, pluggable providers (OpenAI-compatible, Anthropic, local models).
 4. **Observability**: network inspector, assertions, screenshots, reports.

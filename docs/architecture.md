@@ -81,6 +81,23 @@ introduced in `packages/contracts`.
 - Closing the last window ends the session; the engine also closes the browser on shutdown.
 - Phase 1 allows one session at a time.
 
+## Recorder and runs
+
+- **Recorder** (`RecorderService`): injects a passive capture script into the session with
+  `context.exposeBinding`. Each captured event is verified by the engine (every locator candidate
+  must match exactly one element) before it becomes a step of the draft. `recorder.stop` returns
+  the draft; nothing is stored until `workflows.create`. Passwords never leave the page.
+- **Workflows** (`WorkflowService`): the document is validated with `packages/workflow-schema`;
+  every change of `steps` stores a new version. Deleting an environment or project deletes its
+  workflows (the UI warns with a count first).
+- **Runs** (`RunService`): one run at a time, executed in the background by `runWorkflow`
+  (`packages/execution`). Progress is pushed as `run.state_changed` and `run.step_finished`
+  notifications. A failed step stores a JPEG screenshot, fetched on demand with `runs.evidence`.
+  Secret values are requested from the shell for the run only
+  ([ADR 0004](decisions/0004-engine-requests-secrets-from-shell.md)).
+- Format and locator rules: [workflow-dsl.md](workflow-dsl.md),
+  [ADR 0005](decisions/0005-locators-and-secrets-in-the-dsl.md).
+
 ## Internationalization
 
 UI strings live in `apps/desktop/src/i18n/locales/{en,pt,es,fr}.json`, one file per locale with
