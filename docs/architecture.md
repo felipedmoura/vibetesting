@@ -98,6 +98,9 @@ introduced in `packages/contracts`.
   notifications. A failed step stores a JPEG screenshot, fetched on demand with `runs.evidence`.
   Secret values are requested from the shell for the run only
   ([ADR 0004](decisions/0004-engine-requests-secrets-from-shell.md)).
+- **Page inspector** (`PageInspectorService`): the step editor asks it to read the form controls of
+  a page (`pages.inspect`) so the user can attach a variable name and value to each one. It uses a
+  short headless session, keeps only locators verified unique, and proposes variable names.
 - Format and locator rules: [workflow-dsl.md](workflow-dsl.md),
   [ADR 0005](decisions/0005-locators-and-secrets-in-the-dsl.md).
 

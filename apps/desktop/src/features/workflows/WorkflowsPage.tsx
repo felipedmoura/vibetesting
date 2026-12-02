@@ -173,6 +173,7 @@ export function WorkflowsPage() {
                 workflow={selected}
                 environment={environments.data?.find(({ id }) => id === selected.environmentId)}
                 onChanged={workflows.reload}
+                onEnvironmentChanged={environments.reload}
                 onDeleted={() => {
                   setSelectedId(undefined);
                   workflows.reload();

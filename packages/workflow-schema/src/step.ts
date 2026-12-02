@@ -37,7 +37,7 @@ const stepBase = {
 };
 
 /** Absolute http(s) URL, or a path relative to the environment's base URL. */
-const navigateUrlSchema = z.union(
+export const navigateUrlSchema = z.union(
   [
     z.url({ protocol: /^https?$/, message: Key.InvalidUrl }).max(2000, Key.TooLong),
     z

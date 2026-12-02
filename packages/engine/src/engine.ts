@@ -14,6 +14,7 @@ import { systemClock, type Clock } from './clock.ts';
 import { EventBus } from './events/event-bus.ts';
 import { createBrowserHandlers } from './handlers/browser-handlers.ts';
 import { createEnvironmentHandlers } from './handlers/environment-handlers.ts';
+import { createPageHandlers } from './handlers/page-handlers.ts';
 import { createRecorderHandlers } from './handlers/recorder-handlers.ts';
 import { createRunHandlers } from './handlers/run-handlers.ts';
 import { createProjectHandlers } from './handlers/project-handlers.ts';
@@ -25,6 +26,7 @@ import type { Notifier } from './rpc/notifier.ts';
 import { unavailableShell, type ShellClient } from './rpc/shell-client.ts';
 import { BrowserService, type BrowserServiceOptions } from './services/browser-service.ts';
 import { EnvironmentService } from './services/environment-service.ts';
+import { PageInspectorService } from './services/page-inspector-service.ts';
 import { ProjectService } from './services/project-service.ts';
 import { RecorderService } from './services/recorder-service.ts';
 import { RunService } from './services/run-service.ts';
@@ -53,6 +55,7 @@ export interface Engine {
     environments: EnvironmentService;
     workflows: WorkflowService;
     recorder: RecorderService;
+    pages: PageInspectorService;
     runs: RunService;
     settings: SettingsService;
     browser: BrowserService;
@@ -115,6 +118,8 @@ export function createEngine({
 
   const recorder = new RecorderService(database, browser, environments, events, notifier, logger);
 
+  const pages = new PageInspectorService(browser, environments, logger);
+
   const runs = new RunService(
     { dataDir, stepTimeoutMs },
     database,
@@ -136,6 +141,7 @@ export function createEngine({
       ...createEnvironmentHandlers(environments),
       ...createWorkflowHandlers(workflows),
       ...createRunHandlers(runs),
+      ...createPageHandlers(pages),
       ...createRecorderHandlers(recorder),
       ...createBrowserHandlers(browser),
     },
@@ -145,7 +151,7 @@ export function createEngine({
   return {
     dispatcher,
     events,
-    services: { projects, environments, workflows, recorder, runs, settings, browser },
+    services: { projects, environments, workflows, recorder, pages, runs, settings, browser },
     shutdown: async () => {
       await runs.shutdown();
       await browser.shutdown();

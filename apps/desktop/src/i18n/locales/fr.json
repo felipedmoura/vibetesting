@@ -74,6 +74,9 @@
       "not_running": "Aucune session de navigateur n’est en cours.",
       "install_failed": "Le téléchargement du navigateur a échoué. Vérifiez votre connexion et réessayez.",
       "launch_failed": "Impossible de démarrer le navigateur."
+    },
+    "page": {
+      "inspect_failed": "La page n’a pas pu être lue. Vérifiez que l’adresse s’ouvre et qu’elle est autorisée pour cet environnement."
     }
   },
   "validation": {
@@ -375,5 +378,47 @@
     "saved": "Enregistré. Rechargez la page dans le navigateur pour continuer.",
     "close": "Fermer",
     "savedClosed": "Enregistré. Rouvrez le navigateur pour continuer."
+  },
+  "pageFields": {
+    "open": "Champs du formulaire",
+    "hide": "Masquer les champs",
+    "hint": "Ouvre cette page dans un navigateur masqué et liste ses champs de formulaire. Donnez à chaque champ un nom de variable et une valeur ; les étapes et les variables sont ajoutées pour vous.",
+    "scan": "Lire la page",
+    "scanning": "Lecture de la page…",
+    "rescan": "Relire",
+    "found": "Champs trouvés sur « {{title}} »",
+    "none": "Aucun champ de formulaire n’a été trouvé sur cette page. Si le formulaire n’apparaît qu’après une action, lisez-le depuis une étape postérieure à cette action.",
+    "form": "Formulaire {{index}}",
+    "loose": "Champs hors formulaire",
+    "required": "obligatoire",
+    "noLocator": "Ce champ n’a pas pu être identifié de façon fiable, il ne peut donc pas être utilisé.",
+    "variableName": "Variable",
+    "value": "Valeur",
+    "keepValue": "Laissez vide pour conserver la valeur actuelle",
+    "secret": "Secrète",
+    "option": "Option",
+    "checked": "Coché",
+    "add_one": "Ajouter {{count}} étape",
+    "add_other": "Ajouter {{count}} étapes",
+    "problem": {
+      "invalid_name": "Utilisez des lettres, chiffres et tirets bas, en commençant par une lettre ou un tiret bas.",
+      "missing_value": "Indiquez la valeur de cette variable.",
+      "missing_option": "Choisissez une option."
+    },
+    "kind": {
+      "text": "texte",
+      "password": "mot de passe",
+      "email": "e-mail",
+      "number": "nombre",
+      "tel": "téléphone",
+      "url": "lien",
+      "search": "recherche",
+      "date": "date",
+      "textarea": "texte long",
+      "select": "liste",
+      "checkbox": "case à cocher",
+      "radio": "option"
+    },
+    "add_many": "Ajouter {{count}} étapes"
   }
 }

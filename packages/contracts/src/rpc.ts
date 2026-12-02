@@ -9,6 +9,7 @@ import {
   type BrowserNavigationBlockedResource,
   type BrowserStateResource,
   type EnvironmentResource,
+  type PageInspectionResource,
   type PingResource,
   type ProjectResource,
   type RecorderDraftResource,
@@ -25,6 +26,7 @@ import {
   type WorkflowSummaryResource,
 } from './schemas/index.ts';
 import { launchBrowserDataSchema } from './schemas/browser.ts';
+import { inspectPageDataSchema } from './schemas/page.ts';
 import {
   createEnvironmentDataSchema,
   listEnvironmentsDataSchema,
@@ -136,6 +138,7 @@ export const rpcParamSchemas = {
   [RpcMethod.RunsStart]: startRunDataSchema,
   [RpcMethod.RunsCancel]: byIdSchema,
   [RpcMethod.RunsEvidence]: runEvidenceDataSchema,
+  [RpcMethod.PagesInspect]: inspectPageDataSchema,
   [RpcMethod.RecorderStatus]: emptyParamsSchema,
   [RpcMethod.RecorderStart]: startRecordingDataSchema,
   [RpcMethod.RecorderStop]: emptyParamsSchema,
@@ -174,6 +177,7 @@ export interface RpcResults {
   [RpcMethod.RunsStart]: RunResource;
   [RpcMethod.RunsCancel]: RunResource;
   [RpcMethod.RunsEvidence]: RunEvidenceResource;
+  [RpcMethod.PagesInspect]: PageInspectionResource;
   [RpcMethod.RecorderStatus]: RecorderStateResource;
   [RpcMethod.RecorderStart]: RecorderStateResource;
   [RpcMethod.RecorderStop]: RecorderDraftResource;

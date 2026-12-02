@@ -36,6 +36,17 @@ export function insertStepAfter(steps: readonly Step[], index: number, step: Ste
   return next;
 }
 
+/** Inserts several steps, in order, right after position `index`. */
+export function insertStepsAfter(
+  steps: readonly Step[],
+  index: number,
+  added: readonly Step[],
+): Step[] {
+  const next = [...steps];
+  next.splice(index + 1, 0, ...added);
+  return next;
+}
+
 /** The preferred locator followed by its backups: what the user can choose among. */
 export function candidatesOf(locator: Locator): LocatorCandidate[] {
   const { fallbacks, ...preferred } = locator;

@@ -121,6 +121,17 @@ How events become steps:
 The shell re-emits them to the webview as the Tauri event `engine://notification`.
 `engine://status` (`{ "running": boolean }`) reports the engine process state.
 
+## Pages
+
+`pages.inspect { environmentId, url }` opens `url` (absolute http(s), or a path relative to the
+environment's base URL) in a short-lived headless session of that environment and returns
+`{ url, title, forms: [{ inForm, fields }] }`. Each field has its `kind`, `label`, `name`,
+`placeholder`, `required`, the `options` of a list, a `locator` verified to match exactly one element
+(null if none did) and a proposed variable `suggestedName`. Values typed in the fields are never read.
+It follows the same rules as any session: one at a time (`errors.browser.busy`), the environment's
+navigation restriction applies, and a page that cannot be opened fails with
+`errors.page.inspect_failed`.
+
 ## Lifecycle
 
 - The shell spawns the engine with `--data-dir <app data dir>`. In development it runs

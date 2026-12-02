@@ -12,7 +12,7 @@ import type { Step } from '@vibetesting/workflow-schema';
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
-import { StepEditor } from '../../components/StepEditor.tsx';
+import { StepEditor } from './StepEditor.tsx';
 import { StepList } from '../../components/StepList.tsx';
 import {
   engineRequest,
@@ -28,6 +28,8 @@ interface WorkflowDetailProps {
   workflow: WorkflowSummaryResource;
   environment: EnvironmentResource | undefined;
   onChanged: () => void;
+  /** Variables of the environment changed (e.g. created from a page's form fields). */
+  onEnvironmentChanged: () => void;
   onDeleted: () => void;
 }
 
@@ -35,6 +37,7 @@ export function WorkflowDetail({
   workflow,
   environment,
   onChanged,
+  onEnvironmentChanged,
   onDeleted,
 }: WorkflowDetailProps) {
   const { t, i18n } = useTranslation();
@@ -204,6 +207,8 @@ export function WorkflowDetail({
               <StepEditor
                 steps={editedSteps}
                 variables={environment?.variables ?? []}
+                environment={environment}
+                onEnvironmentChanged={onEnvironmentChanged}
                 onChange={setEditedSteps}
               />
               <ErrorBanner error={saveError?.issues.length ? undefined : saveError} />

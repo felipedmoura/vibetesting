@@ -21,6 +21,7 @@ export const ErrorCode = {
   RunEvidenceNotFound: 'errors.run.evidence_not_found',
   RecorderBusy: 'errors.recorder.busy',
   RecorderNotRecording: 'errors.recorder.not_recording',
+  PageInspectFailed: 'errors.page.inspect_failed',
   BrowserNotInstalled: 'errors.browser.not_installed',
   BrowserBusy: 'errors.browser.busy',
   BrowserNotRunning: 'errors.browser.not_running',

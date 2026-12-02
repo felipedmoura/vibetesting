@@ -27,6 +27,7 @@ pub const ALLOWED_METHODS: &[&str] = &[
     "runs.start",
     "runs.cancel",
     "runs.evidence",
+    "pages.inspect",
     "recorder.status",
     "recorder.start",
     "recorder.stop",

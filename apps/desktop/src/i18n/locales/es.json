@@ -74,6 +74,9 @@
       "not_running": "No hay ninguna sesión del navegador en ejecución.",
       "install_failed": "La descarga del navegador falló. Revisa tu conexión e inténtalo de nuevo.",
       "launch_failed": "No se pudo iniciar el navegador."
+    },
+    "page": {
+      "inspect_failed": "No se pudo leer la página. Comprueba que la dirección abre y que está permitida en este entorno."
     }
   },
   "validation": {
@@ -369,5 +372,46 @@
     "saved": "Guardado. Recarga la página en el navegador para continuar.",
     "close": "Cerrar",
     "savedClosed": "Guardado. Abre el navegador de nuevo para continuar."
+  },
+  "pageFields": {
+    "open": "Campos del formulario",
+    "hide": "Ocultar campos",
+    "hint": "Abre esta página en un navegador oculto y lista los campos del formulario. Da a cada campo un nombre de variable y un valor; los pasos y las variables se añaden por ti.",
+    "scan": "Leer la página",
+    "scanning": "Leyendo la página…",
+    "rescan": "Leer de nuevo",
+    "found": "Campos encontrados en «{{title}}»",
+    "none": "No se encontraron campos de formulario en esta página. Si el formulario aparece solo tras una acción, léelo desde un paso posterior a esa acción.",
+    "form": "Formulario {{index}}",
+    "loose": "Campos fuera de un formulario",
+    "required": "obligatorio",
+    "noLocator": "Este campo no se pudo identificar con fiabilidad, así que no se puede usar.",
+    "variableName": "Variable",
+    "value": "Valor",
+    "keepValue": "Déjalo vacío para mantener el valor actual",
+    "secret": "Secreta",
+    "option": "Opción",
+    "checked": "Marcado",
+    "add_one": "Añadir {{count}} paso",
+    "add_other": "Añadir {{count}} pasos",
+    "problem": {
+      "invalid_name": "Usa letras, números y guiones bajos, empezando por una letra o guion bajo.",
+      "missing_value": "Indica el valor que tendrá esta variable.",
+      "missing_option": "Elige una opción."
+    },
+    "kind": {
+      "text": "texto",
+      "password": "contraseña",
+      "email": "correo",
+      "number": "número",
+      "tel": "teléfono",
+      "url": "enlace",
+      "search": "búsqueda",
+      "date": "fecha",
+      "textarea": "texto largo",
+      "select": "lista",
+      "checkbox": "casilla",
+      "radio": "opción"
+    }
   }
 }

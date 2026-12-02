@@ -12,8 +12,9 @@ import {
   toEngineRequestError,
   type EngineRequestError,
 } from '../../lib/engine-client.ts';
-import { secretExists, storeSecret } from '../../lib/secrets.ts';
+import { secretExists } from '../../lib/secrets.ts';
 import { useAsync } from '../../lib/use-async.ts';
+import { saveEnvironmentVariable } from '../../lib/variables.ts';
 
 interface VariablesEditorProps {
   environment: EnvironmentResource;
@@ -45,18 +46,12 @@ export function VariablesEditor({ environment, onChange }: VariablesEditorProps)
   );
 
   async function saveVariable(variableName: string, secret: boolean, variableValue: string) {
-    const updated = await engineRequest(RpcMethod.EnvironmentVariablesSet, {
-      environmentId: environment.id,
-      name: variableName,
-      isSecret: secret,
-      value: secret ? null : variableValue,
-    });
-    const secretRef = updated.variables.find(
-      (variable) => variable.name === variableName.trim(),
-    )?.secretRef;
-    if (secret && secretRef) {
-      await storeSecret(secretRef, variableValue);
-    }
+    const updated = await saveEnvironmentVariable(
+      environment.id,
+      variableName,
+      secret,
+      variableValue,
+    );
     onChange(updated);
     stored.reload();
   }

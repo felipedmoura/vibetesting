@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { EnvironmentResource } from '@vibetesting/contracts';
 import { StepType, type Step } from '@vibetesting/workflow-schema';
 import {
   candidatesOf,
   insertStepAfter,
+  insertStepsAfter,
   locatorSlots,
   moveStep,
   newWaitStep,
@@ -13,9 +15,10 @@ import {
   replaceStep,
   withLocator,
   type WaitKind,
-} from '../lib/step-editing.ts';
-import { describeLocator, describeStep, type Translate } from '../lib/step-summary.ts';
-import { Field } from './Field.tsx';
+} from '../../lib/step-editing.ts';
+import { describeLocator, describeStep, type Translate } from '../../lib/step-summary.ts';
+import { Field } from '../../components/Field.tsx';
+import { PageFieldsPanel } from './PageFieldsPanel.tsx';
 
 export interface VariableOption {
   name: string;
@@ -25,14 +28,24 @@ export interface VariableOption {
 interface StepEditorProps {
   steps: readonly Step[];
   variables: readonly VariableOption[];
+  /** The environment the workflow runs in; needed to read pages and save variables. */
+  environment?: EnvironmentResource | undefined;
+  onEnvironmentChanged?: (() => void) | undefined;
   onChange: (steps: Step[]) => void;
 }
 
 /** Editable step list: reorder, enable, remove, tweak parameters, insert waits. */
-export function StepEditor({ steps, variables, onChange }: StepEditorProps) {
+export function StepEditor({
+  steps,
+  variables,
+  environment,
+  onEnvironmentChanged,
+  onChange,
+}: StepEditorProps) {
   const { t } = useTranslation();
   const translate: Translate = (key, options) => t(key, { ...options });
   const [open, setOpen] = useState<string>();
+  const [formsOpen, setFormsOpen] = useState<string>();
 
   return (
     <ol className="step-list step-editor">
@@ -91,6 +104,16 @@ export function StepEditor({ steps, variables, onChange }: StepEditorProps) {
                   ))}
                 </select>
               ) : null}
+              {step.type === StepType.Navigate && environment ? (
+                <button
+                  type="button"
+                  className="button button-small"
+                  aria-expanded={formsOpen === step.id}
+                  onClick={() => setFormsOpen(formsOpen === step.id ? undefined : step.id)}
+                >
+                  {formsOpen === step.id ? t('pageFields.hide') : t('pageFields.open')}
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="button button-ghost button-small"
@@ -112,6 +135,17 @@ export function StepEditor({ steps, variables, onChange }: StepEditorProps) {
                 step={step}
                 variables={variables}
                 onChange={(next) => onChange(replaceStep(steps, next))}
+              />
+            ) : null}
+            {step.type === StepType.Navigate && environment && formsOpen === step.id ? (
+              <PageFieldsPanel
+                environment={environment}
+                url={step.url}
+                onEnvironmentChanged={() => onEnvironmentChanged?.()}
+                onAdd={(added) => {
+                  onChange(insertStepsAfter(steps, index, added));
+                  setFormsOpen(undefined);
+                }}
               />
             ) : null}
             <AddWait after={step} onAdd={(wait) => onChange(insertStepAfter(steps, index, wait))} />

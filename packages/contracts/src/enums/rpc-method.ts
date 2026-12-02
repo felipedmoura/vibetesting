@@ -27,6 +27,7 @@ export const RpcMethod = {
   RunsStart: 'runs.start',
   RunsCancel: 'runs.cancel',
   RunsEvidence: 'runs.evidence',
+  PagesInspect: 'pages.inspect',
   RecorderStatus: 'recorder.status',
   RecorderStart: 'recorder.start',
   RecorderStop: 'recorder.stop',
