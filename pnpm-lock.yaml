@@ -53,6 +53,9 @@ importers:
       '@vibetesting/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@vibetesting/workflow-schema':
+        specifier: workspace:*
+        version: link:../../packages/workflow-schema
       i18next:
         specifier: ^27.2.10
         version: 27.2.10(typescript@6.0.3)

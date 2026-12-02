@@ -28,6 +28,7 @@ export function ProjectsPage({ startCreating = false }: ProjectsPageProps) {
   const [mode, setMode] = useState<Mode>({ kind: startCreating ? 'create' : 'view' });
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState<EngineRequestError>();
+  const [workflowCount, setWorkflowCount] = useState(0);
 
   const list = projects.data ?? [];
   const selected: ProjectResource | undefined =
@@ -37,6 +38,18 @@ export function ProjectsPage({ startCreating = false }: ProjectsPageProps) {
     setMode({ kind: 'view' });
     setSelectedId(project.id);
     projects.reload();
+  }
+
+  /** Counts the workflows that would be deleted with the project, to warn before confirming. */
+  async function askToRemove(project: ProjectResource) {
+    try {
+      setWorkflowCount(
+        (await engineRequest(RpcMethod.WorkflowsList, { projectId: project.id })).length,
+      );
+    } catch {
+      setWorkflowCount(0);
+    }
+    setConfirmingDelete(true);
   }
 
   async function remove(project: ProjectResource) {
@@ -134,7 +147,7 @@ export function ProjectsPage({ startCreating = false }: ProjectsPageProps) {
                       <button
                         type="button"
                         className="button button-danger button-small"
-                        onClick={() => setConfirmingDelete(true)}
+                        onClick={() => void askToRemove(selected)}
                       >
                         {t('common.delete')}
                       </button>
@@ -156,6 +169,12 @@ export function ProjectsPage({ startCreating = false }: ProjectsPageProps) {
                 onCancel={() => setConfirmingDelete(false)}
               >
                 {t('projects.deleteBody', { name: selected.name })}
+                {workflowCount > 0 ? (
+                  <strong className="delete-impact">
+                    {' '}
+                    {t('projects.deleteWorkflows', { count: workflowCount })}
+                  </strong>
+                ) : null}
               </ConfirmDialog>
             </div>
           ) : null}

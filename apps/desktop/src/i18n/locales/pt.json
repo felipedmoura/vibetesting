@@ -98,7 +98,16 @@
       "page_not_supported": "Ações em outras abas ou janelas não são gravadas.",
       "locator_not_found": "Algumas ações foram ignoradas porque o elemento não pôde ser identificado com segurança.",
       "step_limit_reached": "O limite de passos foi atingido. As ações seguintes não foram gravadas."
-    }
+    },
+    "start": "Gravar",
+    "recording": "Gravando",
+    "recordingHint": "Use a janela do navegador que abriu. Cada clique e valor digitado é registrado aqui. Feche a janela ou pressione Parar quando terminar.",
+    "noStepsYet": "Nada gravado ainda.",
+    "stop": "Parar",
+    "reviewTitle": "Revise a gravação",
+    "emptyDraft": "Nada foi gravado.",
+    "save": "Salvar gravação",
+    "discard": "Descartar"
   },
   "browser": {
     "status": {
@@ -149,7 +158,9 @@
     "updated": "atualizado em {{date}}",
     "noDescription": "Sem descrição.",
     "deleteTitle": "Excluir projeto?",
-    "deleteBody": "“{{name}}” e todos os seus ambientes e variáveis serão excluídos permanentemente. Os segredos armazenados são removidos do cofre do sistema."
+    "deleteBody": "“{{name}}” e todos os seus ambientes e variáveis serão excluídos permanentemente. Os segredos armazenados são removidos do cofre do sistema.",
+    "deleteWorkflows_one": "{{count}} gravação também será excluída.",
+    "deleteWorkflows_other": "{{count}} gravações também serão excluídas."
   },
   "environments": {
     "title": "Ambientes",
@@ -176,7 +187,9 @@
     "onlyBaseHost": "Navegação limitada ao host da URL base.",
     "empty": "Nenhum ambiente ainda. Adicione o endereço da aplicação a testar.",
     "deleteTitle": "Excluir ambiente?",
-    "deleteBody": "“{{name}}” e suas variáveis serão excluídos permanentemente. Os segredos armazenados são removidos do cofre do sistema."
+    "deleteBody": "“{{name}}” e suas variáveis serão excluídos permanentemente. Os segredos armazenados são removidos do cofre do sistema.",
+    "deleteWorkflows_one": "{{count}} gravação que o usa também será excluída.",
+    "deleteWorkflows_other": "{{count}} gravações que o usam também serão excluídas."
   },
   "variables": {
     "title": "Variáveis",
@@ -209,5 +222,90 @@
     "pt": "Português",
     "es": "Español",
     "fr": "Français"
+  },
+  "workflows": {
+    "title": "Gravações",
+    "subtitle": "Grave o que você faz no navegador e reproduza quantas vezes precisar.",
+    "name": "Nome",
+    "namePlaceholder": "Entrar e abrir o painel",
+    "project": "Projeto",
+    "environment": "Ambiente",
+    "needEnvironment": "Crie antes um ambiente para este projeto.",
+    "browserBusy": "Feche antes a sessão do navegador que já está aberta.",
+    "empty": "Ainda não há gravações neste projeto.",
+    "selectHint": "Selecione uma gravação para ver os passos e executá-la.",
+    "noProjectsTitle": "Ainda não há projetos",
+    "noProjectsBody": "Crie um projeto com um ambiente antes de gravar.",
+    "rename": "Renomear",
+    "stepCount_one": "{{count}} passo",
+    "stepCount_other": "{{count}} passos",
+    "version": "versão {{version}}",
+    "noSteps": "Esta gravação não tem passos.",
+    "deleteTitle": "Excluir gravação?",
+    "deleteBody": "“{{name}}” e o histórico de execuções serão excluídos permanentemente."
+  },
+  "runs": {
+    "start": "Executar",
+    "headless": "Executar sem mostrar o navegador",
+    "otherInProgress": "Outra execução está em andamento.",
+    "history": "Histórico de execuções",
+    "empty": "Esta gravação ainda não foi executada.",
+    "startedAt": "iniciada em {{date}}",
+    "version": "versão {{version}}",
+    "cancel": "Cancelar execução",
+    "screenshotAlt": "Captura da página quando o passo falhou",
+    "screenshotCaption": "A página no momento da falha. Pode mostrar valores digitados.",
+    "showScreenshot": "Ver captura",
+    "fallbackUsed": "Encontrado por um localizador reserva. Considere gravar este passo de novo.",
+    "productionTitle": "Executar em produção?",
+    "productionBody": "“{{name}}” é um ambiente de produção. A gravação vai clicar e digitar de verdade lá.",
+    "status": {
+      "running": "Em execução",
+      "passed": "Passou",
+      "failed": "Falhou",
+      "cancelled": "Cancelada"
+    },
+    "step_status": {
+      "passed": "Passou",
+      "failed": "Falhou",
+      "skipped": "Ignorado"
+    }
+  },
+  "steps": {
+    "fragile": "frágil",
+    "fragileHint": "Usa um seletor CSS, que quebra com facilidade quando a página muda.",
+    "fallbacks_one": "{{count}} localizador reserva",
+    "fallbacks_other": "{{count}} localizadores reserva",
+    "disabled": "desativado",
+    "locator": {
+      "role": "{{role}}",
+      "roleNamed": "{{role}} “{{name}}”",
+      "label": "campo “{{value}}”",
+      "text": "texto “{{value}}”",
+      "testId": "test id {{value}}",
+      "css": "seletor {{value}}"
+    },
+    "summary": {
+      "navigate": "Abrir {{url}}",
+      "click": "Clicar em {{target}}",
+      "doubleClick": "Dar duplo clique em {{target}}",
+      "rightClick": "Clicar com o botão direito em {{target}}",
+      "middleClick": "Clicar com o botão do meio em {{target}}",
+      "fillText": "Digitar “{{text}}” em {{target}}",
+      "fillVariable": "Digitar o valor de {{name}} em {{target}}",
+      "select": "Escolher “{{option}}” em {{target}}",
+      "check": "Marcar {{target}}",
+      "uncheck": "Desmarcar {{target}}",
+      "press": "Pressionar {{key}}",
+      "pressOn": "Pressionar {{key}} em {{target}}",
+      "hover": "Passar o mouse sobre {{target}}",
+      "upload_one": "Enviar {{count}} arquivo para {{target}}",
+      "upload_other": "Enviar {{count}} arquivos para {{target}}",
+      "drag": "Arrastar {{source}} até {{target}}",
+      "waitVisible": "Esperar {{target}} ficar visível",
+      "waitHidden": "Esperar {{target}} desaparecer",
+      "waitUrl": "Esperar o endereço conter “{{text}}”",
+      "waitDelay": "Esperar {{seconds}} s"
+    }
   }
 }

@@ -9,6 +9,10 @@ import {
   environmentKinds,
   RecorderWarning,
   RunErrorKey,
+  runStatuses,
+  runStatusLabel,
+  runStepStatuses,
+  runStepStatusLabel,
   recorderWarningLabel,
   locales,
 } from '@vibetesting/contracts';
@@ -70,6 +74,8 @@ describe('translations', () => {
       ...Object.values(BrowserStatus).map(browserStatusLabel),
       ...environmentKinds.map(environmentKindLabel),
       ...Object.values(RecorderWarning).map(recorderWarningLabel),
+      ...runStatuses.map(runStatusLabel),
+      ...runStepStatuses.map(runStepStatusLabel),
       ...Object.values(Section).map((section) => `nav.${section}`),
       ...locales.map((locale) => `languages.${locale}`),
     ];

@@ -1,0 +1,245 @@
+import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  EnvironmentKind,
+  RpcMethod,
+  RunStatus,
+  runStatusLabel,
+  type EnvironmentResource,
+  type WorkflowSummaryResource,
+} from '@vibetesting/contracts';
+import { ConfirmDialog } from '../../components/ConfirmDialog.tsx';
+import { ErrorBanner } from '../../components/ErrorBanner.tsx';
+import { Field } from '../../components/Field.tsx';
+import { StepList } from '../../components/StepList.tsx';
+import {
+  engineRequest,
+  toEngineRequestError,
+  type EngineRequestError,
+} from '../../lib/engine-client.ts';
+import { formatDateTime } from '../../lib/format.ts';
+import { useAsync } from '../../lib/use-async.ts';
+import { useAutomation } from '../automation/AutomationContext.tsx';
+import { RunView, runTones } from './RunView.tsx';
+
+interface WorkflowDetailProps {
+  workflow: WorkflowSummaryResource;
+  environment: EnvironmentResource | undefined;
+  onChanged: () => void;
+  onDeleted: () => void;
+}
+
+export function WorkflowDetail({
+  workflow,
+  environment,
+  onChanged,
+  onDeleted,
+}: WorkflowDetailProps) {
+  const { t, i18n } = useTranslation();
+  const automation = useAutomation();
+  const [headless, setHeadless] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [name, setName] = useState(workflow.name);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [confirmingProduction, setConfirmingProduction] = useState(false);
+  const [error, setError] = useState<EngineRequestError>();
+
+  const full = useAsync(
+    () => engineRequest(RpcMethod.WorkflowsGet, { id: workflow.id }),
+    [workflow.id, workflow.latestVersion],
+  );
+  const history = useAsync(
+    () => engineRequest(RpcMethod.RunsList, { workflowId: workflow.id }),
+    [workflow.id, automation.runsVersion],
+  );
+
+  const current = automation.run?.workflowId === workflow.id ? automation.run : undefined;
+  const running = automation.run?.status === RunStatus.Running;
+  const steps = full.data?.workflow.steps ?? [];
+  const isProduction = environment?.kind === EnvironmentKind.Production;
+
+  function run() {
+    setConfirmingProduction(false);
+    void automation.startRun(workflow.id, headless);
+  }
+
+  async function rename(event: FormEvent) {
+    event.preventDefault();
+    setError(undefined);
+    try {
+      await engineRequest(RpcMethod.WorkflowsUpdate, { id: workflow.id, name });
+      setRenaming(false);
+      onChanged();
+    } catch (caught) {
+      setError(toEngineRequestError(caught));
+    }
+  }
+
+  async function remove() {
+    try {
+      await engineRequest(RpcMethod.WorkflowsDelete, { id: workflow.id });
+      onDeleted();
+    } catch (caught) {
+      setError(toEngineRequestError(caught));
+    } finally {
+      setConfirmingDelete(false);
+    }
+  }
+
+  return (
+    <div className="stack">
+      <section className="panel">
+        <div className="panel-head">
+          {renaming ? (
+            <form className="row" onSubmit={(event) => void rename(event)} noValidate>
+              <Field label={t('workflows.name')} errorKey={error?.issueFor('name')}>
+                {({ id, invalid, describedBy }) => (
+                  <input
+                    id={id}
+                    className="input"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    aria-invalid={invalid}
+                    aria-describedby={describedBy}
+                    autoFocus
+                  />
+                )}
+              </Field>
+              <button type="submit" className="button button-primary button-small">
+                {t('common.save')}
+              </button>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={() => {
+                  setRenaming(false);
+                  setName(workflow.name);
+                }}
+              >
+                {t('common.cancel')}
+              </button>
+            </form>
+          ) : (
+            <h2 style={{ fontSize: 24 }}>{workflow.name}</h2>
+          )}
+          <div className="row">
+            <button
+              type="button"
+              className="button button-small"
+              onClick={() => {
+                setName(workflow.name);
+                setRenaming(true);
+              }}
+            >
+              {t('workflows.rename')}
+            </button>
+            <button
+              type="button"
+              className="button button-danger button-small"
+              onClick={() => setConfirmingDelete(true)}
+            >
+              {t('common.delete')}
+            </button>
+          </div>
+        </div>
+        <div className="panel-body stack">
+          <p className="faint" style={{ margin: 0 }}>
+            {environment ? `${environment.name} · ` : ''}
+            {t('workflows.stepCount', { count: workflow.stepCount })} ·{' '}
+            {t('workflows.version', { version: workflow.latestVersion })}
+          </p>
+          <ErrorBanner error={error?.issueFor('name') ? undefined : error} />
+          <ErrorBanner error={automation.error} />
+          <div className="row">
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={running || steps.length === 0}
+              onClick={() => (isProduction ? setConfirmingProduction(true) : run())}
+            >
+              {t('runs.start')}
+            </button>
+            <label className="row" style={{ gap: 8 }}>
+              <input
+                type="checkbox"
+                checked={headless}
+                onChange={(event) => setHeadless(event.target.checked)}
+              />
+              <span>{t('runs.headless')}</span>
+            </label>
+            {running && automation.run?.workflowId !== workflow.id ? (
+              <span className="faint">{t('runs.otherInProgress')}</span>
+            ) : null}
+          </div>
+          {steps.length > 0 && !current ? (
+            <StepList steps={steps} />
+          ) : steps.length === 0 && !full.loading ? (
+            <p className="faint" style={{ margin: 0 }}>
+              {t('workflows.noSteps')}
+            </p>
+          ) : null}
+        </div>
+      </section>
+
+      {current ? (
+        <RunView run={current} steps={steps} onCancel={() => void automation.cancelRun()} />
+      ) : null}
+
+      <section className="panel">
+        <div className="panel-head">
+          <h2>{t('runs.history')}</h2>
+        </div>
+        <div className="panel-body stack">
+          <ErrorBanner error={history.error} />
+          {history.data && history.data.length === 0 ? (
+            <p className="faint" style={{ margin: 0 }}>
+              {t('runs.empty')}
+            </p>
+          ) : null}
+          <ul className="run-history">
+            {history.data?.map((summary) => (
+              <li key={summary.id}>
+                <button
+                  type="button"
+                  className="button button-ghost button-small"
+                  aria-current={summary.id === current?.id}
+                  onClick={() =>
+                    void engineRequest(RpcMethod.RunsGet, { id: summary.id }).then(
+                      automation.showRun,
+                      (caught: unknown) => setError(toEngineRequestError(caught)),
+                    )
+                  }
+                >
+                  <span className="status" data-tone={runTones[summary.status]}>
+                    {t(runStatusLabel(summary.status))}
+                  </span>
+                  <span>{formatDateTime(summary.startedAt, i18n.language)}</span>
+                  <span className="faint">{t('runs.version', { version: summary.version })}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        title={t('workflows.deleteTitle')}
+        confirmLabel={t('common.delete')}
+        onConfirm={() => void remove()}
+        onCancel={() => setConfirmingDelete(false)}
+      >
+        {t('workflows.deleteBody', { name: workflow.name })}
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={confirmingProduction}
+        title={t('runs.productionTitle')}
+        confirmLabel={t('runs.start')}
+        onConfirm={run}
+        onCancel={() => setConfirmingProduction(false)}
+      >
+        {t('runs.productionBody', { name: environment?.name ?? '' })}
+      </ConfirmDialog>
+    </div>
+  );
+}

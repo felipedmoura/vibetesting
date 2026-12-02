@@ -98,7 +98,16 @@
       "page_not_supported": "Les actions dans d’autres onglets ou fenêtres ne sont pas enregistrées.",
       "locator_not_found": "Certaines actions ont été ignorées car l’élément n’a pas pu être identifié de façon fiable.",
       "step_limit_reached": "La limite d’étapes a été atteinte. Les actions suivantes n’ont pas été enregistrées."
-    }
+    },
+    "start": "Enregistrer",
+    "recording": "Enregistrement en cours",
+    "recordingHint": "Utilisez la fenêtre du navigateur qui s’est ouverte. Chaque clic et chaque valeur saisie est enregistré ici. Fermez la fenêtre ou appuyez sur Arrêter quand vous avez terminé.",
+    "noStepsYet": "Rien d’enregistré pour l’instant.",
+    "stop": "Arrêter",
+    "reviewTitle": "Vérifiez l’enregistrement",
+    "emptyDraft": "Rien n’a été enregistré.",
+    "save": "Enregistrer",
+    "discard": "Abandonner"
   },
   "browser": {
     "status": {
@@ -150,7 +159,10 @@
     "updated": "mis à jour le {{date}}",
     "noDescription": "Aucune description.",
     "deleteTitle": "Supprimer le projet ?",
-    "deleteBody": "« {{name}} » ainsi que tous ses environnements et variables seront définitivement supprimés. Les secrets enregistrés sont retirés du trousseau du système."
+    "deleteBody": "« {{name}} » ainsi que tous ses environnements et variables seront définitivement supprimés. Les secrets enregistrés sont retirés du trousseau du système.",
+    "deleteWorkflows_one": "{{count}} enregistrement sera aussi supprimé.",
+    "deleteWorkflows_other": "{{count}} enregistrements seront aussi supprimés.",
+    "deleteWorkflows_many": "{{count}} enregistrements seront aussi supprimés."
   },
   "environments": {
     "title": "Environnements",
@@ -177,7 +189,10 @@
     "onlyBaseHost": "Navigation limitée à l’hôte de l’URL de base.",
     "empty": "Aucun environnement pour l’instant. Ajoutez l’adresse de l’application à tester.",
     "deleteTitle": "Supprimer l’environnement ?",
-    "deleteBody": "« {{name}} » et ses variables seront définitivement supprimés. Les secrets enregistrés sont retirés du trousseau du système."
+    "deleteBody": "« {{name}} » et ses variables seront définitivement supprimés. Les secrets enregistrés sont retirés du trousseau du système.",
+    "deleteWorkflows_one": "{{count}} enregistrement qui l’utilise sera aussi supprimé.",
+    "deleteWorkflows_other": "{{count}} enregistrements qui l’utilisent seront aussi supprimés.",
+    "deleteWorkflows_many": "{{count}} enregistrements qui l’utilisent seront aussi supprimés."
   },
   "variables": {
     "title": "Variables",
@@ -210,5 +225,93 @@
     "pt": "Português",
     "es": "Español",
     "fr": "Français"
+  },
+  "workflows": {
+    "title": "Enregistrements",
+    "subtitle": "Enregistrez ce que vous faites dans le navigateur et rejouez-le autant de fois que nécessaire.",
+    "name": "Nom",
+    "namePlaceholder": "Se connecter et ouvrir le tableau de bord",
+    "project": "Projet",
+    "environment": "Environnement",
+    "needEnvironment": "Créez d’abord un environnement pour ce projet.",
+    "browserBusy": "Fermez d’abord la session de navigateur déjà ouverte.",
+    "empty": "Aucun enregistrement dans ce projet pour l’instant.",
+    "selectHint": "Sélectionnez un enregistrement pour voir ses étapes et l’exécuter.",
+    "noProjectsTitle": "Aucun projet pour l’instant",
+    "noProjectsBody": "Créez un projet avec un environnement avant d’enregistrer.",
+    "rename": "Renommer",
+    "stepCount_one": "{{count}} étape",
+    "stepCount_other": "{{count}} étapes",
+    "stepCount_many": "{{count}} étapes",
+    "version": "version {{version}}",
+    "noSteps": "Cet enregistrement n’a aucune étape.",
+    "deleteTitle": "Supprimer l’enregistrement ?",
+    "deleteBody": "« {{name}} » et son historique d’exécutions seront supprimés définitivement."
+  },
+  "runs": {
+    "start": "Exécuter",
+    "headless": "Exécuter sans afficher le navigateur",
+    "otherInProgress": "Une autre exécution est en cours.",
+    "history": "Historique des exécutions",
+    "empty": "Cet enregistrement n’a pas encore été exécuté.",
+    "startedAt": "démarrée le {{date}}",
+    "version": "version {{version}}",
+    "cancel": "Annuler l’exécution",
+    "screenshotAlt": "Capture de la page lors de l’échec de l’étape",
+    "screenshotCaption": "La page au moment de l’échec. Elle peut afficher des valeurs saisies.",
+    "showScreenshot": "Voir la capture",
+    "fallbackUsed": "Trouvé avec un localisateur de secours. Pensez à réenregistrer cette étape.",
+    "productionTitle": "Exécuter en production ?",
+    "productionBody": "« {{name}} » est un environnement de production. L’enregistrement y cliquera et saisira réellement.",
+    "status": {
+      "running": "En cours",
+      "passed": "Réussie",
+      "failed": "Échouée",
+      "cancelled": "Annulée"
+    },
+    "step_status": {
+      "passed": "Réussie",
+      "failed": "Échouée",
+      "skipped": "Ignorée"
+    }
+  },
+  "steps": {
+    "fragile": "fragile",
+    "fragileHint": "Utilise un sélecteur CSS, qui casse facilement quand la page change.",
+    "fallbacks_one": "{{count}} localisateur de secours",
+    "fallbacks_other": "{{count}} localisateurs de secours",
+    "fallbacks_many": "{{count}} localisateurs de secours",
+    "disabled": "désactivée",
+    "locator": {
+      "role": "{{role}}",
+      "roleNamed": "{{role}} « {{name}} »",
+      "label": "champ « {{value}} »",
+      "text": "texte « {{value}} »",
+      "testId": "test id {{value}}",
+      "css": "sélecteur {{value}}"
+    },
+    "summary": {
+      "navigate": "Ouvrir {{url}}",
+      "click": "Cliquer sur {{target}}",
+      "doubleClick": "Double-cliquer sur {{target}}",
+      "rightClick": "Faire un clic droit sur {{target}}",
+      "middleClick": "Faire un clic central sur {{target}}",
+      "fillText": "Saisir « {{text}} » dans {{target}}",
+      "fillVariable": "Saisir la valeur de {{name}} dans {{target}}",
+      "select": "Choisir « {{option}} » dans {{target}}",
+      "check": "Cocher {{target}}",
+      "uncheck": "Décocher {{target}}",
+      "press": "Appuyer sur {{key}}",
+      "pressOn": "Appuyer sur {{key}} dans {{target}}",
+      "hover": "Survoler {{target}}",
+      "upload_one": "Téléverser {{count}} fichier vers {{target}}",
+      "upload_other": "Téléverser {{count}} fichiers vers {{target}}",
+      "upload_many": "Téléverser {{count}} fichiers vers {{target}}",
+      "drag": "Glisser {{source}} sur {{target}}",
+      "waitVisible": "Attendre que {{target}} soit visible",
+      "waitHidden": "Attendre que {{target}} disparaisse",
+      "waitUrl": "Attendre que l’adresse contienne « {{text}} »",
+      "waitDelay": "Attendre {{seconds}} s"
+    }
   }
 }

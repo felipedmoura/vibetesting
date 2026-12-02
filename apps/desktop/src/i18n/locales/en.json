@@ -98,7 +98,16 @@
       "page_not_supported": "Actions in other tabs or windows are not recorded.",
       "locator_not_found": "Some actions were skipped because the element could not be identified reliably.",
       "step_limit_reached": "The step limit was reached. Further actions were not recorded."
-    }
+    },
+    "start": "Record",
+    "recording": "Recording",
+    "recordingHint": "Use the browser window that opened. Every click and typed value is recorded here. Close the window or press Stop when you are done.",
+    "noStepsYet": "Nothing recorded yet.",
+    "stop": "Stop",
+    "reviewTitle": "Review the recording",
+    "emptyDraft": "Nothing was recorded.",
+    "save": "Save recording",
+    "discard": "Discard"
   },
   "browser": {
     "status": {
@@ -149,7 +158,9 @@
     "updated": "updated {{date}}",
     "noDescription": "No description.",
     "deleteTitle": "Delete project?",
-    "deleteBody": "“{{name}}” and all of its environments and variables will be permanently deleted. Stored secrets are removed from the keychain."
+    "deleteBody": "“{{name}}” and all of its environments and variables will be permanently deleted. Stored secrets are removed from the keychain.",
+    "deleteWorkflows_one": "{{count}} recording will be deleted too.",
+    "deleteWorkflows_other": "{{count}} recordings will be deleted too."
   },
   "environments": {
     "title": "Environments",
@@ -176,7 +187,9 @@
     "onlyBaseHost": "Navigation limited to the base URL host.",
     "empty": "No environments yet. Add the address of the application to test.",
     "deleteTitle": "Delete environment?",
-    "deleteBody": "“{{name}}” and its variables will be permanently deleted. Stored secrets are removed from the keychain."
+    "deleteBody": "“{{name}}” and its variables will be permanently deleted. Stored secrets are removed from the keychain.",
+    "deleteWorkflows_one": "{{count}} recording that uses it will be deleted too.",
+    "deleteWorkflows_other": "{{count}} recordings that use it will be deleted too."
   },
   "variables": {
     "title": "Variables",
@@ -209,5 +222,90 @@
     "pt": "Português",
     "es": "Español",
     "fr": "Français"
+  },
+  "workflows": {
+    "title": "Recordings",
+    "subtitle": "Record what you do in the browser and replay it as many times as you need.",
+    "name": "Name",
+    "namePlaceholder": "Sign in and open the dashboard",
+    "project": "Project",
+    "environment": "Environment",
+    "needEnvironment": "Create an environment for this project first.",
+    "browserBusy": "Close the browser session that is already open first.",
+    "empty": "No recordings in this project yet.",
+    "selectHint": "Select a recording to see its steps and run it.",
+    "noProjectsTitle": "No projects yet",
+    "noProjectsBody": "Create a project with an environment before recording.",
+    "rename": "Rename",
+    "stepCount_one": "{{count}} step",
+    "stepCount_other": "{{count}} steps",
+    "version": "version {{version}}",
+    "noSteps": "This recording has no steps.",
+    "deleteTitle": "Delete recording?",
+    "deleteBody": "“{{name}}” and its run history will be permanently deleted."
+  },
+  "runs": {
+    "start": "Run",
+    "headless": "Run without showing the browser",
+    "otherInProgress": "Another run is in progress.",
+    "history": "Run history",
+    "empty": "This recording has not been run yet.",
+    "startedAt": "started {{date}}",
+    "version": "version {{version}}",
+    "cancel": "Cancel run",
+    "screenshotAlt": "Screenshot of the page when the step failed",
+    "screenshotCaption": "The page at the moment of the failure. It may show typed values.",
+    "showScreenshot": "Show screenshot",
+    "fallbackUsed": "Found with a backup locator. Consider re-recording this step.",
+    "productionTitle": "Run against production?",
+    "productionBody": "“{{name}}” is a production environment. The recording will really click and type there.",
+    "status": {
+      "running": "Running",
+      "passed": "Passed",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "step_status": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    }
+  },
+  "steps": {
+    "fragile": "fragile",
+    "fragileHint": "Uses a CSS selector, which breaks easily when the page markup changes.",
+    "fallbacks_one": "{{count}} backup locator",
+    "fallbacks_other": "{{count}} backup locators",
+    "disabled": "disabled",
+    "locator": {
+      "role": "{{role}}",
+      "roleNamed": "{{role}} “{{name}}”",
+      "label": "field “{{value}}”",
+      "text": "text “{{value}}”",
+      "testId": "test id {{value}}",
+      "css": "selector {{value}}"
+    },
+    "summary": {
+      "navigate": "Open {{url}}",
+      "click": "Click {{target}}",
+      "doubleClick": "Double-click {{target}}",
+      "rightClick": "Right-click {{target}}",
+      "middleClick": "Middle-click {{target}}",
+      "fillText": "Type “{{text}}” into {{target}}",
+      "fillVariable": "Type the value of {{name}} into {{target}}",
+      "select": "Choose “{{option}}” in {{target}}",
+      "check": "Check {{target}}",
+      "uncheck": "Uncheck {{target}}",
+      "press": "Press {{key}}",
+      "pressOn": "Press {{key}} on {{target}}",
+      "hover": "Hover {{target}}",
+      "upload_one": "Upload {{count}} file to {{target}}",
+      "upload_other": "Upload {{count}} files to {{target}}",
+      "drag": "Drag {{source}} onto {{target}}",
+      "waitVisible": "Wait until {{target}} is visible",
+      "waitHidden": "Wait until {{target}} is gone",
+      "waitUrl": "Wait until the address contains “{{text}}”",
+      "waitDelay": "Wait {{seconds}} s"
+    }
   }
 }

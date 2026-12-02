@@ -30,9 +30,25 @@ export function EnvironmentCard({ environment, onChange, onDeleted }: Environmen
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<EngineRequestError>();
+  const [workflowCount, setWorkflowCount] = useState(0);
 
   const runningHere = browser?.session?.environmentId === environment.id;
   const canLaunch = browser?.status === BrowserStatus.Idle;
+
+  /** Counts the workflows that would be deleted with the environment, to warn before confirming. */
+  async function askToRemove() {
+    try {
+      const workflows = await engineRequest(RpcMethod.WorkflowsList, {
+        projectId: environment.projectId,
+      });
+      setWorkflowCount(
+        workflows.filter(({ environmentId }) => environmentId === environment.id).length,
+      );
+    } catch {
+      setWorkflowCount(0);
+    }
+    setConfirming(true);
+  }
 
   async function remove() {
     try {
@@ -115,7 +131,7 @@ export function EnvironmentCard({ environment, onChange, onDeleted }: Environmen
                 <button
                   type="button"
                   className="button button-danger button-small"
-                  onClick={() => setConfirming(true)}
+                  onClick={() => void askToRemove()}
                 >
                   {t('common.delete')}
                 </button>
@@ -134,6 +150,12 @@ export function EnvironmentCard({ environment, onChange, onDeleted }: Environmen
         onCancel={() => setConfirming(false)}
       >
         {t('environments.deleteBody', { name: environment.name })}
+        {workflowCount > 0 ? (
+          <strong className="delete-impact">
+            {' '}
+            {t('environments.deleteWorkflows', { count: workflowCount })}
+          </strong>
+        ) : null}
       </ConfirmDialog>
     </article>
   );

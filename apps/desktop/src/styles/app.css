@@ -777,3 +777,130 @@ h3 {
     transition: none !important;
   }
 }
+
+/* Recordings, steps and runs */
+.step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.step-list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--ink-2);
+}
+
+.step-list > li[data-status='failed'] {
+  border-color: var(--coral);
+  background: var(--coral-glow);
+}
+
+.step-list > li[data-disabled='true'] .step-text {
+  text-decoration: line-through;
+  color: var(--text-3);
+}
+
+.step-index {
+  color: var(--text-3);
+  font-size: 12px;
+  padding-top: 2px;
+}
+
+.step-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.step-text {
+  overflow-wrap: anywhere;
+}
+
+.step-notes {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: 12px;
+}
+
+.step-error {
+  color: var(--coral);
+  font-size: 13px;
+}
+
+.step-warning {
+  color: var(--amber);
+  font-size: 13px;
+}
+
+.step-status {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.step-status[data-status='passed'] {
+  color: var(--signal);
+}
+
+.step-status[data-status='failed'] {
+  color: var(--coral);
+}
+
+.rec-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--coral);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.warning-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.evidence {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.evidence img {
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+
+.run-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.run-history button {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.run-history button[aria-current='true'] {
+  border-color: var(--signal);
+}
+
+.delete-impact {
+  color: var(--coral);
+}

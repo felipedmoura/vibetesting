@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RpcMethod } from '@vibetesting/contracts';
 import { DashboardPage } from '../features/dashboard/DashboardPage.tsx';
+import { AutomationProvider } from '../features/automation/AutomationContext.tsx';
 import { RuntimeProvider, useRuntime } from '../features/browser/BrowserContext.tsx';
 import { ProjectsPage } from '../features/projects/ProjectsPage.tsx';
 import { SettingsPage } from '../features/settings/SettingsPage.tsx';
+import { WorkflowsPage } from '../features/workflows/WorkflowsPage.tsx';
 import { engineRequest, isDesktopRuntime } from '../lib/engine-client.ts';
 import { Section, navigationItems } from './navigation.ts';
 
@@ -109,6 +111,7 @@ function Shell() {
         {section === Section.Projects ? (
           <ProjectsPage key={String(creatingProject)} startCreating={creatingProject} />
         ) : null}
+        {section === Section.Recordings ? <WorkflowsPage /> : null}
         {section === Section.Settings ? <SettingsPage /> : null}
       </main>
     </div>
@@ -118,7 +121,9 @@ function Shell() {
 export function App() {
   return (
     <RuntimeProvider>
-      <Shell />
+      <AutomationProvider>
+        <Shell />
+      </AutomationProvider>
     </RuntimeProvider>
   );
 }
