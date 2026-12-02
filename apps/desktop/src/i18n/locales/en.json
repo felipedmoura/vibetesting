@@ -365,7 +365,27 @@
       "noVariables": "The environment has no variables yet.",
       "saveAsVariable": "Save as variable",
       "createVariable": "Create variable",
-      "saveVariable": "Save variable"
+      "saveVariable": "Save variable",
+      "dragHandle": "Drag to reorder step {{index}}",
+      "customLocator": "Add my own locator",
+      "customStrategy": "Find by",
+      "customName": "Accessible name (optional)",
+      "customUse": "Use this locator",
+      "customHint": "It becomes the first choice; the current locators stay as backups. A CSS selector breaks more easily when the page changes.",
+      "strategy": {
+        "role": "Role",
+        "label": "Field label",
+        "text": "Visible text",
+        "testId": "Test id",
+        "css": "CSS selector"
+      },
+      "customValue": {
+        "role": "Role (button, textbox, link…)",
+        "label": "Label text",
+        "text": "Text",
+        "testId": "data-testid value",
+        "css": "CSS selector"
+      }
     }
   },
   "navigationBlocked": {

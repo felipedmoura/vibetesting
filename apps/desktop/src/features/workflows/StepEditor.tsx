@@ -7,6 +7,7 @@ import {
   insertStepAfter,
   locatorSlots,
   moveStep,
+  moveStepTo,
   newWaitStep,
   preferCandidate,
   applyVariable,
@@ -25,6 +26,7 @@ import {
 import { Field } from '../../components/Field.tsx';
 import { FragileBadge } from '../../components/FragileBadge.tsx';
 import { variableNameForLocator } from '../../lib/variables.ts';
+import { CustomLocatorForm } from './CustomLocatorForm.tsx';
 import { PageFieldsPanel } from './PageFieldsPanel.tsx';
 import { StepVariableForm } from './StepVariableForm.tsx';
 
@@ -55,11 +57,50 @@ export function StepEditor({
   const [open, setOpen] = useState<string>();
   const [formsOpen, setFormsOpen] = useState<string>();
   const [variableFor, setVariableFor] = useState<string>();
+  const [dragging, setDragging] = useState<number>();
+  const [dropAt, setDropAt] = useState<number>();
 
   return (
     <ol className="step-list step-editor">
       {steps.map((step, index) => (
-        <li key={step.id} data-disabled={!step.enabled || undefined}>
+        <li
+          key={step.id}
+          data-disabled={!step.enabled || undefined}
+          data-dragging={dragging === index || undefined}
+          data-drop={
+            (dragging !== undefined && dropAt === index && dragging !== index) || undefined
+          }
+          onDragOver={(event) => {
+            if (dragging === undefined) return;
+            event.preventDefault();
+            setDropAt(index);
+          }}
+          onDrop={(event) => {
+            if (dragging === undefined) return;
+            event.preventDefault();
+            onChange(moveStepTo(steps, dragging, index));
+            setDragging(undefined);
+            setDropAt(undefined);
+          }}
+        >
+          <span
+            className="step-handle"
+            draggable
+            role="img"
+            aria-label={t('steps.edit.dragHandle', { index: index + 1 })}
+            title={t('steps.edit.dragHandle', { index: index + 1 })}
+            onDragStart={(event) => {
+              event.dataTransfer.effectAllowed = 'move';
+              event.dataTransfer.setData('text/plain', step.id);
+              setDragging(index);
+            }}
+            onDragEnd={() => {
+              setDragging(undefined);
+              setDropAt(undefined);
+            }}
+          >
+            ⋮⋮
+          </span>
           <span className="step-index mono">{String(index + 1).padStart(2, '0')}</span>
           <div className="step-main">
             <span className="step-text">{describeStep(translate, step)}</span>
@@ -294,6 +335,14 @@ function StepParams({ step, variables, onChange }: StepParamsProps) {
           </Field>
         );
       })}
+
+      {locatorSlots(step).map(({ slot, locator }) => (
+        <CustomLocatorForm
+          key={`custom-${slot}`}
+          locator={locator}
+          onChange={(next) => onChange(withLocator(step, slot, next))}
+        />
+      ))}
 
       {step.type === StepType.Navigate ? (
         <TextParam

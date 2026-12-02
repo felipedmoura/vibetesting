@@ -1087,3 +1087,32 @@ h3 {
   outline-offset: 4px;
   border-radius: var(--radius-m);
 }
+
+.step-handle {
+  align-self: start;
+  padding: 2px 4px;
+  color: var(--text-3, var(--text-2));
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: -2px;
+  cursor: grab;
+  user-select: none;
+}
+
+.step-handle:active {
+  cursor: grabbing;
+}
+
+.step-editor li[data-dragging='true'] {
+  opacity: 0.45;
+}
+
+.step-editor li[data-drop='true'] {
+  box-shadow: 0 -3px 0 0 var(--coral);
+}
+
+.custom-locator {
+  padding: var(--space-3);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-m);
+}

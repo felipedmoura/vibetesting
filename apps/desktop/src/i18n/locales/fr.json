@@ -371,7 +371,27 @@
       "noVariables": "L’environnement n’a pas encore de variables.",
       "saveAsVariable": "Enregistrer comme variable",
       "createVariable": "Créer la variable",
-      "saveVariable": "Enregistrer la variable"
+      "saveVariable": "Enregistrer la variable",
+      "dragHandle": "Faites glisser pour réordonner l’étape {{index}}",
+      "customLocator": "Ajouter mon propre localisateur",
+      "customStrategy": "Trouver par",
+      "customName": "Nom accessible (facultatif)",
+      "customUse": "Utiliser ce localisateur",
+      "customHint": "Il devient le premier choix ; les localisateurs actuels restent en secours. Un sélecteur CSS casse plus facilement quand la page change.",
+      "strategy": {
+        "role": "Rôle",
+        "label": "Libellé du champ",
+        "text": "Texte visible",
+        "testId": "Test id",
+        "css": "Sélecteur CSS"
+      },
+      "customValue": {
+        "role": "Rôle (button, textbox, link…)",
+        "label": "Texte du libellé",
+        "text": "Texte",
+        "testId": "Valeur de data-testid",
+        "css": "Sélecteur CSS"
+      }
     }
   },
   "navigationBlocked": {

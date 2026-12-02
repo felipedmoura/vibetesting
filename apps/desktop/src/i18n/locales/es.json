@@ -365,7 +365,27 @@
       "noVariables": "El entorno todavía no tiene variables.",
       "saveAsVariable": "Guardar como variable",
       "createVariable": "Crear variable",
-      "saveVariable": "Guardar variable"
+      "saveVariable": "Guardar variable",
+      "dragHandle": "Arrastra para reordenar el paso {{index}}",
+      "customLocator": "Añadir mi propio localizador",
+      "customStrategy": "Buscar por",
+      "customName": "Nombre accesible (opcional)",
+      "customUse": "Usar este localizador",
+      "customHint": "Pasa a ser la primera opción; los localizadores actuales quedan como respaldo. Un selector CSS se rompe más fácilmente cuando la página cambia.",
+      "strategy": {
+        "role": "Rol",
+        "label": "Etiqueta del campo",
+        "text": "Texto visible",
+        "testId": "Test id",
+        "css": "Selector CSS"
+      },
+      "customValue": {
+        "role": "Rol (button, textbox, link…)",
+        "label": "Texto de la etiqueta",
+        "text": "Texto",
+        "testId": "Valor de data-testid",
+        "css": "Selector CSS"
+      }
     }
   },
   "navigationBlocked": {

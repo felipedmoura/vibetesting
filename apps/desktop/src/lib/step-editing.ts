@@ -1,5 +1,6 @@
 import {
   StepType,
+  locatorCandidateSchema,
   type Locator,
   type LocatorCandidate,
   type Step,
@@ -18,6 +19,17 @@ export function moveStep(steps: readonly Step[], index: number, delta: -1 | 1): 
   if (!moved) return next;
   next.splice(index, 1);
   next.splice(target, 0, moved);
+  return next;
+}
+
+/** Moves the step at `from` so it ends up at position `to` (drag and drop). */
+export function moveStepTo(steps: readonly Step[], from: number, to: number): Step[] {
+  if (from === to || from < 0 || to < 0 || from >= steps.length || to >= steps.length) {
+    return [...steps];
+  }
+  const next = [...steps];
+  const [moved] = next.splice(from, 1);
+  if (moved) next.splice(to, 0, moved);
   return next;
 }
 
@@ -63,6 +75,26 @@ export function preferCandidate(locator: Locator, index: number): Locator {
   if (!chosen || index === 0) return locator;
   const rest = all.filter((_, position) => position !== index);
   return { ...chosen, fallbacks: rest };
+}
+
+/** Backups a locator can hold (the schema allows 5). */
+const MAX_BACKUPS = 5;
+
+/**
+ * Puts a locator the user wrote first. The previous ones stay as backups, as many
+ * as the schema allows (the oldest backups are dropped first).
+ */
+export function withCustomLocator(locator: Locator, custom: LocatorCandidate): Locator {
+  const rest = candidatesOf(locator).filter((candidate) => !sameCandidate(candidate, custom));
+  return { ...custom, fallbacks: rest.slice(0, MAX_BACKUPS) };
+}
+
+const sameCandidate = (a: LocatorCandidate, b: LocatorCandidate) =>
+  a.strategy === b.strategy && a.value === b.value && (a.name ?? '') === (b.name ?? '');
+
+/** Why a hand-written locator cannot be used yet, or undefined when it is fine. */
+export function customLocatorProblem(candidate: LocatorCandidate): 'value' | undefined {
+  return locatorCandidateSchema.safeParse(candidate).success ? undefined : 'value';
 }
 
 export type LocatorSlot = 'target' | 'source';

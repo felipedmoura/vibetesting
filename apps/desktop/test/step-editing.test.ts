@@ -4,6 +4,9 @@ import {
   candidatesOf,
   insertStepAfter,
   moveStep,
+  moveStepTo,
+  withCustomLocator,
+  customLocatorProblem,
   newWaitStep,
   preferCandidate,
   removeStep,
@@ -32,6 +35,54 @@ const click = (id: string, target: Locator = locator): Step => ({
 });
 
 const ids = (steps: readonly Step[]) => steps.map((step) => step.id);
+
+describe('drag and drop and custom locators', () => {
+  const ids = (list: Step[]) => list.map(({ id }) => id);
+  const mk = (id: string): Step => ({
+    id,
+    type: StepType.Navigate,
+    enabled: true,
+    url: '/' + id,
+  });
+
+  it('moves a step to a dropped position, forward and backward', () => {
+    const steps = [mk('a'), mk('b'), mk('c'), mk('d')];
+    expect(ids(moveStepTo(steps, 0, 2))).toEqual(['b', 'c', 'a', 'd']);
+    expect(ids(moveStepTo(steps, 3, 1))).toEqual(['a', 'd', 'b', 'c']);
+    expect(ids(moveStepTo(steps, 1, 1))).toEqual(['a', 'b', 'c', 'd']);
+    expect(ids(moveStepTo(steps, 1, 9))).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('puts a hand-written locator first and keeps the others as backups', () => {
+    const locator: Locator = {
+      strategy: 'label',
+      value: 'Email',
+      fallbacks: [{ strategy: 'css', value: '#email' }],
+    };
+    const next = withCustomLocator(locator, { strategy: 'testId', value: 'email-input' });
+    expect(next).toMatchObject({ strategy: 'testId', value: 'email-input' });
+    expect(next.fallbacks.map(({ strategy }) => strategy)).toEqual(['label', 'css']);
+    // Writing a locator it already has does not duplicate it.
+    const same = withCustomLocator(next, { strategy: 'css', value: '#email' });
+    expect(same.fallbacks.filter(({ value }) => value === '#email')).toHaveLength(0);
+    expect(same.value).toBe('#email');
+  });
+
+  it('keeps at most five backups', () => {
+    const many: Locator = {
+      strategy: 'css',
+      value: '.a',
+      fallbacks: ['.b', '.c', '.d', '.e', '.f'].map((value) => ({ strategy: 'css', value })),
+    };
+    expect(withCustomLocator(many, { strategy: 'css', value: '.new' }).fallbacks).toHaveLength(5);
+  });
+
+  it('rejects an empty value and a name on a non-role locator', () => {
+    expect(customLocatorProblem({ strategy: 'css', value: '' })).toBe('value');
+    expect(customLocatorProblem({ strategy: 'css', value: '.x', name: 'oops' })).toBe('value');
+    expect(customLocatorProblem({ strategy: 'role', value: 'button', name: 'OK' })).toBeUndefined();
+  });
+});
 
 describe('step list editing', () => {
   const steps = [click('a'), click('b'), click('c')];
