@@ -103,6 +103,16 @@ initial `navigate` step. `recorder.stop` closes the browser if it is still open 
 `workflows.create`. `recorder.status` returns `{ status, environmentId, stepCount }` where status
 is `idle`, `recording` or `finished` (the user closed the window; the draft awaits `recorder.stop`).
 
+While recording, the engine photographs the page shortly after each step (JPEG, at most 400 KB,
+150 per recording) under `<dataDir>/recordings/<recordingId>/<stepId>.jpg`. The draft carries
+`recordingId` and `stepShots` (ids of the steps that have a picture); `recorder.step_shot
+{ recordingId, stepId }` returns `{ mimeType, dataBase64 }`. Passing `recordingId` to
+`workflows.create` moves the pictures of the steps it keeps to `<dataDir>/step-shots/<workflowId>/`;
+`WorkflowResource.stepShots` lists them and `workflows.step_shot { workflowId, stepId }` serves
+them. Unsaved recordings are removed when a recording starts or the engine boots, and the folder of
+a deleted workflow (also through its environment or project) is swept. Missing pictures answer
+`errors.step_shot.not_found`.
+
 Only one recording or browser session exists at a time (`errors.recorder.busy`,
 `errors.browser.busy`).
 
