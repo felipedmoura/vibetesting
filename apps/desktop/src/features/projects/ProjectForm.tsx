@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { RpcMethod, type ProjectResource } from '@vibetesting/contracts';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
+import { NavigationRestrictionField } from '../../components/NavigationRestrictionField.tsx';
 import {
   engineRequest,
   toEngineRequestError,
@@ -22,6 +23,7 @@ export function ProjectForm({ project, onSaved, onCancel }: ProjectFormProps) {
   const [description, setDescription] = useState(project?.description ?? '');
   const [environmentName, setEnvironmentName] = useState(t('environments.defaultName'));
   const [baseUrl, setBaseUrl] = useState('');
+  const [restrictNavigation, setRestrictNavigation] = useState(true);
   const [error, setError] = useState<EngineRequestError>();
   const [saving, setSaving] = useState(false);
 
@@ -41,7 +43,13 @@ export function ProjectForm({ project, onSaved, onCancel }: ProjectFormProps) {
       name,
       description: normalizedDescription,
       ...(baseUrl.trim() !== ''
-        ? { initialEnvironment: { name: environmentName, baseUrl: baseUrl.trim() } }
+        ? {
+            initialEnvironment: {
+              name: environmentName,
+              baseUrl: baseUrl.trim(),
+              restrictNavigation,
+            },
+          }
         : {}),
     });
   }
@@ -96,41 +104,47 @@ export function ProjectForm({ project, onSaved, onCancel }: ProjectFormProps) {
           )}
         </Field>
         {project ? null : (
-          <div className="grid-2">
-            <Field
-              label={t('environments.name')}
-              errorKey={error?.issueFor('initialEnvironment.name')}
-            >
-              {({ id, invalid, describedBy }) => (
-                <input
-                  id={id}
-                  className="input"
-                  value={environmentName}
-                  onChange={(event) => setEnvironmentName(event.target.value)}
-                  aria-invalid={invalid}
-                  aria-describedby={describedBy}
-                />
-              )}
-            </Field>
-            <Field
-              label={t('environments.baseUrl')}
-              hint={t('projects.initialEnvironmentHint')}
-              errorKey={error?.issueFor('initialEnvironment.baseUrl')}
-            >
-              {({ id, invalid, describedBy }) => (
-                <input
-                  id={id}
-                  className="input mono"
-                  type="url"
-                  value={baseUrl}
-                  onChange={(event) => setBaseUrl(event.target.value)}
-                  aria-invalid={invalid}
-                  aria-describedby={describedBy}
-                  placeholder="https://staging.example.com"
-                />
-              )}
-            </Field>
-          </div>
+          <>
+            <div className="grid-2">
+              <Field
+                label={t('environments.name')}
+                errorKey={error?.issueFor('initialEnvironment.name')}
+              >
+                {({ id, invalid, describedBy }) => (
+                  <input
+                    id={id}
+                    className="input"
+                    value={environmentName}
+                    onChange={(event) => setEnvironmentName(event.target.value)}
+                    aria-invalid={invalid}
+                    aria-describedby={describedBy}
+                  />
+                )}
+              </Field>
+              <Field
+                label={t('environments.baseUrl')}
+                hint={t('projects.initialEnvironmentHint')}
+                errorKey={error?.issueFor('initialEnvironment.baseUrl')}
+              >
+                {({ id, invalid, describedBy }) => (
+                  <input
+                    id={id}
+                    className="input mono"
+                    type="url"
+                    value={baseUrl}
+                    onChange={(event) => setBaseUrl(event.target.value)}
+                    aria-invalid={invalid}
+                    aria-describedby={describedBy}
+                    placeholder="https://staging.example.com"
+                  />
+                )}
+              </Field>
+            </div>
+            <NavigationRestrictionField
+              restricted={restrictNavigation}
+              onChange={setRestrictNavigation}
+            />
+          </>
         )}
         {error && error.issues.length === 0 ? <ErrorBanner error={error} /> : null}
       </div>

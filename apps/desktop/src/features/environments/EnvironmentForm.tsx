@@ -9,6 +9,7 @@ import {
 } from '@vibetesting/contracts';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
+import { NavigationRestrictionField } from '../../components/NavigationRestrictionField.tsx';
 import {
   engineRequest,
   toEngineRequestError,
@@ -135,17 +136,10 @@ export function EnvironmentForm({
           />
         )}
       </Field>
-      <label className="row" style={{ gap: 8, alignItems: 'flex-start' }}>
-        <input
-          type="checkbox"
-          checked={restrictNavigation}
-          onChange={(event) => setRestrictNavigation(event.target.checked)}
-        />
-        <span className="stack" style={{ gap: 2 }}>
-          <strong>{t('environments.restrictNavigation')}</strong>
-          <small className="faint">{t('environments.restrictNavigationHint')}</small>
-        </span>
-      </label>
+      <NavigationRestrictionField
+        restricted={restrictNavigation}
+        onChange={setRestrictNavigation}
+      />
       <Field
         label={t('environments.allowedDomains')}
         hint={
