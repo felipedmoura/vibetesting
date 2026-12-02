@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Browser } from 'playwright-core';
@@ -291,6 +292,20 @@ describe.skipIf(!chromiumInstalled)('workflow runs (real Chromium)', () => {
     const run = await finished((await startRun(workflow.id)).id);
     expect(run.status).toBe(RunStatus.Failed);
     expect(run.steps[1]).toMatchObject({ errorKey: RunErrorKey.VariableMissing });
+  });
+
+  it('removes the screenshots of a run when its workflow is deleted', async () => {
+    const workflow = await createWorkflow([
+      step({ type: 'navigate', url: '/' }),
+      step({ type: 'click', target: role('button', 'Does not exist') }),
+    ]);
+    const run = await finished((await startRun(workflow.id)).id);
+    expect(run.status).toBe(RunStatus.Failed);
+    const folder = join(test.dataDir, 'screenshots', run.id);
+    expect(existsSync(folder)).toBe(true);
+
+    await test.call(RpcMethod.WorkflowsDelete, { id: workflow.id });
+    await expect.poll(() => existsSync(folder)).toBe(false);
   });
 
   it('records a failure with a screenshot and skips the remaining steps', async () => {

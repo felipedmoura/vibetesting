@@ -52,6 +52,11 @@ export class WorkflowRunRepository {
     return row ? toRun(row) : undefined;
   }
 
+  /** Ids of every run, to tell stored evidence of existing runs from leftovers. */
+  listIds(): string[] {
+    return this.database.all<{ id: string }>('SELECT id FROM workflow_runs').map(({ id }) => id);
+  }
+
   listByWorkflow(workflowId: string): WorkflowRun[] {
     return this.database
       .all<RunRow>(

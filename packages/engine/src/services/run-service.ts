@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import type { Page } from 'playwright-core';
 import {
@@ -71,6 +71,33 @@ export class RunService {
     events.on('BrowserClosed', () => {
       if (this.current && !this.current.runnerDone) this.current.controller.abort();
     });
+
+    // Deleting a workflow, environment or project removes its runs; their screenshots go too.
+    // Deferred so it runs after the deleting transaction committed (if it rolled back, the
+    // runs still exist and nothing is removed).
+    const sweepLater = () => queueMicrotask(() => this.removeOrphanEvidence());
+    events.on('WorkflowDeleted', sweepLater);
+    events.on('EnvironmentDeleted', sweepLater);
+    events.on('ProjectDeleted', sweepLater);
+    sweepLater();
+  }
+
+  /** Deletes screenshot folders whose run no longer exists. */
+  removeOrphanEvidence(): void {
+    const root = join(this.options.dataDir, 'screenshots');
+    try {
+      const known = new Set(this.runs.listIds());
+      for (const entry of readdirSync(root, { withFileTypes: true })) {
+        if (entry.isDirectory() && !known.has(entry.name)) {
+          rmSync(join(root, entry.name), { recursive: true, force: true });
+        }
+      }
+    } catch (error) {
+      // No screenshots yet, or a file is in use: leftovers are retried at the next deletion.
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+        this.logger.warn('Could not remove leftover screenshots', { error });
+      }
+    }
   }
 
   list(workflowId: string): RunSummaryResource[] {
