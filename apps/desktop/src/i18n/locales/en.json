@@ -115,7 +115,9 @@
     "suggestionsHint": "These typed values are the same as variables of the environment. Using the variable keeps the test working when the value changes.",
     "suggestion": "Step {{index}} types “{{text}}”, the value of {{name}}.",
     "useVariable": "Use {{name}}",
-    "useAllVariables": "Use all"
+    "useAllVariables": "Use all",
+    "missingTitle": "Variables to create",
+    "missingHint": "These steps use variables the environment does not have yet. A run fails until they exist. Passwords are kept in the system keychain."
   },
   "browser": {
     "status": {

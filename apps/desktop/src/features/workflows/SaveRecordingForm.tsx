@@ -2,25 +2,33 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   RpcMethod,
-  type EnvironmentVariableResource,
+  type EnvironmentResource,
   type RecorderDraftResource,
   type WorkflowResource,
 } from '@vibetesting/contracts';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
 import { StepList } from '../../components/StepList.tsx';
-import { applyVariable, replaceStep, suggestVariables } from '../../lib/step-editing.ts';
+import {
+  applyVariable,
+  missingVariables,
+  replaceStep,
+  suggestVariables,
+} from '../../lib/step-editing.ts';
 import {
   engineRequest,
   toEngineRequestError,
   type EngineRequestError,
 } from '../../lib/engine-client.ts';
+import { looksSecret } from '../../lib/variables.ts';
 import { Warnings } from './RecorderPanel.tsx';
+import { StepVariableForm } from './StepVariableForm.tsx';
 
 interface SaveRecordingFormProps {
   draft: RecorderDraftResource;
-  /** Variables of the environment that was recorded, to match typed values with. */
-  variables: readonly EnvironmentVariableResource[];
+  /** The environment that was recorded: its variables are matched with typed values and can be created here. */
+  environment: EnvironmentResource | undefined;
+  onEnvironmentChanged: () => void;
   onSaved: (workflow: WorkflowResource) => void;
   onDiscard: () => void;
 }
@@ -28,12 +36,16 @@ interface SaveRecordingFormProps {
 /** Reviews a finished recording and saves it as a workflow. */
 export function SaveRecordingForm({
   draft,
-  variables,
+  environment,
+  onEnvironmentChanged,
   onSaved,
   onDiscard,
 }: SaveRecordingFormProps) {
   const { t } = useTranslation();
   const [steps, setSteps] = useState(draft.steps);
+  const variables = useMemo(() => environment?.variables ?? [], [environment]);
+  const missing = missingVariables(steps, variables);
+  const [creating, setCreating] = useState<string>();
   const suggestions = useMemo(() => suggestVariables(steps, variables), [steps, variables]);
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
@@ -70,8 +82,52 @@ export function SaveRecordingForm({
             {t('recorder.emptyDraft')}
           </p>
         ) : (
-          <StepList steps={steps} />
+          <StepList
+            steps={steps}
+            {...(environment
+              ? { pageFields: { environment, onApply: setSteps, onEnvironmentChanged } }
+              : {})}
+          />
         )}
+        {environment && missing.length > 0 ? (
+          <div className="stack" role="group" aria-label={t('recorder.missingTitle')}>
+            <strong>{t('recorder.missingTitle')}</strong>
+            <p className="faint" style={{ margin: 0 }}>
+              {t('recorder.missingHint')}
+            </p>
+            <ul className="warning-list">
+              {missing.map((variable) => (
+                <li key={variable} className="banner stack">
+                  <span className="row" style={{ justifyContent: 'space-between' }}>
+                    <code className="mono">{variable}</code>
+                    <button
+                      type="button"
+                      className="button button-small"
+                      aria-expanded={creating === variable}
+                      onClick={() => setCreating(creating === variable ? undefined : variable)}
+                    >
+                      {t('steps.edit.createVariable')}
+                    </button>
+                  </span>
+                  {creating === variable ? (
+                    <StepVariableForm
+                      environmentId={environment.id}
+                      initialName={variable}
+                      initialValue=""
+                      nameLocked
+                      initialSecret={looksSecret(variable)}
+                      onCancel={() => setCreating(undefined)}
+                      onSaved={() => {
+                        setCreating(undefined);
+                        onEnvironmentChanged();
+                      }}
+                    />
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {suggestions.length > 0 ? (
           <div className="stack" role="group" aria-label={t('recorder.suggestionsTitle')}>
             <strong>{t('recorder.suggestionsTitle')}</strong>

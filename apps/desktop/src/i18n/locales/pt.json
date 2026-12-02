@@ -115,7 +115,9 @@
     "suggestionsHint": "Estes valores digitados são iguais a variáveis do ambiente. Usar a variável mantém o teste funcionando quando o valor mudar.",
     "suggestion": "O passo {{index}} digita “{{text}}”, o valor de {{name}}.",
     "useVariable": "Usar {{name}}",
-    "useAllVariables": "Usar todas"
+    "useAllVariables": "Usar todas",
+    "missingTitle": "Variáveis a criar",
+    "missingHint": "Estes passos usam variáveis que o ambiente ainda não tem. A execução falha até elas existirem. Senhas ficam guardadas no cofre de chaves do sistema."
   },
   "browser": {
     "status": {

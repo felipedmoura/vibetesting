@@ -115,7 +115,9 @@
     "suggestionsHint": "Ces valeurs saisies sont identiques à des variables de l’environnement. Utiliser la variable garde le test valide quand la valeur change.",
     "suggestion": "L’étape {{index}} saisit « {{text}} », la valeur de {{name}}.",
     "useVariable": "Utiliser {{name}}",
-    "useAllVariables": "Tout utiliser"
+    "useAllVariables": "Tout utiliser",
+    "missingTitle": "Variables à créer",
+    "missingHint": "Ces étapes utilisent des variables que l’environnement n’a pas encore. L’exécution échoue tant qu’elles n’existent pas. Les mots de passe sont conservés dans le trousseau du système."
   },
   "browser": {
     "status": {

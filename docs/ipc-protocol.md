@@ -132,6 +132,16 @@ It follows the same rules as any session: one at a time (`errors.browser.busy`),
 navigation restriction applies, and a page that cannot be opened fails with
 `errors.page.inspect_failed`.
 
+The result also carries `screenshot` (`{ data, width, height }`, a base64 JPEG of the top of the page,
+at most 1280x2400) and every field a `box` (`{ x, y, width, height }` as fractions of that image, null
+when outside it), so the UI can draw numbered frames over the controls. The screenshot is taken before
+anything is typed, so it holds no user data.
+
+The desktop app (`apps/desktop/src/lib/page-inspections.ts`) keeps results in memory only: at most
+12 pages for 5 minutes, one read at a time through a queue where a read the user asked for goes
+ahead of background ones. When the user opens one page it also reads up to 4 other pages of the same
+workflow ahead of time; a failure there (for example the browser being busy) is ignored.
+
 ## Lifecycle
 
 - The shell spawns the engine with `--data-dir <app data dir>`. In development it runs

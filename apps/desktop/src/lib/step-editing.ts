@@ -158,3 +158,18 @@ export function suggestVariables(
   }
   return suggestions;
 }
+
+/** Variables the steps use that the environment does not have yet, each listed once. */
+export function missingVariables(
+  steps: readonly Step[],
+  variables: readonly { name: string }[],
+): string[] {
+  const known = new Set(variables.map(({ name }) => name));
+  const missing = new Set<string>();
+  for (const step of steps) {
+    if (step.type === StepType.Fill && step.value.kind === 'variable' && step.enabled) {
+      if (!known.has(step.value.name)) missing.add(step.value.name);
+    }
+  }
+  return [...missing];
+}

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { variableNameSchema } from '@vibetesting/workflow-schema';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
@@ -11,6 +11,8 @@ interface StepVariableFormProps {
   initialValue: string;
   /** The name is fixed when a step already refers to a variable that does not exist yet. */
   nameLocked?: boolean;
+  /** Overrides the guess made from the name. */
+  initialSecret?: boolean;
   /** Called with the saved variable's name. */
   onSaved: (name: string) => void;
   onCancel: () => void;
@@ -22,19 +24,19 @@ export function StepVariableForm({
   initialName,
   initialValue,
   nameLocked = false,
+  initialSecret,
   onSaved,
   onCancel,
 }: StepVariableFormProps) {
   const { t } = useTranslation();
   const [name, setName] = useState(initialName);
   const [value, setValue] = useState(initialValue);
-  const [secret, setSecret] = useState(looksSecret(initialName));
+  const [secret, setSecret] = useState(initialSecret ?? looksSecret(initialName));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<EngineRequestError>();
   const validName = variableNameSchema.safeParse(name).success;
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  async function submit() {
     if (!validName || value === '') return;
     setSaving(true);
     setError(undefined);
@@ -48,8 +50,15 @@ export function StepVariableForm({
     }
   }
 
+  function submitOnEnter(event: KeyboardEvent) {
+    if (event.key !== 'Enter' || event.target instanceof HTMLButtonElement) return;
+    event.preventDefault();
+    void submit();
+  }
+
   return (
-    <form className="step-params stack" onSubmit={(event) => void submit(event)} noValidate>
+    // Not a <form>: this is also shown inside the recording's review form.
+    <div className="step-params stack" role="group" onKeyDown={submitOnEnter}>
       <div className="page-field-inputs">
         <label className="field">
           <span>{t('pageFields.variableName')}</span>
@@ -89,8 +98,9 @@ export function StepVariableForm({
       <ErrorBanner error={error} />
       <div className="row">
         <button
-          type="submit"
+          type="button"
           className="button button-primary button-small"
+          onClick={() => void submit()}
           disabled={saving || !validName || value === ''}
         >
           {saving ? t('common.saving') : t('steps.edit.saveVariable')}
@@ -99,6 +109,6 @@ export function StepVariableForm({
           {t('common.cancel')}
         </button>
       </div>
-    </form>
+    </div>
   );
 }

@@ -1,19 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   PageFieldKind,
-  RpcMethod,
   type EnvironmentResource,
   type PageInspectionResource,
 } from '@vibetesting/contracts';
 import { StepType, isFragileLocator, type Step } from '@vibetesting/workflow-schema';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { FragileBadge } from '../../components/FragileBadge.tsx';
-import {
-  engineRequest,
-  toEngineRequestError,
-  type EngineRequestError,
-} from '../../lib/engine-client.ts';
+import { toEngineRequestError, type EngineRequestError } from '../../lib/engine-client.ts';
 import {
   applyChoices,
   coveringStep,
@@ -24,6 +19,7 @@ import {
   type ChoiceProblem,
   type FieldChoice,
 } from '../../lib/page-fields.ts';
+import { forgetPage, peekPage, prefetchPages, readPage } from '../../lib/page-inspections.ts';
 import { describeLocator, type Translate } from '../../lib/step-summary.ts';
 import { useAsync } from '../../lib/use-async.ts';
 import { saveEnvironmentVariable } from '../../lib/variables.ts';
@@ -39,57 +35,67 @@ interface PageFieldsPanelProps {
   onEnvironmentChanged: () => void;
 }
 
-const reading = new Map<string, Promise<PageInspectionResource>>();
-
-/**
- * Reads a page, sharing the request while it is in flight. The engine allows one
- * browser at a time, so a repeated mount (React StrictMode in development) must
- * not start a second read that would be refused as "browser busy".
- */
-function readPage(environmentId: string, url: string): Promise<PageInspectionResource> {
-  const key = `${environmentId}
-${url}`;
-  const pending = reading.get(key);
-  if (pending) return pending;
-  const started = engineRequest(RpcMethod.PagesInspect, { environmentId, url });
-  reading.set(key, started);
-  const forget = () => void reading.delete(key);
-  started.then(forget, forget);
-  return started;
+/** Pages to read in the background after this one: the next ones in the flow come first. */
+function likelyNextPages(steps: readonly Step[], index: number): string[] {
+  const urls = steps.flatMap((step, position) =>
+    step.type === StepType.Navigate && position !== index ? [{ url: step.url, position }] : [],
+  );
+  const after = urls.filter(({ position }) => position > index);
+  const before = urls.filter(({ position }) => position < index);
+  const current = steps[index];
+  const own = current?.type === StepType.Navigate ? current.url : undefined;
+  return [...after, ...before].map(({ url }) => url).filter((url) => url !== own);
 }
 
 /**
  * Lists the form controls of the page a navigate step opens, with the identifier
  * a workflow uses to find each one, and lets the user attach a variable (name
- * and value) to them. Reading starts as soon as the panel opens.
+ * and value) to them. Reading starts as soon as the panel opens (or the page is
+ * already known), and the pages that follow are read ahead of time.
  */
 export function PageFieldsPanel(props: PageFieldsPanelProps) {
   const [attempt, setAttempt] = useState(0);
-  // Remounting starts a new read, so the editable state below always matches the page.
-  return <PageScan key={attempt} {...props} onRescan={() => setAttempt((n) => n + 1)} />;
-}
-
-function PageScan({
-  environment,
-  steps,
-  index,
-  onApply,
-  onEnvironmentChanged,
-  onRescan,
-}: PageFieldsPanelProps & { onRescan: () => void }) {
   const { t } = useTranslation();
+  const { environment, steps, index } = props;
   const step = steps[index];
   const url = step?.type === StepType.Navigate ? step.url : undefined;
-  const scan = useAsync(
-    () => (url ? readPage(environment.id, url) : Promise.resolve(undefined)),
-    [],
-  );
+
+  useEffect(() => {
+    prefetchPages(environment.id, likelyNextPages(steps, index));
+    // Only when the panel opens: later edits to the steps do not need new reads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [environment.id]);
+
+  function rescan() {
+    if (url) forgetPage(environment.id, url);
+    // Remounting starts a new read, so the editable state below always matches the page.
+    setAttempt((n) => n + 1);
+  }
 
   return (
     <div className="page-fields stack">
       <p className="faint" style={{ margin: 0 }}>
         {t('pageFields.hint')}
       </p>
+      {url ? <PageScan key={attempt} {...props} url={url} onRescan={rescan} /> : null}
+    </div>
+  );
+}
+
+type ScanProps = PageFieldsPanelProps & { url: string; onRescan: () => void };
+
+function PageScan(props: ScanProps) {
+  // Decided once: a page already in memory opens at once, without a loading state.
+  const [known] = useState(() => peekPage(props.environment.id, props.url));
+  return known ? <FieldsEditor inspection={known} {...props} /> : <PendingRead {...props} />;
+}
+
+function PendingRead(props: ScanProps) {
+  const { t } = useTranslation();
+  const scan = useAsync(() => readPage(props.environment.id, props.url), []);
+
+  return (
+    <>
       <ErrorBanner error={scan.error} />
       {scan.loading ? (
         <p className="muted" style={{ margin: 0 }} role="status">
@@ -98,23 +104,13 @@ function PageScan({
       ) : null}
       {scan.error ? (
         <div className="row">
-          <button type="button" className="button button-small" onClick={onRescan}>
+          <button type="button" className="button button-small" onClick={props.onRescan}>
             {t('pageFields.retry')}
           </button>
         </div>
       ) : null}
-      {scan.data ? (
-        <FieldsEditor
-          inspection={scan.data}
-          environment={environment}
-          steps={steps}
-          index={index}
-          onApply={onApply}
-          onEnvironmentChanged={onEnvironmentChanged}
-          onRescan={onRescan}
-        />
-      ) : null}
-    </div>
+      {scan.data ? <FieldsEditor inspection={scan.data} {...props} /> : null}
+    </>
   );
 }
 

@@ -115,7 +115,9 @@
     "suggestionsHint": "Estos valores escritos son iguales a variables del entorno. Usar la variable mantiene la prueba funcionando cuando el valor cambie.",
     "suggestion": "El paso {{index}} escribe «{{text}}», el valor de {{name}}.",
     "useVariable": "Usar {{name}}",
-    "useAllVariables": "Usar todas"
+    "useAllVariables": "Usar todas",
+    "missingTitle": "Variables por crear",
+    "missingHint": "Estos pasos usan variables que el entorno aún no tiene. La ejecución falla hasta que existan. Las contraseñas se guardan en el llavero del sistema."
   },
   "browser": {
     "status": {

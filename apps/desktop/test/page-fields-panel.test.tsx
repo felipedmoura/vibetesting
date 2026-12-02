@@ -70,6 +70,7 @@ vi.mock('@tauri-apps/api/core', () => ({
 }));
 
 const { PageFieldsPanel } = await import('../src/features/workflows/PageFieldsPanel.tsx');
+const { resetPageInspections } = await import('../src/lib/page-inspections.ts');
 
 const environment = { id: 'env-1', variables: [] } as unknown as EnvironmentResource;
 
@@ -80,6 +81,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
+  resetPageInspections();
   requests.length = 0;
   secrets.length = 0;
   Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
@@ -181,5 +183,31 @@ describe('page fields panel', () => {
       id: 'f1',
       value: { kind: 'variable', name: 'EMAIL' },
     });
+  });
+
+  it('opens instantly the second time and reads the other pages ahead', async () => {
+    const steps: Step[] = [navigate, { ...navigate, id: 'n2', url: '/home' }];
+    const props = {
+      environment,
+      steps,
+      index: 0,
+      onApply: () => undefined,
+      onEnvironmentChanged: () => undefined,
+    };
+    const first = render(<PageFieldsPanel {...props} />);
+    expect(screen.getByRole('status')).toBeTruthy();
+    await act(async () => undefined);
+    first.unmount();
+
+    const urls = () =>
+      requests.filter(({ method }) => method === RpcMethod.PagesInspect).map((r) => r.params.url);
+    expect(urls()).toEqual(['/login', '/home']);
+
+    render(<PageFieldsPanel {...props} />);
+    // Known page: no loading state, no new read.
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getAllByText('Identifier')).toHaveLength(2);
+    await act(async () => undefined);
+    expect(urls()).toEqual(['/login', '/home']);
   });
 });
