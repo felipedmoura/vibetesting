@@ -1,0 +1,26 @@
+{
+  "name": "@vibetesting/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VibeTesting automation engine: local JSON-RPC sidecar driving Playwright.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "node --disable-warning=ExperimentalWarning --import tsx src/main.ts",
+    "build": "node scripts/build.mjs",
+    "browser:install": "node --disable-warning=ExperimentalWarning --import tsx src/cli/install-browser.ts"
+  },
+  "dependencies": {
+    "@vibetesting/contracts": "workspace:*",
+    "@vibetesting/storage": "workspace:*",
+    "playwright-core": "~1.65.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15"
+  }
+}

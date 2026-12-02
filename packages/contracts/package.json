@@ -1,0 +1,17 @@
+{
+  "name": "@vibetesting/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Typed contracts (schemas, enums, RPC protocol) shared by the VibeTesting UI and engine.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
