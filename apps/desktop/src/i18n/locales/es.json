@@ -137,7 +137,6 @@
     "showDetails": "Detalles",
     "hideDetails": "Ocultar",
     "openBrowser": "Abrir navegador",
-    "browserOpen": "Navegador abierto",
     "openBrowserUnavailable": "Disponible cuando el navegador esté instalado y libre.",
     "allowedDomainsList": "También permitidos: {{domains}}",
     "onlyBaseHost": "Navegación limitada al host de la URL base.",

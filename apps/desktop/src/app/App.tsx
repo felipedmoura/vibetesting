@@ -75,10 +75,7 @@ function Shell() {
               {phase !== null ? (
                 <span className="phase">{t('nav.phase', { phase })}</span>
               ) : shortcut ? (
-                <kbd>
-                  {modifier}
-                  {shortcut === ',' ? ',' : shortcut}
-                </kbd>
+                <kbd>{`${modifier}+${shortcut}`}</kbd>
               ) : null}
             </button>
           ))}

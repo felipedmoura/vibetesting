@@ -56,6 +56,8 @@ process.on('uncaughtException', (error) => {
 });
 
 logger.info('Engine started', { dataDir });
+// Warm up Playwright so the first browser status answers quickly.
+void engine.services.browser.state().catch(() => undefined);
 // The shell closing our stdin means it exited: shut down with it.
 await server.listen(engine.dispatcher);
 await shutdown(0);

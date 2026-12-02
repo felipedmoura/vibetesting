@@ -25,7 +25,7 @@ interface EnvironmentCardProps {
 
 export function EnvironmentCard({ environment, onChange, onDeleted }: EnvironmentCardProps) {
   const { t } = useTranslation();
-  const { browser, launch } = useRuntime();
+  const { browser, launch, close } = useRuntime();
   const [expanded, setExpanded] = useState(false);
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -66,15 +66,21 @@ export function EnvironmentCard({ environment, onChange, onDeleted }: Environmen
           >
             {expanded ? t('environments.hideDetails') : t('environments.showDetails')}
           </button>
-          <button
-            type="button"
-            className="button button-primary button-small"
-            disabled={!canLaunch}
-            title={canLaunch ? undefined : t('environments.openBrowserUnavailable')}
-            onClick={() => void launch(environment.id)}
-          >
-            {runningHere ? t('environments.browserOpen') : t('environments.openBrowser')}
-          </button>
+          {runningHere ? (
+            <button type="button" className="button button-small" onClick={() => void close()}>
+              {t('browser.close')}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="button button-primary button-small"
+              disabled={!canLaunch}
+              title={canLaunch ? undefined : t('environments.openBrowserUnavailable')}
+              onClick={() => void launch(environment.id)}
+            >
+              {t('environments.openBrowser')}
+            </button>
+          )}
         </div>
       </div>
       {expanded ? (
