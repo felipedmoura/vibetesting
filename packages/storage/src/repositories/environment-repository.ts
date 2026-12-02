@@ -1,0 +1,93 @@
+import type { EnvironmentKind } from '@vibetesting/contracts';
+import type { Database } from '../database.ts';
+import type { Environment } from '../entities.ts';
+
+interface EnvironmentRow extends Record<string, unknown> {
+  id: string;
+  project_id: string;
+  name: string;
+  kind: string;
+  base_url: string;
+  allowed_domains: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type EnvironmentColumns = Partial<
+  Pick<Environment, 'name' | 'kind' | 'baseUrl' | 'allowedDomains'>
+>;
+
+const columnNames: Record<keyof EnvironmentColumns, string> = {
+  name: 'name',
+  kind: 'kind',
+  baseUrl: 'base_url',
+  allowedDomains: 'allowed_domains',
+};
+
+function toEnvironment(row: EnvironmentRow): Environment {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    name: row.name,
+    kind: row.kind as EnvironmentKind,
+    baseUrl: row.base_url,
+    allowedDomains: JSON.parse(row.allowed_domains) as string[],
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export class EnvironmentRepository {
+  constructor(private readonly database: Database) {}
+
+  findById(id: string): Environment | undefined {
+    const row = this.database.get<EnvironmentRow>('SELECT * FROM environments WHERE id = :id', {
+      id,
+    });
+    return row ? toEnvironment(row) : undefined;
+  }
+
+  findByProjectAndName(projectId: string, name: string): Environment | undefined {
+    const row = this.database.get<EnvironmentRow>(
+      'SELECT * FROM environments WHERE project_id = :projectId AND name = :name',
+      { projectId, name },
+    );
+    return row ? toEnvironment(row) : undefined;
+  }
+
+  listByProject(projectId: string): Environment[] {
+    return this.database
+      .all<EnvironmentRow>(
+        'SELECT * FROM environments WHERE project_id = :projectId ORDER BY created_at ASC, name ASC',
+        { projectId },
+      )
+      .map(toEnvironment);
+  }
+
+  insert(environment: Environment): void {
+    this.database.run(
+      `INSERT INTO environments (id, project_id, name, kind, base_url, allowed_domains, created_at, updated_at)
+       VALUES (:id, :projectId, :name, :kind, :baseUrl, :allowedDomains, :createdAt, :updatedAt)`,
+      { ...environment, allowedDomains: JSON.stringify(environment.allowedDomains) },
+    );
+  }
+
+  update(id: string, columns: EnvironmentColumns, updatedAt: string): void {
+    const entries = Object.entries(columns) as [keyof EnvironmentColumns, unknown][];
+    if (entries.length === 0) {
+      return;
+    }
+    const assignments = entries.map(([key]) => `${columnNames[key]} = :${key}`).join(', ');
+    const values = Object.fromEntries(
+      entries.map(([key, value]) => [key, Array.isArray(value) ? JSON.stringify(value) : value]),
+    ) as Record<string, string>;
+    this.database.run(
+      `UPDATE environments SET ${assignments}, updated_at = :updatedAt WHERE id = :id`,
+      { ...values, updatedAt, id },
+    );
+  }
+
+  delete(id: string): void {
+    this.database.run('DELETE FROM environments WHERE id = :id', { id });
+  }
+}

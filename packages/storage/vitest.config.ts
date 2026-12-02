@@ -4,6 +4,7 @@ export default defineProject({
   test: {
     name: 'storage',
     environment: 'node',
+    execArgv: ['--disable-warning=ExperimentalWarning'],
     include: ['test/**/*.test.ts'],
   },
 });
