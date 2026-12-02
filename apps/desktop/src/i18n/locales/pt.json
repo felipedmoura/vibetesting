@@ -289,7 +289,7 @@
   },
   "steps": {
     "fragile": "frágil",
-    "fragileHint": "Usa um seletor CSS, que quebra com facilidade quando a página muda.",
+    "fragileHint": "Este passo localiza o elemento com um seletor CSS montado a partir da estrutura da página (por exemplo “form > button”), porque não havia rótulo, papel ou test id disponível. Ele deixa de funcionar quando o layout muda. Em Editar passos escolha um localizador mais estável, ou grave de novo depois de pedir aos desenvolvedores rótulos ou atributos data-testid.",
     "fallbacks_one": "{{count}} localizador reserva",
     "fallbacks_other": "{{count}} localizadores reserva",
     "disabled": "desativado",
@@ -360,7 +360,10 @@
       "delaySeconds": "Segundos de espera",
       "useVariable": "Usar uma variável no passo {{index}}",
       "useVariableOption": "Usar uma variável…",
-      "noVariables": "O ambiente ainda não tem variáveis."
+      "noVariables": "O ambiente ainda não tem variáveis.",
+      "saveAsVariable": "Salvar como variável",
+      "createVariable": "Criar variável",
+      "saveVariable": "Salvar variável"
     }
   },
   "navigationBlocked": {
@@ -376,8 +379,7 @@
   "pageFields": {
     "open": "Campos do formulário",
     "hide": "Ocultar campos",
-    "hint": "Abre esta página em um navegador oculto e lista os campos do formulário. Dê a cada campo um nome de variável e um valor; os passos e as variáveis são adicionados para você.",
-    "scan": "Ler a página",
+    "hint": "Lê esta página em um navegador oculto e lista os campos do formulário com o identificador que cada passo usa para encontrá-los. Dê um nome de variável e um valor ao campo; passos gravados passam a usar a variável e os que faltam são adicionados.",
     "scanning": "Lendo a página…",
     "rescan": "Ler de novo",
     "found": "Campos encontrados em “{{title}}”",
@@ -392,8 +394,6 @@
     "secret": "Secreta",
     "option": "Opção",
     "checked": "Marcado",
-    "add_one": "Adicionar {{count}} passo",
-    "add_other": "Adicionar {{count}} passos",
     "problem": {
       "invalid_name": "Use letras, números e sublinhados, começando por letra ou sublinhado.",
       "missing_value": "Informe o valor que esta variável terá.",
@@ -412,6 +412,11 @@
       "select": "lista",
       "checkbox": "caixa de seleção",
       "radio": "opção"
-    }
+    },
+    "covered": "Já está no passo {{position}}",
+    "retry": "Tentar de novo",
+    "identifier": "Identificador",
+    "apply_one": "Aplicar {{count}} campo",
+    "apply_other": "Aplicar {{count}} campos"
   }
 }

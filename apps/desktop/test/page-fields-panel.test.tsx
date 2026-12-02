@@ -6,7 +6,7 @@ import {
   type EnvironmentResource,
   type PageInspectionResource,
 } from '@vibetesting/contracts';
-import type { Step } from '@vibetesting/workflow-schema';
+import type { Locator, Step } from '@vibetesting/workflow-schema';
 import i18n from '../src/i18n/index.ts';
 
 const requests: { method: string; params: Record<string, unknown> }[] = [];
@@ -82,38 +82,59 @@ afterEach(() => {
   Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
 });
 
+const locator = (value: string): Locator => ({ strategy: 'label', value, fallbacks: [] });
+const navigate: Step = { id: 'n1', enabled: true, type: 'navigate', url: '/login' };
+const typedEmail: Step = {
+  id: 'f1',
+  enabled: true,
+  type: 'fill',
+  target: locator('Email'),
+  value: { kind: 'text', text: 'ana@example.com' },
+};
+
 describe('page fields panel', () => {
-  it('reads the page, saves the variables and offers the matching steps', async () => {
-    const added: Step[][] = [];
-    const changed = vi.fn();
+  it('reads the page on its own and shows each identifier', async () => {
     render(
       <PageFieldsPanel
         environment={environment}
-        url="/login"
-        onAdd={(steps) => added.push(steps)}
-        onEnvironmentChanged={changed}
+        steps={[navigate]}
+        index={0}
+        onApply={() => undefined}
+        onEnvironmentChanged={() => undefined}
       />,
     );
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Read the page' }));
-    });
+    await act(async () => undefined);
     expect(requests[0]).toEqual({
       method: RpcMethod.PagesInspect,
       params: { environmentId: 'env-1', url: '/login' },
     });
+    expect(screen.getAllByText('Identifier')).toHaveLength(2);
+  });
 
-    // Variables without a value cannot be applied yet.
-    const add = screen.getByRole('button', { name: 'Add 2 steps' });
-    expect(add).toHaveProperty('disabled', true);
+  it('saves the variables and adds the matching steps after the page', async () => {
+    const applied: Step[][] = [];
+    const changed = vi.fn();
+    render(
+      <PageFieldsPanel
+        environment={environment}
+        steps={[navigate]}
+        index={0}
+        onApply={(steps) => applied.push(steps)}
+        onEnvironmentChanged={changed}
+      />,
+    );
+    await act(async () => undefined);
+
+    const apply = screen.getByRole('button', { name: 'Apply 2 fields' });
+    expect(apply).toHaveProperty('disabled', true);
 
     const values = screen.getAllByLabelText('Value');
     fireEvent.change(values[0]!, { target: { value: 'ana@example.com' } });
     fireEvent.change(values[1]!, { target: { value: 's3cret' } });
-    expect(add).toHaveProperty('disabled', false);
+    expect(apply).toHaveProperty('disabled', false);
 
     await act(async () => {
-      fireEvent.click(add);
+      fireEvent.click(apply);
     });
 
     const saved = requests.filter(({ method }) => method === RpcMethod.EnvironmentVariablesSet);
@@ -124,31 +145,36 @@ describe('page fields panel', () => {
     ]);
     expect(secrets).toEqual([{ secretRef: 'vt-secret-1', value: 's3cret' }]);
     expect(changed).toHaveBeenCalled();
-    expect(added[0]?.map((step) => step.type)).toEqual(['fill', 'fill']);
-    expect(added[0]?.[1]).toMatchObject({ value: { kind: 'variable', name: 'PASSWORD' } });
+    expect(applied[0]?.map((step) => step.type)).toEqual(['navigate', 'fill', 'fill']);
+    expect(applied[0]?.[2]).toMatchObject({ value: { kind: 'variable', name: 'PASSWORD' } });
   });
 
-  it('leaves a field out when it is unchecked', async () => {
-    const added: Step[][] = [];
+  it('points an already recorded step at the variable instead of duplicating it', async () => {
+    const applied: Step[][] = [];
     render(
       <PageFieldsPanel
         environment={environment}
-        url="/login"
-        onAdd={(steps) => added.push(steps)}
+        steps={[navigate, typedEmail]}
+        index={0}
+        onApply={(steps) => applied.push(steps)}
         onEnvironmentChanged={() => undefined}
       />,
     );
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Read the page' }));
-    });
+    await act(async () => undefined);
+
+    expect(screen.getByText('Already in step 2')).toBeTruthy();
+    // The typed text becomes the variable's value.
+    expect(screen.getAllByLabelText('Value')[0]).toHaveProperty('value', 'ana@example.com');
 
     fireEvent.click(screen.getByRole('checkbox', { name: /Password/ }));
-    fireEvent.change(screen.getByLabelText('Value'), { target: { value: 'ana@example.com' } });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Add 1 step' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Apply 1 field' }));
     });
 
-    expect(added[0]).toHaveLength(1);
-    expect(added[0]?.[0]).toMatchObject({ value: { kind: 'variable', name: 'EMAIL' } });
+    expect(applied[0]).toHaveLength(2);
+    expect(applied[0]?.[1]).toMatchObject({
+      id: 'f1',
+      value: { kind: 'variable', name: 'EMAIL' },
+    });
   });
 });

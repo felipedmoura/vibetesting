@@ -969,3 +969,40 @@ h3 {
   gap: var(--space-3);
   align-items: end;
 }
+
+.has-tip {
+  position: relative;
+  cursor: help;
+}
+
+.has-tip .tip {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 280px;
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg-raised, #111);
+  color: var(--text-1, inherit);
+  font: 400 12px/1.5 var(--font-sans, inherit);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+}
+
+.has-tip:hover .tip,
+.has-tip:focus .tip,
+.has-tip:focus-visible .tip {
+  display: block;
+}
+
+.page-field-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

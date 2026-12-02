@@ -5,7 +5,6 @@ import { StepType, type Step } from '@vibetesting/workflow-schema';
 import {
   candidatesOf,
   insertStepAfter,
-  insertStepsAfter,
   locatorSlots,
   moveStep,
   newWaitStep,
@@ -16,9 +15,18 @@ import {
   withLocator,
   type WaitKind,
 } from '../../lib/step-editing.ts';
-import { describeLocator, describeStep, type Translate } from '../../lib/step-summary.ts';
+import {
+  describeLocator,
+  describeStep,
+  fallbackCount,
+  hasFragileLocator,
+  type Translate,
+} from '../../lib/step-summary.ts';
 import { Field } from '../../components/Field.tsx';
+import { FragileBadge } from '../../components/FragileBadge.tsx';
+import { variableNameForLocator } from '../../lib/variables.ts';
 import { PageFieldsPanel } from './PageFieldsPanel.tsx';
+import { StepVariableForm } from './StepVariableForm.tsx';
 
 export interface VariableOption {
   name: string;
@@ -46,6 +54,7 @@ export function StepEditor({
   const translate: Translate = (key, options) => t(key, { ...options });
   const [open, setOpen] = useState<string>();
   const [formsOpen, setFormsOpen] = useState<string>();
+  const [variableFor, setVariableFor] = useState<string>();
 
   return (
     <ol className="step-list step-editor">
@@ -54,6 +63,14 @@ export function StepEditor({
           <span className="step-index mono">{String(index + 1).padStart(2, '0')}</span>
           <div className="step-main">
             <span className="step-text">{describeStep(translate, step)}</span>
+            <span className="step-notes">
+              {hasFragileLocator(step) ? <FragileBadge /> : null}
+              {fallbackCount(step) > 0 ? (
+                <span className="faint">
+                  {t('steps.fallbacks', { count: fallbackCount(step) })}
+                </span>
+              ) : null}
+            </span>
             <div className="row step-controls">
               <button
                 type="button"
@@ -104,6 +121,18 @@ export function StepEditor({
                   ))}
                 </select>
               ) : null}
+              {environment && wantsVariable(step, variables) ? (
+                <button
+                  type="button"
+                  className="button button-small"
+                  aria-expanded={variableFor === step.id}
+                  onClick={() => setVariableFor(variableFor === step.id ? undefined : step.id)}
+                >
+                  {step.type === StepType.Fill && step.value.kind === 'variable'
+                    ? t('steps.edit.createVariable')
+                    : t('steps.edit.saveAsVariable')}
+                </button>
+              ) : null}
               {step.type === StepType.Navigate && environment ? (
                 <button
                   type="button"
@@ -137,13 +166,34 @@ export function StepEditor({
                 onChange={(next) => onChange(replaceStep(steps, next))}
               />
             ) : null}
+            {step.type === StepType.Fill && environment && variableFor === step.id ? (
+              <StepVariableForm
+                environmentId={environment.id}
+                initialName={
+                  step.value.kind === 'variable'
+                    ? step.value.name
+                    : variableNameForLocator(step.target)
+                }
+                initialValue={step.value.kind === 'text' ? step.value.text : ''}
+                nameLocked={step.value.kind === 'variable'}
+                onCancel={() => setVariableFor(undefined)}
+                onSaved={(name) => {
+                  if (step.value.kind === 'text') {
+                    onChange(replaceStep(steps, applyVariable(step, name)));
+                  }
+                  onEnvironmentChanged?.();
+                  setVariableFor(undefined);
+                }}
+              />
+            ) : null}
             {step.type === StepType.Navigate && environment && formsOpen === step.id ? (
               <PageFieldsPanel
                 environment={environment}
-                url={step.url}
+                steps={steps}
+                index={index}
                 onEnvironmentChanged={() => onEnvironmentChanged?.()}
-                onAdd={(added) => {
-                  onChange(insertStepsAfter(steps, index, added));
+                onApply={(next) => {
+                  onChange(next);
                   setFormsOpen(undefined);
                 }}
               />
@@ -154,6 +204,14 @@ export function StepEditor({
       ))}
     </ol>
   );
+}
+
+/** A typed text can become a variable; a variable the environment lacks can be created. */
+function wantsVariable(step: Step, variables: readonly VariableOption[]): boolean {
+  if (step.type !== StepType.Fill) return false;
+  if (step.value.kind === 'text') return true;
+  const wanted = step.value.name;
+  return !variables.some(({ name }) => name === wanted);
 }
 
 function AddWait({ after, onAdd }: { after: Step; onAdd: (step: Step) => void }) {

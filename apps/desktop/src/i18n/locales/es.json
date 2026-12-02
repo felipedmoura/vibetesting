@@ -289,7 +289,7 @@
   },
   "steps": {
     "fragile": "frágil",
-    "fragileHint": "Usa un selector CSS, que se rompe con facilidad cuando cambia la página.",
+    "fragileHint": "Este paso localiza el elemento con un selector CSS construido a partir de la estructura de la página (por ejemplo “form > button”) porque no había etiqueta, rol ni test id disponible. Deja de funcionar cuando cambia el diseño. En Editar pasos elige un localizador más estable, o graba de nuevo tras pedir etiquetas o atributos data-testid al equipo de desarrollo.",
     "fallbacks_one": "{{count}} localizador de respaldo",
     "fallbacks_other": "{{count}} localizadores de respaldo",
     "disabled": "desactivado",
@@ -360,7 +360,10 @@
       "delaySeconds": "Segundos de espera",
       "useVariable": "Usar una variable en el paso {{index}}",
       "useVariableOption": "Usar una variable…",
-      "noVariables": "El entorno todavía no tiene variables."
+      "noVariables": "El entorno todavía no tiene variables.",
+      "saveAsVariable": "Guardar como variable",
+      "createVariable": "Crear variable",
+      "saveVariable": "Guardar variable"
     }
   },
   "navigationBlocked": {
@@ -376,8 +379,7 @@
   "pageFields": {
     "open": "Campos del formulario",
     "hide": "Ocultar campos",
-    "hint": "Abre esta página en un navegador oculto y lista los campos del formulario. Da a cada campo un nombre de variable y un valor; los pasos y las variables se añaden por ti.",
-    "scan": "Leer la página",
+    "hint": "Lee esta página en un navegador oculto y lista sus campos de formulario con el identificador que usa cada paso para encontrarlos. Dale a un campo un nombre de variable y un valor; los pasos grabados pasan a usar la variable y los que faltan se añaden.",
     "scanning": "Leyendo la página…",
     "rescan": "Leer de nuevo",
     "found": "Campos encontrados en «{{title}}»",
@@ -392,8 +394,6 @@
     "secret": "Secreta",
     "option": "Opción",
     "checked": "Marcado",
-    "add_one": "Añadir {{count}} paso",
-    "add_other": "Añadir {{count}} pasos",
     "problem": {
       "invalid_name": "Usa letras, números y guiones bajos, empezando por una letra o guion bajo.",
       "missing_value": "Indica el valor que tendrá esta variable.",
@@ -412,6 +412,11 @@
       "select": "lista",
       "checkbox": "casilla",
       "radio": "opción"
-    }
+    },
+    "covered": "Ya está en el paso {{position}}",
+    "retry": "Reintentar",
+    "identifier": "Identificador",
+    "apply_one": "Aplicar {{count}} campo",
+    "apply_other": "Aplicar {{count}} campos"
   }
 }

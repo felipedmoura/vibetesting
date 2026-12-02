@@ -249,7 +249,18 @@ export function WorkflowDetail({
               </div>
             </div>
           ) : steps.length > 0 && !current ? (
-            <StepList steps={steps} />
+            <StepList
+              steps={steps}
+              {...(environment
+                ? {
+                    pageFields: {
+                      environment,
+                      onApply: setEditedSteps,
+                      onEnvironmentChanged,
+                    },
+                  }
+                : {})}
+            />
           ) : steps.length === 0 && !full.loading ? (
             <p className="faint" style={{ margin: 0 }}>
               {t('workflows.noSteps')}

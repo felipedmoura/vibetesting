@@ -6,81 +6,138 @@ import {
   type EnvironmentResource,
   type PageInspectionResource,
 } from '@vibetesting/contracts';
-import type { Step } from '@vibetesting/workflow-schema';
+import { StepType, isFragileLocator, type Step } from '@vibetesting/workflow-schema';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
+import { FragileBadge } from '../../components/FragileBadge.tsx';
 import {
   engineRequest,
   toEngineRequestError,
   type EngineRequestError,
 } from '../../lib/engine-client.ts';
 import {
+  applyChoices,
+  coveringStep,
   initialChoice,
   isTextLike,
+  pageSection,
   problemWith,
-  stepForChoice,
   type ChoiceProblem,
   type FieldChoice,
 } from '../../lib/page-fields.ts';
+import { describeLocator, type Translate } from '../../lib/step-summary.ts';
+import { useAsync } from '../../lib/use-async.ts';
 import { saveEnvironmentVariable } from '../../lib/variables.ts';
 
 interface PageFieldsPanelProps {
   environment: EnvironmentResource;
-  /** Address of the page to read (a navigate step's URL). */
-  url: string;
-  /** Receives the steps to insert; called after the variables were saved. */
-  onAdd: (steps: Step[]) => void;
+  /** The whole workflow and the position of the "Open" step whose page is read. */
+  steps: readonly Step[];
+  index: number;
+  /** Receives the workflow after the choices were applied (variables already saved). */
+  onApply: (steps: Step[]) => void;
   onEnvironmentChanged: () => void;
 }
 
-type Forms = { inForm: boolean; choices: FieldChoice[] }[];
-
 /**
- * Reads the form controls of a page and lets the user attach a variable (name
- * and value) to each one. Applying creates or updates the variables of the
- * environment and offers the matching steps to the editor.
+ * Lists the form controls of the page a navigate step opens, with the identifier
+ * a workflow uses to find each one, and lets the user attach a variable (name
+ * and value) to them. Reading starts as soon as the panel opens.
  */
-export function PageFieldsPanel({
-  environment,
-  url,
-  onAdd,
-  onEnvironmentChanged,
-}: PageFieldsPanelProps) {
-  const { t } = useTranslation();
-  const [state, setState] = useState<'idle' | 'scanning' | 'ready'>('idle');
-  const [inspection, setInspection] = useState<PageInspectionResource>();
-  const [forms, setForms] = useState<Forms>([]);
-  const [applying, setApplying] = useState(false);
-  const [error, setError] = useState<EngineRequestError>();
+export function PageFieldsPanel(props: PageFieldsPanelProps) {
+  const [attempt, setAttempt] = useState(0);
+  // Remounting starts a new read, so the editable state below always matches the page.
+  return <PageScan key={attempt} {...props} onRescan={() => setAttempt((n) => n + 1)} />;
+}
 
+function PageScan({
+  environment,
+  steps,
+  index,
+  onApply,
+  onEnvironmentChanged,
+  onRescan,
+}: PageFieldsPanelProps & { onRescan: () => void }) {
+  const { t } = useTranslation();
+  const step = steps[index];
+  const url = step?.type === StepType.Navigate ? step.url : undefined;
+  const scan = useAsync(
+    () =>
+      url
+        ? engineRequest(RpcMethod.PagesInspect, { environmentId: environment.id, url })
+        : Promise.resolve(undefined),
+    [],
+  );
+
+  return (
+    <div className="page-fields stack">
+      <p className="faint" style={{ margin: 0 }}>
+        {t('pageFields.hint')}
+      </p>
+      <ErrorBanner error={scan.error} />
+      {scan.loading ? (
+        <p className="muted" style={{ margin: 0 }} role="status">
+          {t('pageFields.scanning')}
+        </p>
+      ) : null}
+      {scan.error ? (
+        <div className="row">
+          <button type="button" className="button button-small" onClick={onRescan}>
+            {t('pageFields.retry')}
+          </button>
+        </div>
+      ) : null}
+      {scan.data ? (
+        <FieldsEditor
+          inspection={scan.data}
+          environment={environment}
+          steps={steps}
+          index={index}
+          onApply={onApply}
+          onEnvironmentChanged={onEnvironmentChanged}
+          onRescan={onRescan}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+interface FormState {
+  inForm: boolean;
+  choices: FieldChoice[];
+}
+
+function FieldsEditor({
+  inspection,
+  environment,
+  steps,
+  index,
+  onApply,
+  onEnvironmentChanged,
+  onRescan,
+}: PageFieldsPanelProps & { inspection: PageInspectionResource; onRescan: () => void }) {
+  const { t } = useTranslation();
   const variableNamed = (name: string) => environment.variables.find((v) => v.name === name);
   const exists = (name: string) => variableNamed(name) !== undefined;
 
-  async function scan() {
-    setState('scanning');
-    setError(undefined);
-    try {
-      const result = await engineRequest(RpcMethod.PagesInspect, {
-        environmentId: environment.id,
-        url,
-      });
-      setInspection(result);
-      setForms(
-        result.forms.map(({ inForm, fields }) => ({
+  const [forms, setForms] = useState<FormState[]>(() => {
+    const section = pageSection(steps, index);
+    return inspection.forms.map(({ inForm, fields }) => ({
+      inForm,
+      choices: fields.map((field) =>
+        initialChoice(
+          field,
           inForm,
-          choices: fields.map((field) =>
-            initialChoice(field, (name) => {
-              const existing = variableNamed(name);
-              return existing && !existing.isSecret ? (existing.value ?? undefined) : undefined;
-            }),
-          ),
-        })),
-      );
-      setState('ready');
-    } catch (caught) {
-      setError(toEngineRequestError(caught));
-      setState('idle');
-    }
-  }
+          (name) => {
+            const existing = variableNamed(name);
+            return existing && !existing.isSecret ? (existing.value ?? undefined) : undefined;
+          },
+          coveringStep(field, section),
+        ),
+      ),
+    }));
+  });
+  const [applying, setApplying] = useState(false);
+  const [error, setError] = useState<EngineRequestError>();
 
   function update(formIndex: number, fieldIndex: number, change: Partial<FieldChoice>) {
     setForms((current) =>
@@ -119,12 +176,8 @@ export function PageFieldsPanel({
           );
         }
       }
-      const steps = chosen.flatMap((choice) => {
-        const step = stepForChoice(choice, crypto.randomUUID());
-        return step ? [step] : [];
-      });
       if (saved.size > 0) onEnvironmentChanged();
-      onAdd(steps);
+      onApply(applyChoices(steps, index, chosen, () => crypto.randomUUID()));
     } catch (caught) {
       setError(toEngineRequestError(caught));
     } finally {
@@ -133,85 +186,67 @@ export function PageFieldsPanel({
   }
 
   return (
-    <div className="page-fields stack">
-      <p className="faint" style={{ margin: 0 }}>
-        {t('pageFields.hint')}
+    <>
+      <p className="muted" style={{ margin: 0 }}>
+        {t('pageFields.found', { title: inspection.title || inspection.url })}
       </p>
-      {state !== 'ready' ? (
-        <div className="row">
+      {all.length === 0 ? <p className="faint">{t('pageFields.none')}</p> : null}
+      {forms.map((form, formIndex) => (
+        <fieldset key={formIndex} className="page-form">
+          <legend>
+            {form.inForm ? t('pageFields.form', { index: formIndex + 1 }) : t('pageFields.loose')}
+          </legend>
+          {form.choices.map((choice, fieldIndex) => (
+            <FieldRow
+              key={fieldIndex}
+              choice={choice}
+              problem={problemWith(choice, exists)}
+              existing={variableNamed(choice.variableName)?.isSecret}
+              onChange={(change) => update(formIndex, fieldIndex, change)}
+            />
+          ))}
+        </fieldset>
+      ))}
+      <ErrorBanner error={error} />
+      <div className="row">
+        {all.length > 0 ? (
           <button
             type="button"
-            className="button button-small"
-            disabled={state === 'scanning'}
-            onClick={() => void scan()}
+            className="button button-primary button-small"
+            disabled={applying || blocked || chosen.length === 0}
+            onClick={() => void apply()}
           >
-            {state === 'scanning' ? t('pageFields.scanning') : t('pageFields.scan')}
+            {applying ? t('common.saving') : t('pageFields.apply', { count: chosen.length })}
           </button>
-        </div>
-      ) : null}
-      <ErrorBanner error={error} />
-
-      {state === 'ready' && inspection ? (
-        <>
-          <p className="muted" style={{ margin: 0 }}>
-            {t('pageFields.found', { title: inspection.title || inspection.url })}
-          </p>
-          {all.length === 0 ? <p className="faint">{t('pageFields.none')}</p> : null}
-          {forms.map((form, formIndex) => (
-            <fieldset key={formIndex} className="page-form">
-              <legend>
-                {form.inForm
-                  ? t('pageFields.form', { index: formIndex + 1 })
-                  : t('pageFields.loose')}
-              </legend>
-              {form.choices.map((choice, fieldIndex) => (
-                <FieldRow
-                  key={fieldIndex}
-                  choice={choice}
-                  problem={problemWith(choice, exists)}
-                  existing={variableNamed(choice.variableName)?.isSecret ?? undefined}
-                  onChange={(change) => update(formIndex, fieldIndex, change)}
-                />
-              ))}
-            </fieldset>
-          ))}
-          <div className="row">
-            <button
-              type="button"
-              className="button button-primary button-small"
-              disabled={applying || blocked || chosen.length === 0}
-              onClick={() => void apply()}
-            >
-              {applying ? t('common.saving') : t('pageFields.add', { count: chosen.length })}
-            </button>
-            <button
-              type="button"
-              className="button button-small"
-              disabled={applying}
-              onClick={() => void scan()}
-            >
-              {t('pageFields.rescan')}
-            </button>
-          </div>
-        </>
-      ) : null}
-    </div>
+        ) : null}
+        <button
+          type="button"
+          className="button button-small"
+          disabled={applying}
+          onClick={onRescan}
+        >
+          {t('pageFields.rescan')}
+        </button>
+      </div>
+    </>
   );
 }
 
 interface FieldRowProps {
   choice: FieldChoice;
   problem: ChoiceProblem | undefined;
-  /** Whether the environment already has this variable: undefined = no, true = secret. */
+  /** The environment's variable with this name: undefined = none, otherwise whether it is a secret. */
   existing: boolean | undefined;
   onChange: (change: Partial<FieldChoice>) => void;
 }
 
 function FieldRow({ choice, problem, existing, onChange }: FieldRowProps) {
   const { t } = useTranslation();
+  const translate: Translate = (key, options) => t(key, { ...options });
   const { field } = choice;
   const title = field.label ?? field.name ?? t(`pageFields.kind.${field.kind}`);
   const disabled = !field.locator;
+  const secret = existing ?? choice.secret;
 
   return (
     <div className="page-field" data-disabled={disabled || undefined}>
@@ -226,7 +261,24 @@ function FieldRow({ choice, problem, existing, onChange }: FieldRowProps) {
         <span className="tag">{t(`pageFields.kind.${field.kind}`)}</span>
         {field.required ? <span className="faint">{t('pageFields.required')}</span> : null}
       </label>
-      {disabled ? <span className="faint">{t('pageFields.noLocator')}</span> : null}
+
+      <div className="page-field-id">
+        {field.locator ? (
+          <>
+            <span className="faint">{t('pageFields.identifier')}</span>
+            <code className="mono">{describeLocator(translate, field.locator)}</code>
+            {isFragileLocator(field.locator) ? <FragileBadge /> : null}
+            {field.name ? <span className="faint mono">name="{field.name}"</span> : null}
+          </>
+        ) : (
+          <span className="faint">{t('pageFields.noLocator')}</span>
+        )}
+        {choice.covered ? (
+          <span className="tag" data-kind="development">
+            {t('pageFields.covered', { position: choice.covered.position })}
+          </span>
+        ) : null}
+      </div>
 
       {choice.include && !disabled ? (
         isTextLike(field.kind) ? (
@@ -244,7 +296,7 @@ function FieldRow({ choice, problem, existing, onChange }: FieldRowProps) {
               <span>{t('pageFields.value')}</span>
               <input
                 className="input"
-                type={(existing ?? choice.secret) ? 'password' : 'text'}
+                type={secret ? 'password' : 'text'}
                 autoComplete="off"
                 value={choice.value}
                 placeholder={existing === undefined ? undefined : t('pageFields.keepValue')}
@@ -255,7 +307,7 @@ function FieldRow({ choice, problem, existing, onChange }: FieldRowProps) {
             <label className="row" style={{ gap: 6 }}>
               <input
                 type="checkbox"
-                checked={existing ?? choice.secret}
+                checked={secret}
                 disabled={existing !== undefined}
                 onChange={(event) => onChange({ secret: event.target.checked })}
               />

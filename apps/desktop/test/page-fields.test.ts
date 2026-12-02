@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { PageFieldKind, type PageFieldResource } from '@vibetesting/contracts';
-import type { Locator } from '@vibetesting/workflow-schema';
+import type { Locator, Step } from '@vibetesting/workflow-schema';
 import {
+  applyChoices,
+  coveringStep,
   initialChoice,
+  pageSection,
   problemWith,
   stepForChoice,
   type FieldChoice,
@@ -23,7 +26,7 @@ const field = (overrides: Partial<PageFieldResource>): PageFieldResource => ({
 });
 
 const choice = (overrides: Partial<PageFieldResource> = {}, rest: Partial<FieldChoice> = {}) => ({
-  ...initialChoice(field(overrides), () => undefined),
+  ...initialChoice(field(overrides), true, () => undefined),
   ...rest,
 });
 
@@ -35,7 +38,7 @@ describe('initial choices', () => {
   });
 
   it('prefills the value of an existing plain variable', () => {
-    const prefilled = initialChoice(field({}), (name) =>
+    const prefilled = initialChoice(field({}), true, (name) =>
       name === 'EMAIL' ? 'ana@example.com' : undefined,
     );
     expect(prefilled.value).toBe('ana@example.com');
@@ -86,5 +89,48 @@ describe('problems', () => {
     expect(problemWith(choice({}, { include: false }), exists)).toBeUndefined();
     const list = choice({ kind: PageFieldKind.Select }, { option: '' });
     expect(problemWith(list, exists)).toBe('missing_option');
+  });
+});
+
+const navigate: Step = { id: 'n1', enabled: true, type: 'navigate', url: '/login' };
+const typed: Step = {
+  id: 'f1',
+  enabled: true,
+  type: 'fill',
+  target: { strategy: 'label', value: 'Email', fallbacks: [] },
+  value: { kind: 'text', text: 'ana@example.com' },
+};
+const next: Step = { id: 'n2', enabled: true, type: 'navigate', url: '/home' };
+
+describe('recorded steps', () => {
+  it('limits a page to the steps before the next navigation', () => {
+    const section = pageSection([navigate, typed, next, typed], 0);
+    expect(section).toEqual([{ step: typed, position: 2 }]);
+  });
+
+  it('finds the step that already fills a control and keeps its text', () => {
+    const section = pageSection([navigate, typed], 0);
+    expect(coveringStep(field({}), section)).toEqual({
+      id: 'f1',
+      position: 2,
+      kind: 'text',
+      text: 'ana@example.com',
+    });
+    expect(coveringStep(field({ locator: null }), section)).toBeUndefined();
+  });
+
+  it('turns a covered step into a variable without adding a duplicate', () => {
+    const covered = coveringStep(field({}), pageSection([navigate, typed], 0));
+    const chosen = initialChoice(field({}), true, () => undefined, covered);
+    expect(chosen.value).toBe('ana@example.com');
+    const result = applyChoices([navigate, typed], 0, [chosen], () => 'new');
+    expect(result).toHaveLength(2);
+    expect(result[1]).toMatchObject({ id: 'f1', value: { kind: 'variable', name: 'EMAIL' } });
+  });
+
+  it('adds new steps right after the navigate step', () => {
+    const chosen = initialChoice(field({}), true, () => undefined);
+    const result = applyChoices([navigate, next], 0, [{ ...chosen, value: 'x' }], () => 'new');
+    expect(result.map(({ id }) => id)).toEqual(['n1', 'new', 'n2']);
   });
 });

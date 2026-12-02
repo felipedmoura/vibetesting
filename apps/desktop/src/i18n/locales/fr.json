@@ -293,7 +293,7 @@
   },
   "steps": {
     "fragile": "fragile",
-    "fragileHint": "Utilise un sélecteur CSS, qui casse facilement quand la page change.",
+    "fragileHint": "Cette étape trouve l’élément avec un sélecteur CSS construit à partir de la structure de la page (par exemple « form > button »), faute de libellé, de rôle ou de test id. Elle cesse de fonctionner dès que la mise en page change. Dans Modifier les étapes, choisissez un localisateur plus stable, ou réenregistrez après avoir demandé des libellés ou des attributs data-testid.",
     "fallbacks_one": "{{count}} localisateur de secours",
     "fallbacks_other": "{{count}} localisateurs de secours",
     "fallbacks_many": "{{count}} localisateurs de secours",
@@ -366,7 +366,10 @@
       "delaySeconds": "Secondes d’attente",
       "useVariable": "Utiliser une variable à l’étape {{index}}",
       "useVariableOption": "Utiliser une variable…",
-      "noVariables": "L’environnement n’a pas encore de variables."
+      "noVariables": "L’environnement n’a pas encore de variables.",
+      "saveAsVariable": "Enregistrer comme variable",
+      "createVariable": "Créer la variable",
+      "saveVariable": "Enregistrer la variable"
     }
   },
   "navigationBlocked": {
@@ -382,8 +385,7 @@
   "pageFields": {
     "open": "Champs du formulaire",
     "hide": "Masquer les champs",
-    "hint": "Ouvre cette page dans un navigateur masqué et liste ses champs de formulaire. Donnez à chaque champ un nom de variable et une valeur ; les étapes et les variables sont ajoutées pour vous.",
-    "scan": "Lire la page",
+    "hint": "Lit cette page dans un navigateur masqué et liste ses champs de formulaire avec l’identifiant que chaque étape utilise pour les trouver. Donnez à un champ un nom de variable et une valeur ; les étapes enregistrées utilisent la variable et les manquantes sont ajoutées.",
     "scanning": "Lecture de la page…",
     "rescan": "Relire",
     "found": "Champs trouvés sur « {{title}} »",
@@ -398,8 +400,6 @@
     "secret": "Secrète",
     "option": "Option",
     "checked": "Coché",
-    "add_one": "Ajouter {{count}} étape",
-    "add_other": "Ajouter {{count}} étapes",
     "problem": {
       "invalid_name": "Utilisez des lettres, chiffres et tirets bas, en commençant par une lettre ou un tiret bas.",
       "missing_value": "Indiquez la valeur de cette variable.",
@@ -419,6 +419,11 @@
       "checkbox": "case à cocher",
       "radio": "option"
     },
-    "add_many": "Ajouter {{count}} étapes"
+    "covered": "Déjà dans l’étape {{position}}",
+    "retry": "Réessayer",
+    "identifier": "Identifiant",
+    "apply_one": "Appliquer {{count}} champ",
+    "apply_many": "Appliquer {{count}} champs",
+    "apply_other": "Appliquer {{count}} champs"
   }
 }

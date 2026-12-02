@@ -289,7 +289,7 @@
   },
   "steps": {
     "fragile": "fragile",
-    "fragileHint": "Uses a CSS selector, which breaks easily when the page markup changes.",
+    "fragileHint": "This step finds the element with a CSS selector built from the page structure (for example “form > button”) because no label, role or test id was available. It stops working as soon as the layout changes. In Edit steps pick a more stable locator, or record again after asking developers to add labels or data-testid attributes.",
     "fallbacks_one": "{{count}} backup locator",
     "fallbacks_other": "{{count}} backup locators",
     "disabled": "disabled",
@@ -360,7 +360,10 @@
       "delaySeconds": "Seconds to wait",
       "useVariable": "Use a variable in step {{index}}",
       "useVariableOption": "Use a variable…",
-      "noVariables": "The environment has no variables yet."
+      "noVariables": "The environment has no variables yet.",
+      "saveAsVariable": "Save as variable",
+      "createVariable": "Create variable",
+      "saveVariable": "Save variable"
     }
   },
   "navigationBlocked": {
@@ -376,8 +379,7 @@
   "pageFields": {
     "open": "Form fields",
     "hide": "Hide fields",
-    "hint": "Opens this page in a hidden browser and lists its form fields. Give each field a variable name and a value; the steps and the variables are added for you.",
-    "scan": "Read the page",
+    "hint": "Reads this page in a hidden browser and lists its form fields with the identifier each step uses to find them. Give a field a variable name and a value; recorded steps are pointed at the variable and missing ones are added.",
     "scanning": "Reading the page…",
     "rescan": "Read again",
     "found": "Fields found on “{{title}}”",
@@ -392,8 +394,6 @@
     "secret": "Secret",
     "option": "Option",
     "checked": "Checked",
-    "add_one": "Add {{count}} step",
-    "add_other": "Add {{count}} steps",
     "problem": {
       "invalid_name": "Use letters, numbers and underscores, starting with a letter or underscore.",
       "missing_value": "Enter the value this variable will have.",
@@ -412,6 +412,11 @@
       "select": "list",
       "checkbox": "checkbox",
       "radio": "option"
-    }
+    },
+    "covered": "Already in step {{position}}",
+    "retry": "Try again",
+    "identifier": "Identifier",
+    "apply_one": "Apply {{count}} field",
+    "apply_other": "Apply {{count}} fields"
   }
 }
