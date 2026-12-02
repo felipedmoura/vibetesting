@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RpcMethod } from '@vibetesting/contracts';
+import { BrowserStatus, RpcMethod } from '@vibetesting/contracts';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import {
   engineRequest,
@@ -17,7 +17,7 @@ import { useRuntime } from './BrowserContext.tsx';
  */
 export function NavigationBlockedBanner() {
   const { t } = useTranslation();
-  const { blocked, dismissBlocked, bumpEnvironments } = useRuntime();
+  const { blocked, browser, dismissBlocked, bumpEnvironments } = useRuntime();
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<EngineRequestError>();
@@ -60,7 +60,11 @@ export function NavigationBlockedBanner() {
       <div className="stack" style={{ gap: 6, flex: 1 }}>
         <strong>{t('navigationBlocked.title')}</strong>
         {saved ? (
-          <span>{t('navigationBlocked.saved')}</span>
+          <span>
+            {browser?.status === BrowserStatus.Running
+              ? t('navigationBlocked.saved')
+              : t('navigationBlocked.savedClosed')}
+          </span>
         ) : (
           <>
             <span>

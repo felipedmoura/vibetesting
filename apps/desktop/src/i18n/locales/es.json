@@ -359,6 +359,7 @@
     "unrestrict": "Desactivar la restricción",
     "dismiss": "Descartar",
     "saved": "Guardado. Recarga la página en el navegador para continuar.",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "savedClosed": "Guardado. Abre el navegador de nuevo para continuar."
   }
 }

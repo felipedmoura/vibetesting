@@ -65,8 +65,9 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
     const subscriptions = [
       onEngineNotification(RpcNotification.BrowserStateChanged, (state) => {
         setBrowser(state);
-        // A new or finished session makes an old warning meaningless.
-        if (state.status !== BrowserStatus.Running) setBlocked(undefined);
+        // Only a new session makes the warning stale. It must survive the session ending: the
+        // test browser covers the app, and the user reads this when they come back.
+        if (state.status === BrowserStatus.Launching) setBlocked(undefined);
       }),
       onEngineNotification(RpcNotification.BrowserNavigationBlocked, setBlocked),
       onEngineNotification(RpcNotification.BrowserInstallProgress, ({ percent }) =>

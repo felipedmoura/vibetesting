@@ -365,6 +365,7 @@
     "unrestrict": "Désactiver la restriction",
     "dismiss": "Ignorer",
     "saved": "Enregistré. Rechargez la page dans le navigateur pour continuer.",
-    "close": "Fermer"
+    "close": "Fermer",
+    "savedClosed": "Enregistré. Rouvrez le navigateur pour continuer."
   }
 }

@@ -359,6 +359,7 @@
     "unrestrict": "Turn off the restriction",
     "dismiss": "Dismiss",
     "saved": "Saved. Reload the page in the browser to continue.",
-    "close": "Close"
+    "close": "Close",
+    "savedClosed": "Saved. Open the browser again to continue."
   }
 }
