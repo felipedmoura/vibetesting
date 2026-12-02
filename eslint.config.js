@@ -19,6 +19,13 @@ export default tseslint.config(
     },
   },
   {
+    files: ['**/test/**/*.{ts,tsx}'],
+    rules: {
+      // Tests assert presence explicitly; `!` keeps fixtures readable.
+      '@typescript-eslint/no-non-null-assertion': 'off',
+    },
+  },
+  {
     files: ['apps/desktop/src/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
     languageOptions: {

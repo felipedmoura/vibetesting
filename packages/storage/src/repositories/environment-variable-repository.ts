@@ -12,7 +12,10 @@ interface EnvironmentVariableRow extends Record<string, unknown> {
   updated_at: string;
 }
 
-export type EnvironmentVariableColumns = Pick<EnvironmentVariable, 'value' | 'isSecret' | 'secretRef'>;
+export type EnvironmentVariableColumns = Pick<
+  EnvironmentVariable,
+  'value' | 'isSecret' | 'secretRef'
+>;
 
 function toVariable(row: EnvironmentVariableRow): EnvironmentVariable {
   return {

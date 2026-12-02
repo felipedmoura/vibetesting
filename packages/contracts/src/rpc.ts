@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { ErrorCode } from './enums/error-code.ts';
 import { RpcMethod } from './enums/rpc-method.ts';
-import { RpcNotification } from './enums/rpc-notification.ts';
+import type { RpcNotification } from './enums/rpc-notification.ts';
 import {
   byIdSchema,
   emptyParamsSchema,

@@ -4,8 +4,7 @@
  */
 export const SECRET_REF_PREFIX = 'vt-secret-';
 
-const secretRefPattern =
-  /^vt-secret-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const secretRefPattern = /^vt-secret-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export function isSecretRef(value: string): boolean {
   return secretRefPattern.test(value);

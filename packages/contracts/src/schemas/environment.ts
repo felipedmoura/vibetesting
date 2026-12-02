@@ -3,7 +3,8 @@ import { EnvironmentKind, environmentKinds } from '../enums/environment-kind.ts'
 import { ValidationKey, idSchema, nameSchema } from './common.ts';
 
 /** Hostname, optionally prefixed by `*.` to allow every subdomain. */
-const domainPatternRegex = /^(\*\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)*[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
+const domainPatternRegex =
+  /^(\*\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)*[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
 
 export const baseUrlSchema = z
   .url({ protocol: /^https?$/, error: ValidationKey.InvalidUrl })

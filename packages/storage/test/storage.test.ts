@@ -16,7 +16,14 @@ import {
 const now = '2026-01-01T00:00:00.000Z';
 
 function makeProject(overrides: Partial<Project> = {}): Project {
-  return { id: randomUUID(), name: 'App', description: null, createdAt: now, updatedAt: now, ...overrides };
+  return {
+    id: randomUUID(),
+    name: 'App',
+    description: null,
+    createdAt: now,
+    updatedAt: now,
+    ...overrides,
+  };
 }
 
 function makeEnvironment(projectId: string, overrides: Partial<Environment> = {}): Environment {

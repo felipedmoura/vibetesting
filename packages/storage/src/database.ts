@@ -48,7 +48,9 @@ export class Database {
    */
   transaction<T>(work: () => T): T {
     const savepoint = `sp_${this.transactionDepth}`;
-    this.connection.exec(this.transactionDepth === 0 ? 'BEGIN IMMEDIATE' : `SAVEPOINT ${savepoint}`);
+    this.connection.exec(
+      this.transactionDepth === 0 ? 'BEGIN IMMEDIATE' : `SAVEPOINT ${savepoint}`,
+    );
     this.transactionDepth += 1;
     try {
       const result = work();
@@ -58,9 +60,7 @@ export class Database {
     } catch (error) {
       this.transactionDepth -= 1;
       this.connection.exec(
-        this.transactionDepth === 0
-          ? 'ROLLBACK'
-          : `ROLLBACK TO ${savepoint}; RELEASE ${savepoint}`,
+        this.transactionDepth === 0 ? 'ROLLBACK' : `ROLLBACK TO ${savepoint}; RELEASE ${savepoint}`,
       );
       throw error;
     }

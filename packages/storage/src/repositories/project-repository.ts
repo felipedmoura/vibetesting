@@ -72,11 +72,14 @@ export class ProjectRepository {
       return;
     }
     const assignments = entries.map(([key]) => `${columnNames[key]} = :${key}`).join(', ');
-    this.database.run(`UPDATE projects SET ${assignments}, updated_at = :updatedAt WHERE id = :id`, {
-      ...Object.fromEntries(entries),
-      updatedAt,
-      id,
-    });
+    this.database.run(
+      `UPDATE projects SET ${assignments}, updated_at = :updatedAt WHERE id = :id`,
+      {
+        ...Object.fromEntries(entries),
+        updatedAt,
+        id,
+      },
+    );
   }
 
   /** Environments and variables are removed by ON DELETE CASCADE. */

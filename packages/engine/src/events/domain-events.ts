@@ -1,0 +1,53 @@
+import type { BrowserSessionResource, Locale } from '@vibetesting/contracts';
+import type { Environment, EnvironmentVariable, Project } from '@vibetesting/storage';
+
+/**
+ * Domain events, dispatched synchronously inside the transaction that caused
+ * them so audit records are committed atomically with the change.
+ */
+export type DomainEvent =
+  | { type: 'ProjectCreated'; project: Project }
+  | { type: 'ProjectNameUpdated'; project: Project; oldValue: string; newValue: string }
+  | {
+      type: 'ProjectDescriptionUpdated';
+      project: Project;
+      oldValue: string | null;
+      newValue: string | null;
+    }
+  | { type: 'ProjectDeleted'; project: Project }
+  | { type: 'EnvironmentCreated'; environment: Environment }
+  | { type: 'EnvironmentNameUpdated'; environment: Environment; oldValue: string; newValue: string }
+  | {
+      type: 'EnvironmentKindUpdated';
+      environment: Environment;
+      oldValue: Environment['kind'];
+      newValue: Environment['kind'];
+    }
+  | {
+      type: 'EnvironmentBaseUrlUpdated';
+      environment: Environment;
+      oldValue: string;
+      newValue: string;
+    }
+  | {
+      type: 'EnvironmentAllowedDomainsUpdated';
+      environment: Environment;
+      oldValue: string[];
+      newValue: string[];
+    }
+  | { type: 'EnvironmentDeleted'; environment: Environment }
+  | { type: 'EnvironmentVariableCreated'; variable: EnvironmentVariable }
+  | {
+      type: 'EnvironmentVariableValueUpdated';
+      variable: EnvironmentVariable;
+      previous: EnvironmentVariable;
+    }
+  | { type: 'EnvironmentVariableDeleted'; variable: EnvironmentVariable }
+  | { type: 'SettingsLocaleUpdated'; oldValue: Locale; newValue: Locale }
+  | { type: 'BrowserInstalled'; browserVersion: string }
+  | { type: 'BrowserLaunched'; session: BrowserSessionResource }
+  | { type: 'BrowserClosed'; session: BrowserSessionResource };
+
+export type DomainEventType = DomainEvent['type'];
+
+export type DomainEventOf<T extends DomainEventType> = Extract<DomainEvent, { type: T }>;

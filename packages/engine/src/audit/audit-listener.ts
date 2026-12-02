@@ -1,0 +1,178 @@
+import { LogAction } from '@vibetesting/contracts';
+import type { AuditLogRepository, EnvironmentVariable } from '@vibetesting/storage';
+import { newId, type Clock } from '../clock.ts';
+import type { DomainEventOf, DomainEventType } from '../events/domain-events.ts';
+import type { EventBus } from '../events/event-bus.ts';
+
+const EntityType = {
+  Project: 'project',
+  Environment: 'environment',
+  EnvironmentVariable: 'environment_variable',
+  Settings: 'settings',
+  Browser: 'browser',
+} as const;
+
+type EntityType = (typeof EntityType)[keyof typeof EntityType];
+
+interface AuditRecord {
+  action: LogAction;
+  entityType: EntityType;
+  entityId: string;
+  oldValue?: unknown;
+  newValue?: unknown;
+  context?: Record<string, unknown>;
+}
+
+/** Variable values are never audited, only whether the variable is secret. */
+function variableSnapshot(variable: EnvironmentVariable): Record<string, unknown> {
+  return { name: variable.name, isSecret: variable.isSecret };
+}
+
+/** Maps each domain event to exactly one audit record. */
+const auditMappers: { [T in DomainEventType]: (event: DomainEventOf<T>) => AuditRecord } = {
+  ProjectCreated: ({ project }) => ({
+    action: LogAction.ProjectCreated,
+    entityType: EntityType.Project,
+    entityId: project.id,
+    newValue: { name: project.name, description: project.description },
+  }),
+  ProjectNameUpdated: ({ project, oldValue, newValue }) => ({
+    action: LogAction.ProjectNameUpdated,
+    entityType: EntityType.Project,
+    entityId: project.id,
+    oldValue,
+    newValue,
+  }),
+  ProjectDescriptionUpdated: ({ project, oldValue, newValue }) => ({
+    action: LogAction.ProjectDescriptionUpdated,
+    entityType: EntityType.Project,
+    entityId: project.id,
+    oldValue,
+    newValue,
+  }),
+  ProjectDeleted: ({ project }) => ({
+    action: LogAction.ProjectDeleted,
+    entityType: EntityType.Project,
+    entityId: project.id,
+    oldValue: { name: project.name },
+  }),
+  EnvironmentCreated: ({ environment }) => ({
+    action: LogAction.EnvironmentCreated,
+    entityType: EntityType.Environment,
+    entityId: environment.id,
+    newValue: {
+      name: environment.name,
+      kind: environment.kind,
+      baseUrl: environment.baseUrl,
+      allowedDomains: environment.allowedDomains,
+    },
+    context: { projectId: environment.projectId },
+  }),
+  EnvironmentNameUpdated: ({ environment, oldValue, newValue }) => ({
+    action: LogAction.EnvironmentNameUpdated,
+    entityType: EntityType.Environment,
+    entityId: environment.id,
+    oldValue,
+    newValue,
+  }),
+  EnvironmentKindUpdated: ({ environment, oldValue, newValue }) => ({
+    action: LogAction.EnvironmentKindUpdated,
+    entityType: EntityType.Environment,
+    entityId: environment.id,
+    oldValue,
+    newValue,
+  }),
+  EnvironmentBaseUrlUpdated: ({ environment, oldValue, newValue }) => ({
+    action: LogAction.EnvironmentBaseUrlUpdated,
+    entityType: EntityType.Environment,
+    entityId: environment.id,
+    oldValue,
+    newValue,
+  }),
+  EnvironmentAllowedDomainsUpdated: ({ environment, oldValue, newValue }) => ({
+    action: LogAction.EnvironmentAllowedDomainsUpdated,
+    entityType: EntityType.Environment,
+    entityId: environment.id,
+    oldValue,
+    newValue,
+  }),
+  EnvironmentDeleted: ({ environment }) => ({
+    action: LogAction.EnvironmentDeleted,
+    entityType: EntityType.Environment,
+    entityId: environment.id,
+    oldValue: { name: environment.name },
+    context: { projectId: environment.projectId },
+  }),
+  EnvironmentVariableCreated: ({ variable }) => ({
+    action: LogAction.EnvironmentVariableCreated,
+    entityType: EntityType.EnvironmentVariable,
+    entityId: variable.id,
+    newValue: variableSnapshot(variable),
+    context: { environmentId: variable.environmentId },
+  }),
+  EnvironmentVariableValueUpdated: ({ variable, previous }) => ({
+    action: LogAction.EnvironmentVariableValueUpdated,
+    entityType: EntityType.EnvironmentVariable,
+    entityId: variable.id,
+    oldValue: variableSnapshot(previous),
+    newValue: variableSnapshot(variable),
+    context: { environmentId: variable.environmentId },
+  }),
+  EnvironmentVariableDeleted: ({ variable }) => ({
+    action: LogAction.EnvironmentVariableDeleted,
+    entityType: EntityType.EnvironmentVariable,
+    entityId: variable.id,
+    oldValue: variableSnapshot(variable),
+    context: { environmentId: variable.environmentId },
+  }),
+  SettingsLocaleUpdated: ({ oldValue, newValue }) => ({
+    action: LogAction.SettingsLocaleUpdated,
+    entityType: EntityType.Settings,
+    entityId: 'locale',
+    oldValue,
+    newValue,
+  }),
+  BrowserInstalled: ({ browserVersion }) => ({
+    action: LogAction.BrowserInstalled,
+    entityType: EntityType.Browser,
+    entityId: 'chromium',
+    newValue: { browserVersion },
+  }),
+  BrowserLaunched: ({ session }) => ({
+    action: LogAction.BrowserLaunched,
+    entityType: EntityType.Browser,
+    entityId: 'chromium',
+    context: { ...session },
+  }),
+  BrowserClosed: ({ session }) => ({
+    action: LogAction.BrowserClosed,
+    entityType: EntityType.Browser,
+    entityId: 'chromium',
+    context: { ...session },
+  }),
+};
+
+/** Persists one audit entry per domain event through the central LogAction enum. */
+export function registerAuditListener(
+  bus: EventBus,
+  repository: AuditLogRepository,
+  clock: Clock,
+): void {
+  for (const type of Object.keys(auditMappers) as DomainEventType[]) {
+    bus.on(type, (event) => {
+      const record = (auditMappers[type] as (event: DomainEventOf<DomainEventType>) => AuditRecord)(
+        event,
+      );
+      repository.insert({
+        id: newId(),
+        action: record.action,
+        entityType: record.entityType,
+        entityId: record.entityId,
+        oldValue: record.oldValue ?? null,
+        newValue: record.newValue ?? null,
+        context: record.context ?? null,
+        createdAt: clock.now(),
+      });
+    });
+  }
+}
