@@ -1,0 +1,32 @@
+/**
+ * Every request method the engine accepts. The desktop shell (Rust) keeps a
+ * mirrored allowlist; a test guarantees both lists stay identical.
+ */
+export const RpcMethod = {
+  SystemPing: 'system.ping',
+  SettingsGet: 'settings.get',
+  SettingsUpdate: 'settings.update',
+  ProjectsList: 'projects.list',
+  ProjectsGet: 'projects.get',
+  ProjectsCreate: 'projects.create',
+  ProjectsUpdate: 'projects.update',
+  ProjectsDelete: 'projects.delete',
+  EnvironmentsList: 'environments.list',
+  EnvironmentsCreate: 'environments.create',
+  EnvironmentsUpdate: 'environments.update',
+  EnvironmentsDelete: 'environments.delete',
+  EnvironmentVariablesSet: 'environments.variables.set',
+  EnvironmentVariablesDelete: 'environments.variables.delete',
+  BrowserStatus: 'browser.status',
+  BrowserInstall: 'browser.install',
+  BrowserLaunch: 'browser.launch',
+  BrowserClose: 'browser.close',
+} as const;
+
+export type RpcMethod = (typeof RpcMethod)[keyof typeof RpcMethod];
+
+export const rpcMethods: readonly RpcMethod[] = Object.values(RpcMethod);
+
+export function isRpcMethod(value: string): value is RpcMethod {
+  return (rpcMethods as readonly string[]).includes(value);
+}
