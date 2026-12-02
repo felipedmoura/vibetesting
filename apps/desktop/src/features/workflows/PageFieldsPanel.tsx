@@ -38,6 +38,25 @@ interface PageFieldsPanelProps {
   onEnvironmentChanged: () => void;
 }
 
+const reading = new Map<string, Promise<PageInspectionResource>>();
+
+/**
+ * Reads a page, sharing the request while it is in flight. The engine allows one
+ * browser at a time, so a repeated mount (React StrictMode in development) must
+ * not start a second read that would be refused as "browser busy".
+ */
+function readPage(environmentId: string, url: string): Promise<PageInspectionResource> {
+  const key = `${environmentId}
+${url}`;
+  const pending = reading.get(key);
+  if (pending) return pending;
+  const started = engineRequest(RpcMethod.PagesInspect, { environmentId, url });
+  reading.set(key, started);
+  const forget = () => void reading.delete(key);
+  started.then(forget, forget);
+  return started;
+}
+
 /**
  * Lists the form controls of the page a navigate step opens, with the identifier
  * a workflow uses to find each one, and lets the user attach a variable (name
@@ -61,10 +80,7 @@ function PageScan({
   const step = steps[index];
   const url = step?.type === StepType.Navigate ? step.url : undefined;
   const scan = useAsync(
-    () =>
-      url
-        ? engineRequest(RpcMethod.PagesInspect, { environmentId: environment.id, url })
-        : Promise.resolve(undefined),
+    () => (url ? readPage(environment.id, url) : Promise.resolve(undefined)),
     [],
   );
 
