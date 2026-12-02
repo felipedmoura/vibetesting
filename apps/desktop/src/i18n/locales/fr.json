@@ -382,7 +382,8 @@
     "dismiss": "Ignorer",
     "saved": "Enregistré. Rechargez la page dans le navigateur pour continuer.",
     "close": "Fermer",
-    "savedClosed": "Enregistré. Rouvrez le navigateur pour continuer."
+    "savedClosed": "Enregistré. Rouvrez le navigateur pour continuer.",
+    "editEnvironment": "Modifier l’environnement"
   },
   "pageFields": {
     "open": "Champs du formulaire",

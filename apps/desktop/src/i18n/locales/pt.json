@@ -376,7 +376,8 @@
     "dismiss": "Dispensar",
     "saved": "Salvo. Recarregue a página no navegador para continuar.",
     "close": "Fechar",
-    "savedClosed": "Salvo. Abra o navegador de novo para continuar."
+    "savedClosed": "Salvo. Abra o navegador de novo para continuar.",
+    "editEnvironment": "Editar ambiente"
   },
   "pageFields": {
     "open": "Campos do formulário",

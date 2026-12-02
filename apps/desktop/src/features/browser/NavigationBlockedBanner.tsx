@@ -17,7 +17,8 @@ import { useRuntime } from './BrowserContext.tsx';
  */
 export function NavigationBlockedBanner() {
   const { t } = useTranslation();
-  const { blocked, browser, dismissBlocked, bumpEnvironments } = useRuntime();
+  const { blocked, browser, dismissBlocked, bumpEnvironments, requestEnvironmentEdit } =
+    useRuntime();
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<EngineRequestError>();
@@ -89,6 +90,19 @@ export function NavigationBlockedBanner() {
                 onClick={() => void fix('unrestrict')}
               >
                 {t('navigationBlocked.unrestrict')}
+              </button>
+              <button
+                type="button"
+                className="button button-small button-ghost"
+                onClick={() => {
+                  requestEnvironmentEdit({
+                    projectId: blocked.projectId,
+                    environmentId: blocked.environmentId,
+                  });
+                  dismissBlocked();
+                }}
+              >
+                {t('navigationBlocked.editEnvironment')}
               </button>
             </div>
           </>

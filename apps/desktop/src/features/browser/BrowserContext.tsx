@@ -23,6 +23,11 @@ import {
   type EngineRequestError,
 } from '../../lib/engine-client.ts';
 
+export interface EnvironmentEditRequest {
+  projectId: string;
+  environmentId: string;
+}
+
 interface RuntimeValue {
   engineRunning: boolean | undefined;
   browser: BrowserStateResource | undefined;
@@ -34,6 +39,10 @@ interface RuntimeValue {
   /** Increments when environments change outside their own screen, so lists reload. */
   environmentsVersion: number;
   bumpEnvironments: () => void;
+  /** An environment the user asked to edit from elsewhere (e.g. the blocked-navigation notice). */
+  editRequest: EnvironmentEditRequest | undefined;
+  requestEnvironmentEdit: (request: EnvironmentEditRequest) => void;
+  clearEditRequest: () => void;
   install: () => Promise<void>;
   launch: (environmentId: string) => Promise<void>;
   close: () => Promise<void>;
@@ -52,6 +61,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<EngineRequestError>();
   const [blocked, setBlocked] = useState<BrowserNavigationBlockedResource>();
   const [environmentsVersion, setEnvironmentsVersion] = useState(0);
+  const [editRequest, setEditRequest] = useState<EnvironmentEditRequest>();
 
   const refresh = useCallback(async () => {
     try {
@@ -106,6 +116,9 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
       dismissBlocked: () => setBlocked(undefined),
       environmentsVersion,
       bumpEnvironments: () => setEnvironmentsVersion((version) => version + 1),
+      editRequest,
+      requestEnvironmentEdit: setEditRequest,
+      clearEditRequest: () => setEditRequest(undefined),
       install: async () => {
         setInstallPercent(null);
         await run(() => engineRequest(RpcMethod.BrowserInstall));
@@ -114,7 +127,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
         run(() => engineRequest(RpcMethod.BrowserLaunch, { environmentId })),
       close: () => run(() => engineRequest(RpcMethod.BrowserClose)),
     }),
-    [engineRunning, browser, installPercent, error, blocked, environmentsVersion, run],
+    [engineRunning, browser, installPercent, error, blocked, environmentsVersion, editRequest, run],
   );
 
   return <RuntimeContext.Provider value={value}>{children}</RuntimeContext.Provider>;

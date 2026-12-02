@@ -376,7 +376,8 @@
     "dismiss": "Dismiss",
     "saved": "Saved. Reload the page in the browser to continue.",
     "close": "Close",
-    "savedClosed": "Saved. Open the browser again to continue."
+    "savedClosed": "Saved. Open the browser again to continue.",
+    "editEnvironment": "Edit environment"
   },
   "pageFields": {
     "open": "Form fields",

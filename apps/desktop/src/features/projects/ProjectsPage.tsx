@@ -19,12 +19,14 @@ type Mode = { kind: 'view' } | { kind: 'create' } | { kind: 'edit' };
 interface ProjectsPageProps {
   /** Start with the creation form open (e.g. from the dashboard). */
   startCreating?: boolean;
+  /** Select this project first (e.g. to edit one of its environments). */
+  focusProjectId?: string | undefined;
 }
 
-export function ProjectsPage({ startCreating = false }: ProjectsPageProps) {
+export function ProjectsPage({ startCreating = false, focusProjectId }: ProjectsPageProps) {
   const { t, i18n } = useTranslation();
   const projects = useAsync(() => engineRequest(RpcMethod.ProjectsList), []);
-  const [selectedId, setSelectedId] = useState<string>();
+  const [selectedId, setSelectedId] = useState<string | undefined>(focusProjectId);
   const [mode, setMode] = useState<Mode>({ kind: startCreating ? 'create' : 'view' });
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState<EngineRequestError>();

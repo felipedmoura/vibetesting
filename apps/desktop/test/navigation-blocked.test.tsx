@@ -32,7 +32,7 @@ vi.mock('@tauri-apps/api/core', () => ({
   },
 }));
 
-const { RuntimeProvider } = await import('../src/features/browser/BrowserContext.tsx');
+const { RuntimeProvider, useRuntime } = await import('../src/features/browser/BrowserContext.tsx');
 const { NavigationBlockedBanner } =
   await import('../src/features/browser/NavigationBlockedBanner.tsx');
 
@@ -43,6 +43,12 @@ const emit = (method: string, params: unknown) =>
       handler({ payload: { method, params } });
     }
   });
+
+/** Shows what the app would open for editing. */
+function EditProbe() {
+  const { editRequest } = useRuntime();
+  return <output aria-label="edit request">{editRequest?.environmentId ?? 'none'}</output>;
+}
 
 const blocked = {
   projectId: 'project-1',
@@ -58,6 +64,7 @@ beforeEach(async () => {
     render(
       <RuntimeProvider>
         <NavigationBlockedBanner />
+        <EditProbe />
       </RuntimeProvider>,
     );
   });
@@ -135,5 +142,17 @@ describe('navigation blocked banner', () => {
       id: 'env-1',
       restrictNavigation: false,
     });
+  });
+
+  it('offers to edit the environment instead', async () => {
+    await emit(RpcNotification.BrowserNavigationBlocked, blocked);
+    expect(screen.getByLabelText('edit request').textContent).toBe('none');
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Edit environment' }));
+    });
+
+    expect(screen.getByLabelText('edit request').textContent).toBe('env-1');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

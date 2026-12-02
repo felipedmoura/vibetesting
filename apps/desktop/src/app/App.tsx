@@ -41,12 +41,15 @@ function useStoredLocale(engineRunning: boolean | undefined): void {
 
 function Shell() {
   const { t } = useTranslation();
-  const { engineRunning } = useRuntime();
+  const { engineRunning, editRequest, clearEditRequest } = useRuntime();
   const [section, setSection] = useState<Section>(Section.Dashboard);
   const [creatingProject, setCreatingProject] = useState(false);
   const modifier = navigator.platform.toLowerCase().includes('mac') ? '⌘' : 'Ctrl';
 
+  // A request to edit an environment opens it on the Projects screen, whatever was shown.
+  const current = editRequest ? Section.Projects : section;
   const navigate = (next: Section) => {
+    clearEditRequest();
     setCreatingProject(false);
     setSection(next);
   };
@@ -70,7 +73,7 @@ function Shell() {
               type="button"
               className="nav-item"
               disabled={phase !== null}
-              aria-current={section === item ? 'page' : undefined}
+              aria-current={current === item ? 'page' : undefined}
               title={phase !== null ? t('nav.comingSoon', { phase }) : undefined}
               onClick={() => navigate(item)}
             >
@@ -101,7 +104,7 @@ function Shell() {
           </div>
         ) : null}
         <NavigationBlockedBanner />
-        {section === Section.Dashboard ? (
+        {current === Section.Dashboard ? (
           <DashboardPage
             onCreateProject={() => {
               setCreatingProject(true);
@@ -110,11 +113,15 @@ function Shell() {
             onOpenProjects={() => navigate(Section.Projects)}
           />
         ) : null}
-        {section === Section.Projects ? (
-          <ProjectsPage key={String(creatingProject)} startCreating={creatingProject} />
+        {current === Section.Projects ? (
+          <ProjectsPage
+            key={`${creatingProject}:${editRequest?.environmentId ?? ''}`}
+            startCreating={creatingProject}
+            focusProjectId={editRequest?.projectId}
+          />
         ) : null}
-        {section === Section.Recordings ? <WorkflowsPage /> : null}
-        {section === Section.Settings ? <SettingsPage /> : null}
+        {current === Section.Recordings ? <WorkflowsPage /> : null}
+        {current === Section.Settings ? <SettingsPage /> : null}
       </main>
     </div>
   );

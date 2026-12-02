@@ -25,9 +25,11 @@ interface EnvironmentCardProps {
 
 export function EnvironmentCard({ environment, onChange, onDeleted }: EnvironmentCardProps) {
   const { t } = useTranslation();
-  const { browser, launch, close } = useRuntime();
-  const [expanded, setExpanded] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const { browser, launch, close, editRequest } = useRuntime();
+  // Opened for editing when the user came here from the blocked-navigation notice.
+  const requested = editRequest?.environmentId === environment.id;
+  const [expanded, setExpanded] = useState(requested);
+  const [editing, setEditing] = useState(requested);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<EngineRequestError>();
   const [workflowCount, setWorkflowCount] = useState(0);
