@@ -1,0 +1,180 @@
+{
+  "app": {
+    "tagline": "Vibe code. Vibe test. Ship confidently.",
+    "category": "Visual E2E testing"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "automations": "Automations",
+    "recordings": "Recordings",
+    "runs": "Runs",
+    "network": "Network",
+    "reports": "Reports",
+    "settings": "Settings",
+    "phase": "P{{phase}}",
+    "comingSoon": "Arrives in development phase {{phase}}"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "delete": "Delete",
+    "edit": "Edit",
+    "loading": "Loading…",
+    "optional": "optional"
+  },
+  "engine": {
+    "online": "Engine online",
+    "offline": "Engine offline",
+    "offlineBody": "The automation engine is not running. VibeTesting restarts it automatically; if this persists, restart the app.",
+    "browserOnly": "This interface needs the VibeTesting desktop app. Open it with the desktop launcher instead of a web browser."
+  },
+  "errors": {
+    "validation": "Some fields need attention.",
+    "unknown_method": "This action is not available.",
+    "invalid_request": "The request was rejected.",
+    "internal": "Something went wrong. Details were written to the engine log.",
+    "engine_unavailable": "The automation engine is unavailable right now.",
+    "project": {
+      "not_found": "This project no longer exists."
+    },
+    "environment": {
+      "not_found": "This environment no longer exists.",
+      "name_taken": "Another environment of this project already uses this name."
+    },
+    "variable": {
+      "not_found": "This variable no longer exists."
+    },
+    "browser": {
+      "not_installed": "Install the browser first (Settings → Browser).",
+      "busy": "The browser is busy. Close the current session first.",
+      "not_running": "No browser session is running.",
+      "install_failed": "The browser download failed. Check your connection and try again.",
+      "launch_failed": "The browser could not be started."
+    }
+  },
+  "validation": {
+    "required": "Required.",
+    "too_long": "Too long.",
+    "too_many": "Too many items.",
+    "invalid_id": "Invalid identifier.",
+    "invalid_url": "Enter a full http:// or https:// address.",
+    "invalid_domain": "Use host names like app.example.com or *.example.com.",
+    "invalid_variable_name": "Use letters, digits and underscores, not starting with a digit.",
+    "secret_value_not_allowed": "Secret values are stored in the system keychain only.",
+    "invalid": "Invalid value."
+  },
+  "browser": {
+    "status": {
+      "not_installed": "Not installed",
+      "installing": "Installing",
+      "idle": "Ready",
+      "launching": "Launching",
+      "running": "Running"
+    },
+    "version": "Chromium {{version}}",
+    "install": "Install browser",
+    "close": "Close browser",
+    "notInstalledHint": "VibeTesting uses its own isolated Chromium, never your personal browser profile. It is downloaded once (about 200 MB) and then works offline.",
+    "session": "Session started at"
+  },
+  "dashboard": {
+    "title": "Test what you build",
+    "subtitle": "Record, describe or edit a scenario, run it in a real browser and get evidence that your application actually worked.",
+    "projects": "Projects",
+    "engine": "Engine",
+    "engineOnline": "Online",
+    "engineOffline": "Offline",
+    "browser": "Browser",
+    "getStarted": "Get started",
+    "stepProject": "Create a project with an environment",
+    "stepProjectBody": "Name your application and give the address of the environment to test.",
+    "openProjects": "Open projects",
+    "stepBrowser": "Install the test browser",
+    "stepBrowserBody": "A dedicated Chromium, isolated from your personal data.",
+    "stepLaunch": "Open the browser on an environment",
+    "stepLaunchBody": "From a project, choose an environment and open it."
+  },
+  "projects": {
+    "title": "Projects",
+    "subtitle": "Each project groups the environments and, soon, the automations of one application.",
+    "new": "New project",
+    "create": "Create project",
+    "createTitle": "New project",
+    "editTitle": "Edit project",
+    "name": "Name",
+    "namePlaceholder": "My application",
+    "description": "Description",
+    "initialEnvironmentHint": "Optional. You can add environments later.",
+    "emptyTitle": "No projects yet",
+    "emptyBody": "Create a project for the application you want to test and point it at a staging address.",
+    "environmentCount_one": "{{count}} environment",
+    "environmentCount_other": "{{count}} environments",
+    "updated": "updated {{date}}",
+    "noDescription": "No description.",
+    "deleteTitle": "Delete project?",
+    "deleteBody": "“{{name}}” and all of its environments and variables will be permanently deleted. Stored secrets are removed from the keychain."
+  },
+  "environments": {
+    "title": "Environments",
+    "new": "New environment",
+    "create": "Create environment",
+    "defaultName": "Staging",
+    "name": "Environment name",
+    "kindLabel": "Type",
+    "kind": {
+      "development": "Development",
+      "staging": "Staging",
+      "production": "Production",
+      "other": "Other"
+    },
+    "baseUrl": "Base URL",
+    "allowedDomains": "Additional allowed domains",
+    "allowedDomainsHint": "One per line. The browser may only navigate to the base URL host and these domains (e.g. a login provider).",
+    "productionWarning": "Production environment: automations here act on real data. VibeTesting will ask for confirmation before running them.",
+    "showDetails": "Details",
+    "hideDetails": "Hide",
+    "openBrowser": "Open browser",
+    "browserOpen": "Browser open",
+    "openBrowserUnavailable": "Available when the browser is installed and idle.",
+    "allowedDomainsList": "Also allowed: {{domains}}",
+    "onlyBaseHost": "Navigation limited to the base URL host.",
+    "empty": "No environments yet. Add the address of the application to test.",
+    "deleteTitle": "Delete environment?",
+    "deleteBody": "“{{name}}” and its variables will be permanently deleted. Stored secrets are removed from the keychain."
+  },
+  "variables": {
+    "title": "Variables",
+    "empty": "No variables. Use them for test data such as user names; mark passwords as secret.",
+    "name": "Name",
+    "value": "Value",
+    "markSecret": "Secret (stored in the system keychain)",
+    "save": "Save variable",
+    "secret": "secret",
+    "plain": "plain",
+    "secretStored": "stored",
+    "secretMissing": "value missing",
+    "secretHint": "Saved directly to the system keychain. It is never written to disk by VibeTesting or sent anywhere.",
+    "deleteLabel": "Delete variable {{name}}"
+  },
+  "settings": {
+    "title": "Settings",
+    "general": "General",
+    "language": "Language",
+    "languageHint": "Applies to the whole interface.",
+    "browser": "Browser",
+    "browserBody": "Tests run in a dedicated Chromium with a fresh, isolated profile for every session.",
+    "about": "About",
+    "privacy": "VibeTesting is local-first: projects stay on this computer and no telemetry is collected.",
+    "engineVersion": "Engine",
+    "license": "License"
+  },
+  "languages": {
+    "en": "English",
+    "pt": "Português",
+    "es": "Español",
+    "fr": "Français"
+  }
+}

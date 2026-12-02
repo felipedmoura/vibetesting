@@ -1,0 +1,72 @@
+/*
+ * VibeTesting design tokens. "Instrument panel": ink surfaces, a lime signal
+ * colour reserved for live/positive state, coral for failures.
+ */
+:root {
+  color-scheme: dark;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', sans-serif;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --ink-0: #0b0d10;
+  --ink-1: #111419;
+  --ink-2: #171b21;
+  --ink-3: #1f242c;
+  --ink-4: #2a3039;
+  --line: #262c35;
+  --line-strong: #39414c;
+
+  --text-1: #eef0e9;
+  --text-2: #a5acb6;
+  --text-3: #6c7480;
+
+  --signal: #c8f55a;
+  --signal-dim: #93b83c;
+  --signal-ink: #10140a;
+  --signal-glow: rgb(200 245 90 / 0.18);
+  --amber: #f5c35a;
+  --coral: #ff6b57;
+  --coral-glow: rgb(255 107 87 / 0.16);
+  --sky: #7cc7ff;
+
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --shadow-pop: 0 18px 48px rgb(0 0 0 / 0.45), 0 0 0 1px var(--line);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --ink-0: #f1f0ea;
+    --ink-1: #f8f7f2;
+    --ink-2: #ffffff;
+    --ink-3: #eceae2;
+    --ink-4: #dedbd0;
+    --line: #dcd9cf;
+    --line-strong: #c3bfb2;
+    --text-1: #15181c;
+    --text-2: #4c535c;
+    --text-3: #7d838b;
+    --signal: #4f7a00;
+    --signal-dim: #6d9a12;
+    --signal-ink: #f6ffe4;
+    --signal-glow: rgb(110 160 0 / 0.14);
+    --coral: #d83a26;
+    --coral-glow: rgb(216 58 38 / 0.12);
+    --amber: #a86d00;
+    --sky: #1f6fb2;
+    --shadow-pop: 0 18px 48px rgb(40 36 20 / 0.18), 0 0 0 1px var(--line);
+  }
+}

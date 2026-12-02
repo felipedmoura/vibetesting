@@ -1,0 +1,181 @@
+{
+  "app": {
+    "tagline": "Vibe code. Vibe test. Ship confidently.",
+    "category": "Tests E2E visuels"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "dashboard": "Tableau de bord",
+    "projects": "Projets",
+    "automations": "Automatisations",
+    "recordings": "Enregistrements",
+    "runs": "Exécutions",
+    "network": "Réseau",
+    "reports": "Rapports",
+    "settings": "Paramètres",
+    "phase": "P{{phase}}",
+    "comingSoon": "Arrive à la phase {{phase}} du développement"
+  },
+  "common": {
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "loading": "Chargement…",
+    "optional": "facultatif"
+  },
+  "engine": {
+    "online": "Moteur actif",
+    "offline": "Moteur arrêté",
+    "offlineBody": "Le moteur d’automatisation ne tourne pas. VibeTesting le redémarre automatiquement ; si cela persiste, redémarrez l’application.",
+    "browserOnly": "Cette interface nécessite l’application de bureau VibeTesting. Ouvrez-la depuis son raccourci, pas depuis un navigateur."
+  },
+  "errors": {
+    "validation": "Certains champs demandent votre attention.",
+    "unknown_method": "Cette action n’est pas disponible.",
+    "invalid_request": "La requête a été refusée.",
+    "internal": "Une erreur est survenue. Les détails ont été écrits dans le journal du moteur.",
+    "engine_unavailable": "Le moteur d’automatisation est indisponible pour le moment.",
+    "project": {
+      "not_found": "Ce projet n’existe plus."
+    },
+    "environment": {
+      "not_found": "Cet environnement n’existe plus.",
+      "name_taken": "Un autre environnement de ce projet utilise déjà ce nom."
+    },
+    "variable": {
+      "not_found": "Cette variable n’existe plus."
+    },
+    "browser": {
+      "not_installed": "Installez d’abord le navigateur (Paramètres → Navigateur).",
+      "busy": "Le navigateur est occupé. Fermez d’abord la session en cours.",
+      "not_running": "Aucune session de navigateur n’est en cours.",
+      "install_failed": "Le téléchargement du navigateur a échoué. Vérifiez votre connexion et réessayez.",
+      "launch_failed": "Impossible de démarrer le navigateur."
+    }
+  },
+  "validation": {
+    "required": "Obligatoire.",
+    "too_long": "Trop long.",
+    "too_many": "Trop d’éléments.",
+    "invalid_id": "Identifiant invalide.",
+    "invalid_url": "Saisissez une adresse complète en http:// ou https://.",
+    "invalid_domain": "Utilisez des noms d’hôte comme app.exemple.com ou *.exemple.com.",
+    "invalid_variable_name": "Utilisez des lettres, chiffres et tirets bas, sans commencer par un chiffre.",
+    "secret_value_not_allowed": "Les valeurs secrètes sont conservées uniquement dans le trousseau du système.",
+    "invalid": "Valeur invalide."
+  },
+  "browser": {
+    "status": {
+      "not_installed": "Non installé",
+      "installing": "Installation",
+      "idle": "Prêt",
+      "launching": "Démarrage",
+      "running": "En cours"
+    },
+    "version": "Chromium {{version}}",
+    "install": "Installer le navigateur",
+    "close": "Fermer le navigateur",
+    "notInstalledHint": "VibeTesting utilise son propre Chromium isolé, jamais le profil de votre navigateur personnel. Il est téléchargé une fois (environ 200 Mo) puis fonctionne hors ligne.",
+    "session": "Session démarrée sur"
+  },
+  "dashboard": {
+    "title": "Testez ce que vous construisez",
+    "subtitle": "Enregistrez, décrivez ou modifiez un scénario, exécutez-le dans un vrai navigateur et obtenez la preuve que votre application a réellement fonctionné.",
+    "projects": "Projets",
+    "engine": "Moteur",
+    "engineOnline": "Actif",
+    "engineOffline": "Arrêté",
+    "browser": "Navigateur",
+    "getStarted": "Premiers pas",
+    "stepProject": "Créez un projet avec un environnement",
+    "stepProjectBody": "Nommez votre application et indiquez l’adresse de l’environnement à tester.",
+    "openProjects": "Ouvrir les projets",
+    "stepBrowser": "Installez le navigateur de test",
+    "stepBrowserBody": "Un Chromium dédié, isolé de vos données personnelles.",
+    "stepLaunch": "Ouvrez le navigateur sur un environnement",
+    "stepLaunchBody": "Depuis un projet, choisissez un environnement et ouvrez-le."
+  },
+  "projects": {
+    "title": "Projets",
+    "subtitle": "Chaque projet regroupe les environnements et, bientôt, les automatisations d’une application.",
+    "new": "Nouveau projet",
+    "create": "Créer le projet",
+    "createTitle": "Nouveau projet",
+    "editTitle": "Modifier le projet",
+    "name": "Nom",
+    "namePlaceholder": "Mon application",
+    "description": "Description",
+    "initialEnvironmentHint": "Facultatif. Vous pourrez ajouter des environnements plus tard.",
+    "emptyTitle": "Aucun projet pour l’instant",
+    "emptyBody": "Créez un projet pour l’application à tester et indiquez une adresse de préproduction.",
+    "environmentCount_one": "{{count}} environnement",
+    "environmentCount_many": "{{count}} environnements",
+    "environmentCount_other": "{{count}} environnements",
+    "updated": "mis à jour le {{date}}",
+    "noDescription": "Aucune description.",
+    "deleteTitle": "Supprimer le projet ?",
+    "deleteBody": "« {{name}} » ainsi que tous ses environnements et variables seront définitivement supprimés. Les secrets enregistrés sont retirés du trousseau du système."
+  },
+  "environments": {
+    "title": "Environnements",
+    "new": "Nouvel environnement",
+    "create": "Créer l’environnement",
+    "defaultName": "Préproduction",
+    "name": "Nom de l’environnement",
+    "kindLabel": "Type",
+    "kind": {
+      "development": "Développement",
+      "staging": "Préproduction",
+      "production": "Production",
+      "other": "Autre"
+    },
+    "baseUrl": "URL de base",
+    "allowedDomains": "Domaines supplémentaires autorisés",
+    "allowedDomainsHint": "Un par ligne. Le navigateur ne peut naviguer que vers l’hôte de l’URL de base et ces domaines (par ex. un fournisseur de connexion).",
+    "productionWarning": "Environnement de production : les automatisations y agissent sur des données réelles. VibeTesting demandera une confirmation avant de les exécuter.",
+    "showDetails": "Détails",
+    "hideDetails": "Masquer",
+    "openBrowser": "Ouvrir le navigateur",
+    "browserOpen": "Navigateur ouvert",
+    "openBrowserUnavailable": "Disponible lorsque le navigateur est installé et libre.",
+    "allowedDomainsList": "Également autorisés : {{domains}}",
+    "onlyBaseHost": "Navigation limitée à l’hôte de l’URL de base.",
+    "empty": "Aucun environnement pour l’instant. Ajoutez l’adresse de l’application à tester.",
+    "deleteTitle": "Supprimer l’environnement ?",
+    "deleteBody": "« {{name}} » et ses variables seront définitivement supprimés. Les secrets enregistrés sont retirés du trousseau du système."
+  },
+  "variables": {
+    "title": "Variables",
+    "empty": "Aucune variable. Utilisez-les pour les données de test, comme les noms d’utilisateur ; marquez les mots de passe comme secrets.",
+    "name": "Nom",
+    "value": "Valeur",
+    "markSecret": "Secrète (conservée dans le trousseau du système)",
+    "save": "Enregistrer la variable",
+    "secret": "secrète",
+    "plain": "simple",
+    "secretStored": "enregistrée",
+    "secretMissing": "valeur manquante",
+    "secretHint": "Enregistrée directement dans le trousseau du système. VibeTesting ne l’écrit jamais sur le disque et ne l’envoie nulle part.",
+    "deleteLabel": "Supprimer la variable {{name}}"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "general": "Général",
+    "language": "Langue",
+    "languageHint": "S’applique à toute l’interface.",
+    "browser": "Navigateur",
+    "browserBody": "Les tests s’exécutent dans un Chromium dédié, avec un profil neuf et isolé à chaque session.",
+    "about": "À propos",
+    "privacy": "VibeTesting est local-first : les projets restent sur cet ordinateur et aucune télémétrie n’est collectée.",
+    "engineVersion": "Moteur",
+    "license": "Licence"
+  },
+  "languages": {
+    "en": "English",
+    "pt": "Português",
+    "es": "Español",
+    "fr": "Français"
+  }
+}

@@ -1,0 +1,134 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  BrowserStatus,
+  RpcMethod,
+  environmentKindLabel,
+  type EnvironmentResource,
+} from '@vibetesting/contracts';
+import { ConfirmDialog } from '../../components/ConfirmDialog.tsx';
+import { ErrorBanner } from '../../components/ErrorBanner.tsx';
+import {
+  engineRequest,
+  toEngineRequestError,
+  type EngineRequestError,
+} from '../../lib/engine-client.ts';
+import { useRuntime } from '../browser/BrowserContext.tsx';
+import { EnvironmentForm } from './EnvironmentForm.tsx';
+import { VariablesEditor } from './VariablesEditor.tsx';
+
+interface EnvironmentCardProps {
+  environment: EnvironmentResource;
+  onChange: (environment: EnvironmentResource) => void;
+  onDeleted: (id: string) => void;
+}
+
+export function EnvironmentCard({ environment, onChange, onDeleted }: EnvironmentCardProps) {
+  const { t } = useTranslation();
+  const { browser, launch } = useRuntime();
+  const [expanded, setExpanded] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<EngineRequestError>();
+
+  const runningHere = browser?.session?.environmentId === environment.id;
+  const canLaunch = browser?.status === BrowserStatus.Idle;
+
+  async function remove() {
+    try {
+      await engineRequest(RpcMethod.EnvironmentsDelete, { id: environment.id });
+      setConfirming(false);
+      onDeleted(environment.id);
+    } catch (caught) {
+      setConfirming(false);
+      setError(toEngineRequestError(caught));
+    }
+  }
+
+  return (
+    <article className="env-card">
+      <div className="env-summary">
+        <div className="stack" style={{ gap: 4 }}>
+          <h3>
+            {environment.name}
+            <span className="tag" data-kind={environment.kind}>
+              {t(environmentKindLabel(environment.kind))}
+            </span>
+          </h3>
+          <span className="env-url mono">{environment.baseUrl}</span>
+        </div>
+        <div className="row">
+          <button
+            type="button"
+            className="button button-ghost button-small"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            {expanded ? t('environments.hideDetails') : t('environments.showDetails')}
+          </button>
+          <button
+            type="button"
+            className="button button-primary button-small"
+            disabled={!canLaunch}
+            title={canLaunch ? undefined : t('environments.openBrowserUnavailable')}
+            onClick={() => void launch(environment.id)}
+          >
+            {runningHere ? t('environments.browserOpen') : t('environments.openBrowser')}
+          </button>
+        </div>
+      </div>
+      {expanded ? (
+        <div className="env-details stack">
+          {editing ? (
+            <EnvironmentForm
+              projectId={environment.projectId}
+              environment={environment}
+              onSaved={(updated) => {
+                onChange(updated);
+                setEditing(false);
+              }}
+              onCancel={() => setEditing(false)}
+            />
+          ) : (
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <span className="faint">
+                {environment.allowedDomains.length > 0
+                  ? t('environments.allowedDomainsList', {
+                      domains: environment.allowedDomains.join(', '),
+                    })
+                  : t('environments.onlyBaseHost')}
+              </span>
+              <div className="row">
+                <button
+                  type="button"
+                  className="button button-small"
+                  onClick={() => setEditing(true)}
+                >
+                  {t('common.edit')}
+                </button>
+                <button
+                  type="button"
+                  className="button button-danger button-small"
+                  onClick={() => setConfirming(true)}
+                >
+                  {t('common.delete')}
+                </button>
+              </div>
+            </div>
+          )}
+          <VariablesEditor environment={environment} onChange={onChange} />
+          <ErrorBanner error={error} />
+        </div>
+      ) : null}
+      <ConfirmDialog
+        open={confirming}
+        title={t('environments.deleteTitle')}
+        confirmLabel={t('common.delete')}
+        onConfirm={() => void remove()}
+        onCancel={() => setConfirming(false)}
+      >
+        {t('environments.deleteBody', { name: environment.name })}
+      </ConfirmDialog>
+    </article>
+  );
+}

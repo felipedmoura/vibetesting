@@ -1,0 +1,180 @@
+{
+  "app": {
+    "tagline": "Vibe code. Vibe test. Ship confidently.",
+    "category": "Testes E2E visuais"
+  },
+  "nav": {
+    "label": "Navegação principal",
+    "dashboard": "Painel",
+    "projects": "Projetos",
+    "automations": "Automações",
+    "recordings": "Gravações",
+    "runs": "Execuções",
+    "network": "Rede",
+    "reports": "Relatórios",
+    "settings": "Configurações",
+    "phase": "F{{phase}}",
+    "comingSoon": "Chega na fase {{phase}} do desenvolvimento"
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "loading": "Carregando…",
+    "optional": "opcional"
+  },
+  "engine": {
+    "online": "Motor ativo",
+    "offline": "Motor parado",
+    "offlineBody": "O motor de automação não está em execução. O VibeTesting o reinicia automaticamente; se persistir, reinicie o aplicativo.",
+    "browserOnly": "Esta interface precisa do aplicativo desktop do VibeTesting. Abra-o pelo atalho do aplicativo, não por um navegador."
+  },
+  "errors": {
+    "validation": "Alguns campos precisam de atenção.",
+    "unknown_method": "Esta ação não está disponível.",
+    "invalid_request": "A solicitação foi rejeitada.",
+    "internal": "Algo deu errado. Os detalhes foram registrados no log do motor.",
+    "engine_unavailable": "O motor de automação está indisponível no momento.",
+    "project": {
+      "not_found": "Este projeto não existe mais."
+    },
+    "environment": {
+      "not_found": "Este ambiente não existe mais.",
+      "name_taken": "Outro ambiente deste projeto já usa este nome."
+    },
+    "variable": {
+      "not_found": "Esta variável não existe mais."
+    },
+    "browser": {
+      "not_installed": "Instale o navegador primeiro (Configurações → Navegador).",
+      "busy": "O navegador está ocupado. Feche a sessão atual primeiro.",
+      "not_running": "Nenhuma sessão do navegador em execução.",
+      "install_failed": "O download do navegador falhou. Verifique sua conexão e tente novamente.",
+      "launch_failed": "Não foi possível iniciar o navegador."
+    }
+  },
+  "validation": {
+    "required": "Obrigatório.",
+    "too_long": "Muito longo.",
+    "too_many": "Itens demais.",
+    "invalid_id": "Identificador inválido.",
+    "invalid_url": "Informe um endereço completo com http:// ou https://.",
+    "invalid_domain": "Use nomes de host como app.exemplo.com ou *.exemplo.com.",
+    "invalid_variable_name": "Use letras, números e sublinhados, sem começar com número.",
+    "secret_value_not_allowed": "Valores secretos ficam apenas no cofre de senhas do sistema.",
+    "invalid": "Valor inválido."
+  },
+  "browser": {
+    "status": {
+      "not_installed": "Não instalado",
+      "installing": "Instalando",
+      "idle": "Pronto",
+      "launching": "Iniciando",
+      "running": "Em execução"
+    },
+    "version": "Chromium {{version}}",
+    "install": "Instalar navegador",
+    "close": "Fechar navegador",
+    "notInstalledHint": "O VibeTesting usa um Chromium próprio e isolado, nunca o perfil do seu navegador pessoal. Ele é baixado uma vez (cerca de 200 MB) e depois funciona offline.",
+    "session": "Sessão iniciada em"
+  },
+  "dashboard": {
+    "title": "Teste o que você constrói",
+    "subtitle": "Grave, descreva ou edite um cenário, execute-o em um navegador real e obtenha evidências de que sua aplicação realmente funcionou.",
+    "projects": "Projetos",
+    "engine": "Motor",
+    "engineOnline": "Ativo",
+    "engineOffline": "Parado",
+    "browser": "Navegador",
+    "getStarted": "Primeiros passos",
+    "stepProject": "Crie um projeto com um ambiente",
+    "stepProjectBody": "Dê um nome à sua aplicação e informe o endereço do ambiente a testar.",
+    "openProjects": "Abrir projetos",
+    "stepBrowser": "Instale o navegador de testes",
+    "stepBrowserBody": "Um Chromium dedicado, isolado dos seus dados pessoais.",
+    "stepLaunch": "Abra o navegador em um ambiente",
+    "stepLaunchBody": "Em um projeto, escolha um ambiente e abra-o."
+  },
+  "projects": {
+    "title": "Projetos",
+    "subtitle": "Cada projeto reúne os ambientes e, em breve, as automações de uma aplicação.",
+    "new": "Novo projeto",
+    "create": "Criar projeto",
+    "createTitle": "Novo projeto",
+    "editTitle": "Editar projeto",
+    "name": "Nome",
+    "namePlaceholder": "Minha aplicação",
+    "description": "Descrição",
+    "initialEnvironmentHint": "Opcional. Você pode adicionar ambientes depois.",
+    "emptyTitle": "Nenhum projeto ainda",
+    "emptyBody": "Crie um projeto para a aplicação que deseja testar e informe o endereço de homologação.",
+    "environmentCount_one": "{{count}} ambiente",
+    "environmentCount_other": "{{count}} ambientes",
+    "updated": "atualizado em {{date}}",
+    "noDescription": "Sem descrição.",
+    "deleteTitle": "Excluir projeto?",
+    "deleteBody": "“{{name}}” e todos os seus ambientes e variáveis serão excluídos permanentemente. Os segredos armazenados são removidos do cofre do sistema."
+  },
+  "environments": {
+    "title": "Ambientes",
+    "new": "Novo ambiente",
+    "create": "Criar ambiente",
+    "defaultName": "Homologação",
+    "name": "Nome do ambiente",
+    "kindLabel": "Tipo",
+    "kind": {
+      "development": "Desenvolvimento",
+      "staging": "Homologação",
+      "production": "Produção",
+      "other": "Outro"
+    },
+    "baseUrl": "URL base",
+    "allowedDomains": "Domínios adicionais permitidos",
+    "allowedDomainsHint": "Um por linha. O navegador só pode navegar para o host da URL base e para estes domínios (ex.: um provedor de login).",
+    "productionWarning": "Ambiente de produção: automações aqui agem sobre dados reais. O VibeTesting pedirá confirmação antes de executá-las.",
+    "showDetails": "Detalhes",
+    "hideDetails": "Ocultar",
+    "openBrowser": "Abrir navegador",
+    "browserOpen": "Navegador aberto",
+    "openBrowserUnavailable": "Disponível quando o navegador estiver instalado e livre.",
+    "allowedDomainsList": "Também permitidos: {{domains}}",
+    "onlyBaseHost": "Navegação limitada ao host da URL base.",
+    "empty": "Nenhum ambiente ainda. Adicione o endereço da aplicação a testar.",
+    "deleteTitle": "Excluir ambiente?",
+    "deleteBody": "“{{name}}” e suas variáveis serão excluídos permanentemente. Os segredos armazenados são removidos do cofre do sistema."
+  },
+  "variables": {
+    "title": "Variáveis",
+    "empty": "Nenhuma variável. Use-as para dados de teste, como nomes de usuário; marque senhas como secretas.",
+    "name": "Nome",
+    "value": "Valor",
+    "markSecret": "Secreta (guardada no cofre do sistema)",
+    "save": "Salvar variável",
+    "secret": "secreta",
+    "plain": "simples",
+    "secretStored": "armazenada",
+    "secretMissing": "valor ausente",
+    "secretHint": "Salvo diretamente no cofre de senhas do sistema. O VibeTesting nunca o grava em disco nem o envia a lugar algum.",
+    "deleteLabel": "Excluir variável {{name}}"
+  },
+  "settings": {
+    "title": "Configurações",
+    "general": "Geral",
+    "language": "Idioma",
+    "languageHint": "Aplica-se a toda a interface.",
+    "browser": "Navegador",
+    "browserBody": "Os testes rodam em um Chromium dedicado, com um perfil novo e isolado em cada sessão.",
+    "about": "Sobre",
+    "privacy": "O VibeTesting é local-first: os projetos ficam neste computador e nenhuma telemetria é coletada.",
+    "engineVersion": "Motor",
+    "license": "Licença"
+  },
+  "languages": {
+    "en": "English",
+    "pt": "Português",
+    "es": "Español",
+    "fr": "Français"
+  }
+}
