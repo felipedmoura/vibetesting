@@ -36,7 +36,14 @@ export const extractFieldsScript = String.raw`(() => {
             .map((option) => clean(option.textContent))
         : [];
 
+    const rect = element.getBoundingClientRect();
     fields.push({
+      box: {
+        x: rect.left + window.scrollX,
+        y: rect.top + window.scrollY,
+        width: rect.width,
+        height: rect.height,
+      },
       formIndex: element.form ? forms.indexOf(element.form) : -1,
       tag,
       type,
@@ -51,5 +58,10 @@ export const extractFieldsScript = String.raw`(() => {
       options,
     });
   }
-  return { title: clean(document.title), fields };
+  const root = document.documentElement;
+  return {
+    title: clean(document.title),
+    fields,
+    page: { width: root.scrollWidth, height: root.scrollHeight },
+  };
 })()`;

@@ -28,6 +28,7 @@ const inspection: PageInspectionResource = {
           options: [],
           locator: { strategy: 'label', value: 'Email', fallbacks: [] },
           suggestedName: 'EMAIL',
+          box: { x: 0.1, y: 0.1, width: 0.5, height: 0.05 },
         },
         {
           kind: PageFieldKind.Password,
@@ -38,10 +39,12 @@ const inspection: PageInspectionResource = {
           options: [],
           locator: { strategy: 'label', value: 'Password', fallbacks: [] },
           suggestedName: 'PASSWORD',
+          box: { x: 0.1, y: 0.2, width: 0.5, height: 0.05 },
         },
       ],
     },
   ],
+  screenshot: { data: 'AAAA', width: 1280, height: 800 },
 };
 
 vi.mock('@tauri-apps/api/core', () => ({
@@ -109,6 +112,8 @@ describe('page fields panel', () => {
       params: { environmentId: 'env-1', url: '/login' },
     });
     expect(screen.getAllByText('Identifier')).toHaveLength(2);
+    // The screenshot marks each field with its number.
+    expect(screen.getAllByRole('button', { name: /Field [12]:/ })).toHaveLength(2);
   });
 
   it('saves the variables and adds the matching steps after the page', async () => {

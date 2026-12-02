@@ -22,6 +22,7 @@ const field = (overrides: Partial<PageFieldResource>): PageFieldResource => ({
   options: [],
   locator,
   suggestedName: 'EMAIL',
+  box: null,
   ...overrides,
 });
 

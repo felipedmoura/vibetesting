@@ -28,6 +28,14 @@ export const PageFieldKind = {
 
 export type PageFieldKind = (typeof PageFieldKind)[keyof typeof PageFieldKind];
 
+/** A rectangle on the page screenshot, as fractions (0..1) of its width and height. */
+export interface PageBoxResource {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface PageFieldResource {
   kind: PageFieldKind;
   /** Visible label, falling back to aria-label, placeholder or title. */
@@ -42,6 +50,8 @@ export interface PageFieldResource {
   locator: Locator | null;
   /** Proposed variable name (e.g. `EMAIL`), unique within the page. */
   suggestedName: string;
+  /** Where the control is on the screenshot; null when it lies outside the captured area. */
+  box: PageBoxResource | null;
 }
 
 export interface PageFormResource {
@@ -50,9 +60,18 @@ export interface PageFormResource {
   fields: PageFieldResource[];
 }
 
+export interface PageScreenshotResource {
+  /** Base64-encoded JPEG. */
+  data: string;
+  width: number;
+  height: number;
+}
+
 export interface PageInspectionResource {
   /** Final address after redirects. */
   url: string;
   title: string;
   forms: PageFormResource[];
+  /** What the page looks like, so fields can be pointed out visually; null if it could not be taken. */
+  screenshot: PageScreenshotResource | null;
 }

@@ -417,6 +417,9 @@
     "retry": "Try again",
     "identifier": "Identifier",
     "apply_one": "Apply {{count}} field",
-    "apply_other": "Apply {{count}} fields"
+    "apply_other": "Apply {{count}} fields",
+    "shotLabel": "Page preview with numbered fields",
+    "shotAlt": "Screenshot of the page",
+    "shotField": "Field {{number}}: {{title}}"
   }
 }

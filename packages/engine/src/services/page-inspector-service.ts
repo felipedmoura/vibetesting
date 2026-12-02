@@ -1,9 +1,11 @@
 import type { Page } from 'playwright-core';
 import {
   ErrorCode,
+  type PageBoxResource,
   type PageFieldResource,
   type PageFormResource,
   type PageInspectionResource,
+  type PageScreenshotResource,
 } from '@vibetesting/contracts';
 import type { LocatorCandidate } from '@vibetesting/workflow-schema';
 import { toPlaywrightLocator } from '@vibetesting/execution';
@@ -25,10 +27,26 @@ const PAGE_LOAD_TIMEOUT_MS = 15_000;
 const FIELDS_APPEAR_TIMEOUT_MS = 8_000;
 const SETTLE_MS = 300;
 const MAX_FALLBACKS = 5;
+const VIEWPORT = { width: 1280, height: 800 };
+/** Taller pages are cut here so the screenshot stays small. */
+const MAX_SHOT_HEIGHT = 2400;
+const SHOT_QUALITY = 70;
+
+interface RawBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 interface ExtractedPage {
   title: string;
-  fields: RawField[];
+  fields: (RawField & { box: RawBox })[];
+  page: { width: number; height: number };
+}
+
+interface Shot {
+  resource: PageScreenshotResource;
 }
 
 /**
@@ -58,6 +76,7 @@ export class PageInspectorService {
     if (!page) throw new EngineError(ErrorCode.Internal, 'Browser page unavailable');
 
     try {
+      await page.setViewportSize(VIEWPORT);
       const target = url.startsWith('/') ? new URL(url, environment.baseUrl).toString() : url;
       await page.goto(target, { waitUntil: 'domcontentloaded', timeout: PAGE_LOAD_TIMEOUT_MS });
       // Single-page apps draw their forms after load; wait for the first control, if any.
@@ -70,10 +89,12 @@ export class PageInspectorService {
       await page.waitForTimeout(SETTLE_MS);
 
       const extracted = (await page.evaluate(extractFieldsScript)) as ExtractedPage;
+      const shot = await this.takeScreenshot(page, extracted.page.height);
       return {
         url: page.url(),
         title: extracted.title,
-        forms: await this.describe(page, extracted.fields),
+        forms: await this.describe(page, extracted.fields, shot),
+        screenshot: shot?.resource ?? null,
       };
     } catch (error) {
       if (error instanceof EngineError) throw error;
@@ -84,7 +105,30 @@ export class PageInspectorService {
     }
   }
 
-  private async describe(page: Page, raws: RawField[]): Promise<PageFormResource[]> {
+  /** A picture of the top of the page; failing to take it only costs the visual help. */
+  private async takeScreenshot(page: Page, pageHeight: number): Promise<Shot | undefined> {
+    const height = Math.max(1, Math.min(Math.ceil(pageHeight), MAX_SHOT_HEIGHT));
+    try {
+      const buffer = await page.screenshot({
+        type: 'jpeg',
+        quality: SHOT_QUALITY,
+        fullPage: true,
+        clip: { x: 0, y: 0, width: VIEWPORT.width, height },
+      });
+      return {
+        resource: { data: buffer.toString('base64'), width: VIEWPORT.width, height },
+      };
+    } catch (error) {
+      this.logger.warn('Page screenshot failed', { error });
+      return undefined;
+    }
+  }
+
+  private async describe(
+    page: Page,
+    raws: ExtractedPage['fields'],
+    shot: Shot | undefined,
+  ): Promise<PageFormResource[]> {
     const names = makeUnique(raws.map(suggestVariableName));
     const described = await Promise.all(
       raws.map(async (raw, index): Promise<[number, PageFieldResource]> => [
@@ -98,6 +142,7 @@ export class PageInspectorService {
           options: raw.options,
           locator: await this.uniqueLocator(page, locatorCandidates(raw)),
           suggestedName: names[index] ?? 'FIELD',
+          box: shot ? boxOnShot(raw.box, shot.resource) : null,
         },
       ]),
     );
@@ -123,4 +168,17 @@ export class PageInspectorService {
     const [preferred, ...rest] = verified;
     return preferred ? { ...preferred, fallbacks: rest.slice(0, MAX_FALLBACKS) } : null;
   }
+}
+
+/** The control's rectangle as fractions of the screenshot; null when it is not in it. */
+function boxOnShot(box: RawBox, shot: PageScreenshotResource): PageBoxResource | null {
+  if (box.y >= shot.height || box.x >= shot.width) return null;
+  const width = Math.min(box.width, shot.width - box.x);
+  const height = Math.min(box.height, shot.height - box.y);
+  return {
+    x: box.x / shot.width,
+    y: box.y / shot.height,
+    width: width / shot.width,
+    height: height / shot.height,
+  };
 }

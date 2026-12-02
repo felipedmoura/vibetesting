@@ -424,6 +424,9 @@
     "identifier": "Identifiant",
     "apply_one": "Appliquer {{count}} champ",
     "apply_many": "Appliquer {{count}} champs",
-    "apply_other": "Appliquer {{count}} champs"
+    "apply_other": "Appliquer {{count}} champs",
+    "shotLabel": "Aperçu de la page avec les champs numérotés",
+    "shotAlt": "Capture d’écran de la page",
+    "shotField": "Champ {{number}} : {{title}}"
   }
 }

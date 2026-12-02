@@ -417,6 +417,9 @@
     "retry": "Tentar de novo",
     "identifier": "Identificador",
     "apply_one": "Aplicar {{count}} campo",
-    "apply_other": "Aplicar {{count}} campos"
+    "apply_other": "Aplicar {{count}} campos",
+    "shotLabel": "Prévia da página com os campos numerados",
+    "shotAlt": "Captura de tela da página",
+    "shotField": "Campo {{number}}: {{title}}"
   }
 }

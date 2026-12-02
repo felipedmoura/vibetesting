@@ -102,6 +102,13 @@ describe.skipIf(!chromiumInstalled)('page inspection (real Chromium)', () => {
     });
     expect(form.fields[1]).toMatchObject({ locator: { strategy: 'label', value: 'Password' } });
     expect(form.fields[2]!.options).toEqual(['Pro plan', 'Free']);
+    // Every control is pointed out on the screenshot.
+    expect(inspection.screenshot?.data.length).toBeGreaterThan(100);
+    for (const { box } of [...form.fields, ...outside.fields]) {
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(1);
+    }
     expect(outside.fields[0]).toMatchObject({
       kind: PageFieldKind.Search,
       label: 'Search the site',

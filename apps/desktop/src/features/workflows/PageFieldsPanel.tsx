@@ -27,6 +27,7 @@ import {
 import { describeLocator, type Translate } from '../../lib/step-summary.ts';
 import { useAsync } from '../../lib/use-async.ts';
 import { saveEnvironmentVariable } from '../../lib/variables.ts';
+import { PageShot } from './PageShot.tsx';
 
 interface PageFieldsPanelProps {
   environment: EnvironmentResource;
@@ -153,6 +154,7 @@ function FieldsEditor({
     }));
   });
   const [applying, setApplying] = useState(false);
+  const [active, setActive] = useState<number>();
   const [error, setError] = useState<EngineRequestError>();
 
   function update(formIndex: number, fieldIndex: number, change: Partial<FieldChoice>) {
@@ -207,22 +209,36 @@ function FieldsEditor({
         {t('pageFields.found', { title: inspection.title || inspection.url })}
       </p>
       {all.length === 0 ? <p className="faint">{t('pageFields.none')}</p> : null}
-      {forms.map((form, formIndex) => (
-        <fieldset key={formIndex} className="page-form">
-          <legend>
-            {form.inForm ? t('pageFields.form', { index: formIndex + 1 }) : t('pageFields.loose')}
-          </legend>
-          {form.choices.map((choice, fieldIndex) => (
-            <FieldRow
-              key={fieldIndex}
-              choice={choice}
-              problem={problemWith(choice, exists)}
-              existing={variableNamed(choice.variableName)?.isSecret}
-              onChange={(change) => update(formIndex, fieldIndex, change)}
-            />
-          ))}
-        </fieldset>
-      ))}
+      {inspection.screenshot && all.length > 0 ? (
+        <PageShot
+          screenshot={inspection.screenshot}
+          choices={all}
+          active={active}
+          onActivate={setActive}
+        />
+      ) : null}
+      {forms.map((form, formIndex) => {
+        const offset = forms.slice(0, formIndex).reduce((sum, f) => sum + f.choices.length, 0);
+        return (
+          <fieldset key={formIndex} className="page-form">
+            <legend>
+              {form.inForm ? t('pageFields.form', { index: formIndex + 1 }) : t('pageFields.loose')}
+            </legend>
+            {form.choices.map((choice, fieldIndex) => (
+              <FieldRow
+                key={fieldIndex}
+                number={offset + fieldIndex + 1}
+                highlighted={active === offset + fieldIndex}
+                onHover={(on) => setActive(on ? offset + fieldIndex : undefined)}
+                choice={choice}
+                problem={problemWith(choice, exists)}
+                existing={variableNamed(choice.variableName)?.isSecret}
+                onChange={(change) => update(formIndex, fieldIndex, change)}
+              />
+            ))}
+          </fieldset>
+        );
+      })}
       <ErrorBanner error={error} />
       <div className="row">
         {all.length > 0 ? (
@@ -249,6 +265,10 @@ function FieldsEditor({
 }
 
 interface FieldRowProps {
+  /** Position on the page, matching the number drawn on the screenshot. */
+  number: number;
+  highlighted: boolean;
+  onHover: (on: boolean) => void;
   choice: FieldChoice;
   problem: ChoiceProblem | undefined;
   /** The environment's variable with this name: undefined = none, otherwise whether it is a secret. */
@@ -256,7 +276,15 @@ interface FieldRowProps {
   onChange: (change: Partial<FieldChoice>) => void;
 }
 
-function FieldRow({ choice, problem, existing, onChange }: FieldRowProps) {
+function FieldRow({
+  number,
+  highlighted,
+  onHover,
+  choice,
+  problem,
+  existing,
+  onChange,
+}: FieldRowProps) {
   const { t } = useTranslation();
   const translate: Translate = (key, options) => t(key, { ...options });
   const { field } = choice;
@@ -265,7 +293,13 @@ function FieldRow({ choice, problem, existing, onChange }: FieldRowProps) {
   const secret = existing ?? choice.secret;
 
   return (
-    <div className="page-field" data-disabled={disabled || undefined}>
+    <div
+      className="page-field"
+      data-disabled={disabled || undefined}
+      data-highlighted={highlighted || undefined}
+      onMouseEnter={() => onHover(true)}
+      onMouseLeave={() => onHover(false)}
+    >
       <label className="row" style={{ gap: 8 }}>
         <input
           type="checkbox"
@@ -273,6 +307,7 @@ function FieldRow({ choice, problem, existing, onChange }: FieldRowProps) {
           disabled={disabled}
           onChange={(event) => onChange({ include: event.target.checked })}
         />
+        {field.box ? <span className="page-field-number">{number}</span> : null}
         <strong>{title}</strong>
         <span className="tag">{t(`pageFields.kind.${field.kind}`)}</span>
         {field.required ? <span className="faint">{t('pageFields.required')}</span> : null}
