@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Minimal permissions for the main window: engine relay, secret storage and event listening.",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-engine-request",
+    "allow-engine-status",
+    "allow-secret-store",
+    "allow-secret-exists"
+  ]
+}
