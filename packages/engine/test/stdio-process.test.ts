@@ -49,8 +49,13 @@ describe('engine process over stdio', () => {
     });
   });
 
-  afterEach(() => {
-    child.kill();
+  afterEach(async () => {
+    // Windows keeps the SQLite file locked until the child has really exited.
+    if (child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((resolve) => child.once('exit', resolve));
+      child.kill();
+      await exited;
+    }
     rmSync(dataDir, { recursive: true, force: true });
   });
 
