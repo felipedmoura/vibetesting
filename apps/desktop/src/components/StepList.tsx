@@ -10,6 +10,7 @@ import {
   fallbackCount,
   describeStep,
   hasFragileLocator,
+  isInFrame,
 } from '../lib/step-summary.ts';
 
 interface StepListProps {
@@ -44,6 +45,7 @@ export function StepList({ steps, results, onShowEvidence, pageFields }: StepLis
               <span className="step-text">{describeStep(translate, step)}</span>
               <span className="step-notes">
                 {hasFragileLocator(step) ? <FragileBadge /> : null}
+                {isInFrame(step) ? <span className="tag">{t('steps.inFrame')}</span> : null}
                 {fallbacks > 0 ? (
                   <span className="faint">{t('steps.fallbacks', { count: fallbacks })}</span>
                 ) : null}

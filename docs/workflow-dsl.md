@@ -109,6 +109,9 @@ A locator tells the runner how to find an element:
   preferred locator and then each fallback in order; a locator that matches more than one element
   is not used. When a fallback was needed the run records `usedFallback` and the UI suggests
   re-recording the step.
+- `frames` (optional, up to 3) lists a CSS selector for each `<iframe>` element that holds the
+  target, outermost first (for example `["iframe[id=\"payment\"]"]`). Every candidate then applies
+  inside the last iframe (`frameLocator`). The recorder fills it in when the user acts inside a frame.
 
 ## Recording rules worth knowing
 
@@ -118,7 +121,9 @@ A locator tells the runner how to find an element:
 - Two quick clicks on the same element become one `doubleClick`.
 - A navigation within 2 seconds of an action is treated as its consequence and not recorded as a
   separate `navigate` step.
-- Actions inside frames or in other tabs are not recorded (the user is warned).
+- Actions inside iframes are recorded with the `frames` that lead to the element (up to 3 levels
+  deep; deeper ones are skipped with a warning).
+- Actions in other tabs are not recorded yet (the user is warned).
 
 ## Evolving the format
 

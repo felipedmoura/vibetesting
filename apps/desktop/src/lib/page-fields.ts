@@ -1,6 +1,7 @@
 import { PageFieldKind, type PageFieldResource } from '@vibetesting/contracts';
 import {
   StepType,
+  locatorCandidates,
   variableNameSchema,
   type Locator,
   type LocatorCandidate,
@@ -47,8 +48,7 @@ const keyOf = (candidate: LocatorCandidate) =>
   `${candidate.strategy}|${candidate.value}|${candidate.name ?? ''}`;
 
 const candidateKeys = (locator: Locator): Set<string> => {
-  const { fallbacks, ...preferred } = locator;
-  return new Set([preferred, ...fallbacks].map(keyOf));
+  return new Set(locatorCandidates(locator).map(keyOf));
 };
 
 /**

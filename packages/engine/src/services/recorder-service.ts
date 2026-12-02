@@ -9,13 +9,19 @@ import {
 } from '@vibetesting/contracts';
 import { toPlaywrightLocator } from '@vibetesting/execution';
 import type { Database } from '@vibetesting/storage';
-import type { Locator, LocatorCandidate, Step } from '@vibetesting/workflow-schema';
+import {
+  MAX_FRAME_DEPTH,
+  type Locator,
+  type LocatorCandidate,
+  type Step,
+} from '@vibetesting/workflow-schema';
 import { newId } from '../clock.ts';
 import { EngineError } from '../errors.ts';
 import type { EventBus } from '../events/event-bus.ts';
 import type { Logger } from '../logger.ts';
 import { BINDING_NAME, captureScript, markerSelector } from '../recorder/capture-script.ts';
 import { captureEventSchema, type CaptureEvent } from '../recorder/capture-event.ts';
+import { frameSelectorScript } from '../recorder/frame-selector.ts';
 import type { Notifier } from '../rpc/notifier.ts';
 import type { BrowserService } from './browser-service.ts';
 import type { EnvironmentService } from './environment-service.ts';
@@ -202,10 +208,6 @@ export class RecorderService {
       this.warn(recording, RecorderWarning.PageNotSupported);
       return;
     }
-    if (source.frame !== source.page.mainFrame()) {
-      this.warn(recording, RecorderWarning.FrameNotSupported);
-      return;
-    }
     // Actions on the browser's own error page must not become steps.
     if (!isWebUrl(source.frame.url())) return;
     const parsed = captureEventSchema.safeParse(payload);
@@ -226,11 +228,17 @@ export class RecorderService {
       return;
     }
 
-    const target = await this.verifiedLocator(source.frame, event);
-    if (!target) {
+    const frames = await this.frameChain(source.frame);
+    if (frames === null) {
+      this.warn(recording, RecorderWarning.FrameNotSupported);
+      return;
+    }
+    const verified = await this.verifiedLocator(source.frame, event);
+    if (!verified) {
       this.warn(recording, RecorderWarning.LocatorNotFound);
       return;
     }
+    const target: Locator = frames.length > 0 ? { ...verified, frames } : verified;
     this.addTargetedStep(recording, event, target);
   }
 
@@ -247,7 +255,8 @@ export class RecorderService {
       other.target !== undefined &&
       other.target.strategy === target.strategy &&
       other.target.value === target.value &&
-      other.target.name === target.name;
+      other.target.name === target.name &&
+      (other.target.frames ?? []).join('>') === (target.frames ?? []).join('>');
 
     switch (event.kind) {
       case 'click': {
@@ -336,6 +345,28 @@ export class RecorderService {
     return { ...primary, fallbacks: rest.slice(0, MAX_FALLBACKS) };
   }
 
+  /**
+   * Selectors of the iframes that lead from the page to `frame`, outermost first
+   * (empty for the main frame). Null when it is nested deeper than a workflow can follow.
+   */
+  private async frameChain(frame: Frame): Promise<string[] | null> {
+    const chain: string[] = [];
+    for (let current = frame; current.parentFrame();) {
+      if (chain.length >= MAX_FRAME_DEPTH) return null;
+      try {
+        const element = await current.frameElement();
+        chain.unshift((await element.evaluate(describeFrame as never)) as string);
+      } catch (error) {
+        this.logger.warn('Could not describe an iframe', { error });
+        return null;
+      }
+      const parent = current.parentFrame();
+      if (!parent) break;
+      current = parent;
+    }
+    return chain;
+  }
+
   private pageVerified(event: Exclude<CaptureEvent, { kind: 'press' }>): LocatorCandidate[] {
     return event.candidates.filter(({ unique }) => unique).map(({ locator }) => locator);
   }
@@ -369,6 +400,14 @@ export class RecorderService {
     this.notifier.notify(RpcNotification.RecorderStateChanged, this.state());
   }
 }
+
+/**
+ * `frameSelectorScript` as a real function: Playwright only passes the element to
+ * functions, not to strings, and building it here keeps the bundler out of its body.
+ */
+const describeFrame = new Function('element', `return (${frameSelectorScript})(element)`) as (
+  element: unknown,
+) => string;
 
 /** True for http(s) addresses; accepts a URL object or its text. */
 function isWebUrl(url: URL | string): boolean {

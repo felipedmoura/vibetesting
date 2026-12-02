@@ -33,11 +33,22 @@ export const locatorCandidateSchema = z
   .strictObject(candidateFields)
   .refine(nameOnlyForRole, { message: Key.Invalid, path: ['name'] });
 
-/** Preferred locator plus alternatives the recorder verified, tried in order on replay. */
+/** Frames a locator can sit inside (outermost first). */
+export const MAX_FRAME_DEPTH = 3;
+
+/**
+ * Preferred locator plus alternatives the recorder verified, tried in order on replay.
+ * When the element lives inside iframes, `frames` lists a CSS selector for each
+ * iframe element, outermost first; the candidates then apply inside the last one.
+ */
 export const locatorSchema = z
   .strictObject({
     ...candidateFields,
     fallbacks: z.array(locatorCandidateSchema).max(5, Key.TooMany).default([]),
+    frames: z
+      .array(z.string(Key.Required).min(1, Key.Required).max(500, Key.TooLong))
+      .max(MAX_FRAME_DEPTH, Key.TooMany)
+      .optional(),
   })
   .refine(nameOnlyForRole, { message: Key.Invalid, path: ['name'] });
 
@@ -48,3 +59,30 @@ export type Locator = z.infer<typeof locatorSchema>;
 export function isFragileLocator(locator: LocatorCandidate): boolean {
   return locator.strategy === LocatorStrategy.Css;
 }
+
+/** The preferred candidate first, then the backups, in order. */
+export function locatorCandidates(locator: Locator): LocatorCandidate[] {
+  const preferred: LocatorCandidate = {
+    strategy: locator.strategy,
+    value: locator.value,
+    ...(locator.name === undefined ? {} : { name: locator.name }),
+  };
+  return [preferred, ...locator.fallbacks];
+}
+
+/**
+ * A locator made of `candidates` (the first is preferred), inside the same frames as
+ * `like`. Candidates beyond what the schema allows as backups are dropped.
+ */
+export function locatorFrom(like: Locator, candidates: readonly LocatorCandidate[]): Locator {
+  const [first, ...rest] = candidates;
+  if (!first) return like;
+  return {
+    ...first,
+    fallbacks: rest.slice(0, MAX_BACKUPS),
+    ...(like.frames && like.frames.length > 0 ? { frames: like.frames } : {}),
+  };
+}
+
+/** Backups a locator can hold. */
+export const MAX_BACKUPS = 5;

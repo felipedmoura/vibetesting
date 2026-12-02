@@ -21,6 +21,7 @@ import {
   describeStep,
   fallbackCount,
   hasFragileLocator,
+  isInFrame,
   type Translate,
 } from '../../lib/step-summary.ts';
 import { Field } from '../../components/Field.tsx';
@@ -106,6 +107,7 @@ export function StepEditor({
             <span className="step-text">{describeStep(translate, step)}</span>
             <span className="step-notes">
               {hasFragileLocator(step) ? <FragileBadge /> : null}
+              {isInFrame(step) ? <span className="tag">{t('steps.inFrame')}</span> : null}
               {fallbackCount(step) > 0 ? (
                 <span className="faint">
                   {t('steps.fallbacks', { count: fallbackCount(step) })}

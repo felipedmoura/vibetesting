@@ -1,7 +1,7 @@
 import type { Page } from 'playwright-core';
 import { RunErrorKey } from '@vibetesting/contracts';
 import { StepType, type Step } from '@vibetesting/workflow-schema';
-import { resolveLocator, toPlaywrightLocator } from './locator-resolver.ts';
+import { resolveLocator, scopeOf, toPlaywrightLocator } from './locator-resolver.ts';
 import { StepError, toStepError } from './step-error.ts';
 
 export interface StepContext {
@@ -111,7 +111,7 @@ export async function executeStep(step: Step, context: StepContext): Promise<Ste
           await find(condition.target);
         } else if (condition.kind === 'hidden') {
           // The element may already be gone, so there is nothing to resolve to one match.
-          await toPlaywrightLocator(page, condition.target)
+          await toPlaywrightLocator(scopeOf(page, condition.target), condition.target)
             .first()
             .waitFor({ state: 'hidden', timeout: timeoutMs });
         } else if (condition.kind === 'url') {

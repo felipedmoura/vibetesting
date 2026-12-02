@@ -1,14 +1,15 @@
-import type { Frame, Locator, Page } from 'playwright-core';
+import type { Frame, FrameLocator, Locator, Page } from 'playwright-core';
 import { RunErrorKey } from '@vibetesting/contracts';
 import {
   LocatorStrategy,
+  locatorCandidates,
   type Locator as TargetLocator,
   type LocatorCandidate,
 } from '@vibetesting/workflow-schema';
 import { StepError } from './step-error.ts';
 
-/** Anything that can build locators: a page or one of its frames. */
-export type LocatorScope = Page | Frame;
+/** Anything that can build locators: a page, one of its frames, or an iframe element. */
+export type LocatorScope = Page | Frame | FrameLocator;
 
 type AriaRole = Parameters<Page['getByRole']>[0];
 
@@ -36,9 +37,14 @@ export function toPlaywrightLocator(scope: LocatorScope, candidate: LocatorCandi
 }
 
 /** The preferred candidate first, then the verified fallbacks, in order. */
-export function candidatesOf(target: TargetLocator): LocatorCandidate[] {
-  const { fallbacks, ...primary } = target;
-  return [primary, ...fallbacks];
+export const candidatesOf = locatorCandidates;
+
+/** Where a target's candidates apply: the page, or inside the iframes it names. */
+export function scopeOf(scope: Page | Frame, target: TargetLocator): LocatorScope {
+  return (target.frames ?? []).reduce<LocatorScope>(
+    (inside, selector) => inside.frameLocator(selector),
+    scope,
+  );
 }
 
 export interface ResolvedLocator {
@@ -58,17 +64,18 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  * guessed; the step fails with a specific key instead.
  */
 export async function resolveLocator(
-  scope: LocatorScope,
+  scope: Page | Frame,
   target: TargetLocator,
   timeoutMs: number,
 ): Promise<ResolvedLocator> {
   const candidates = candidatesOf(target);
+  const inside = scopeOf(scope, target);
   const deadline = Date.now() + timeoutMs;
 
   for (;;) {
     let ambiguous = false;
     for (const [index, candidate] of candidates.entries()) {
-      const locator = toPlaywrightLocator(scope, candidate);
+      const locator = toPlaywrightLocator(inside, candidate);
       // A navigating page can throw while counting; treat it as "not there yet".
       const matches = await locator.count().catch(() => 0);
       if (matches === 1) return { locator, candidate, usedFallback: index > 0 };

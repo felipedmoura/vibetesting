@@ -121,3 +121,8 @@ export function hasFragileLocator(step: Step): boolean {
 export function fallbackCount(step: Step): number {
   return locatorsOf(step).reduce((total, locator) => total + locator.fallbacks.length, 0);
 }
+
+/** True when a target lives inside an iframe. */
+export function isInFrame(step: Step): boolean {
+  return locatorsOf(step).some(({ frames }) => (frames?.length ?? 0) > 0);
+}

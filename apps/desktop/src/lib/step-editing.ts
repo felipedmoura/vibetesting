@@ -1,6 +1,8 @@
 import {
   StepType,
   locatorCandidateSchema,
+  locatorCandidates,
+  locatorFrom,
   type Locator,
   type LocatorCandidate,
   type Step,
@@ -60,10 +62,7 @@ export function insertStepsAfter(
 }
 
 /** The preferred locator followed by its backups: what the user can choose among. */
-export function candidatesOf(locator: Locator): LocatorCandidate[] {
-  const { fallbacks, ...preferred } = locator;
-  return [preferred, ...fallbacks];
-}
+export const candidatesOf = locatorCandidates;
 
 /**
  * Makes candidate `index` the preferred locator. The previous preferred one
@@ -73,12 +72,8 @@ export function preferCandidate(locator: Locator, index: number): Locator {
   const all = candidatesOf(locator);
   const chosen = all[index];
   if (!chosen || index === 0) return locator;
-  const rest = all.filter((_, position) => position !== index);
-  return { ...chosen, fallbacks: rest };
+  return locatorFrom(locator, [chosen, ...all.filter((_, position) => position !== index)]);
 }
-
-/** Backups a locator can hold (the schema allows 5). */
-const MAX_BACKUPS = 5;
 
 /**
  * Puts a locator the user wrote first. The previous ones stay as backups, as many
@@ -86,7 +81,7 @@ const MAX_BACKUPS = 5;
  */
 export function withCustomLocator(locator: Locator, custom: LocatorCandidate): Locator {
   const rest = candidatesOf(locator).filter((candidate) => !sameCandidate(candidate, custom));
-  return { ...custom, fallbacks: rest.slice(0, MAX_BACKUPS) };
+  return locatorFrom(locator, [custom, ...rest]);
 }
 
 const sameCandidate = (a: LocatorCandidate, b: LocatorCandidate) =>

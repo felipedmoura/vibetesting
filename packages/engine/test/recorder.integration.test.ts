@@ -41,7 +41,7 @@ const fixtureHtml = `<!doctype html><title>Fixture</title>
 </form>
 <button>Delete</button><button>Delete</button>
 <button data-testid="solo">Solo action</button>
-<iframe srcdoc="<button>Inside</button>"></iframe>`;
+<iframe id="widget" src="/frame"></iframe>`;
 
 /** Bindings are asynchronous; the default 1 s poll is too short on a loaded machine. */
 const pollOptions = { timeout: 15_000 };
@@ -56,7 +56,13 @@ describe.skipIf(!chromiumInstalled)('recorder (real Chromium)', () => {
     server = createServer((request, response) => {
       response.setHeader('content-type', 'text/html');
       const path = (request.url ?? '/').split('?')[0];
-      response.end(path === '/' ? fixtureHtml : `<title>${path}</title><h1>${path}</h1>`);
+      response.end(
+        path === '/'
+          ? fixtureHtml
+          : path === '/frame'
+            ? '<title>Widget</title><button>Inside</button>'
+            : `<title>${path}</title><h1>${path}</h1>`,
+      );
     });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
@@ -211,19 +217,23 @@ describe.skipIf(!chromiumInstalled)('recorder (real Chromium)', () => {
     expect(steps[1]).toMatchObject({ doubleClick: true });
   });
 
-  it('does not record actions inside frames and warns instead', async () => {
+  it('records actions inside an iframe with the frame that holds the element', async () => {
     await start();
-    await page().frameLocator('iframe').getByRole('button', { name: 'Inside' }).click();
-    await expect
-      .poll(
-        () => test.notifications.some((n) => n.method === RpcNotification.RecorderWarning),
-        pollOptions,
-      )
-      .toBe(true);
+    await page().frameLocator('#widget').getByRole('button', { name: 'Inside' }).click();
+    await expect.poll(stepCount, pollOptions).toBe(2);
 
     const draft = await stop();
-    expect(draft.steps).toHaveLength(1);
-    expect(draft.warnings).toEqual([RecorderWarning.FrameNotSupported]);
+    expect(draft.warnings).toEqual([]);
+    expect(draft.steps[1]).toMatchObject({
+      type: 'click',
+      target: {
+        strategy: 'role',
+        value: 'button',
+        name: 'Inside',
+        frames: ['iframe[id="widget"]'],
+      },
+    });
+    expect(draft.steps.every((step) => stepSchema.safeParse(step).success)).toBe(true);
   });
 
   it('records a navigation the user typed in the address bar', async () => {

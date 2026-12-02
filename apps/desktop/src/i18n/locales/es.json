@@ -386,7 +386,8 @@
         "testId": "Valor de data-testid",
         "css": "Selector CSS"
       }
-    }
+    },
+    "inFrame": "en un marco (iframe)"
   },
   "navigationBlocked": {
     "title": "Navegación bloqueada",

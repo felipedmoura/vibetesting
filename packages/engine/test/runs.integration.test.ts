@@ -43,7 +43,8 @@ const fixtureHtml = `<!doctype html><title>Fixture</title>
   <label for="email">Email</label><input id="email" name="email" type="text">
   <label for="pw">Password</label><input id="pw" name="pw" type="password">
   <button type="submit">Sign in</button>
-</form>`;
+</form>
+<iframe id="widget" src="/frame"></iframe>`;
 
 const role = (value: string, name?: string, fallbacks: unknown[] = []) => ({
   strategy: 'role',
@@ -84,7 +85,13 @@ describe.skipIf(!chromiumInstalled)('workflow runs (real Chromium)', () => {
       requested.push(request.url ?? '');
       response.setHeader('content-type', 'text/html');
       const path = (request.url ?? '/').split('?')[0];
-      response.end(path === '/' ? fixtureHtml : `<title>${path}</title><h1>${path}</h1>`);
+      response.end(
+        path === '/'
+          ? fixtureHtml
+          : path === '/frame'
+            ? '<title>Widget</title><label>Code <input name="code"></label><button>Send</button>'
+            : `<title>${path}</title><h1>${path}</h1>`,
+      );
     });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
@@ -292,6 +299,29 @@ describe.skipIf(!chromiumInstalled)('workflow runs (real Chromium)', () => {
     const run = await finished((await startRun(workflow.id)).id);
     expect(run.status).toBe(RunStatus.Failed);
     expect(run.steps[1]).toMatchObject({ errorKey: RunErrorKey.VariableMissing });
+  });
+
+  it('finds elements inside an iframe', async () => {
+    const inFrame = { frames: ['iframe[id="widget"]'] };
+    const workflow = await createWorkflow([
+      step({ type: 'navigate', url: '/' }),
+      step({
+        type: 'fill',
+        target: { strategy: 'label', value: 'Code', fallbacks: [], ...inFrame },
+        value: { kind: 'text', text: '1234' },
+      }),
+      step({ type: 'click', target: { ...role('button', 'Send'), ...inFrame } }),
+      // Without the frame the same button cannot be found: it is not in the main page.
+      step({ type: 'click', target: role('button', 'Send') }),
+    ]);
+    const run = await finished((await startRun(workflow.id)).id);
+
+    expect(run.steps.map(({ status }) => status)).toEqual([
+      RunStepStatus.Passed,
+      RunStepStatus.Passed,
+      RunStepStatus.Passed,
+      RunStepStatus.Failed,
+    ]);
   });
 
   it('removes the screenshots of a run when its workflow is deleted', async () => {
