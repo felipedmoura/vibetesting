@@ -11,6 +11,8 @@ import {
   type PingResource,
   type ProjectResource,
   type SettingsResource,
+  type WorkflowResource,
+  type WorkflowSummaryResource,
 } from './schemas/index.ts';
 import { launchBrowserDataSchema } from './schemas/browser.ts';
 import {
@@ -21,6 +23,11 @@ import {
 } from './schemas/environment.ts';
 import { createProjectDataSchema, updateProjectDataSchema } from './schemas/project.ts';
 import { updateSettingsDataSchema } from './schemas/settings.ts';
+import {
+  createWorkflowDataSchema,
+  listWorkflowsDataSchema,
+  updateWorkflowDataSchema,
+} from './schemas/workflow.ts';
 
 /**
  * Wire protocol: newline-delimited JSON-RPC 2.0 over the engine's stdio.
@@ -107,6 +114,11 @@ export const rpcParamSchemas = {
   [RpcMethod.EnvironmentsDelete]: byIdSchema,
   [RpcMethod.EnvironmentVariablesSet]: setEnvironmentVariableDataSchema,
   [RpcMethod.EnvironmentVariablesDelete]: byIdSchema,
+  [RpcMethod.WorkflowsList]: listWorkflowsDataSchema,
+  [RpcMethod.WorkflowsGet]: byIdSchema,
+  [RpcMethod.WorkflowsCreate]: createWorkflowDataSchema,
+  [RpcMethod.WorkflowsUpdate]: updateWorkflowDataSchema,
+  [RpcMethod.WorkflowsDelete]: byIdSchema,
   [RpcMethod.BrowserStatus]: emptyParamsSchema,
   [RpcMethod.BrowserInstall]: emptyParamsSchema,
   [RpcMethod.BrowserLaunch]: launchBrowserDataSchema,
@@ -132,6 +144,11 @@ export interface RpcResults {
   [RpcMethod.EnvironmentsDelete]: DeletedResource;
   [RpcMethod.EnvironmentVariablesSet]: EnvironmentResource;
   [RpcMethod.EnvironmentVariablesDelete]: EnvironmentResource;
+  [RpcMethod.WorkflowsList]: WorkflowSummaryResource[];
+  [RpcMethod.WorkflowsGet]: WorkflowResource;
+  [RpcMethod.WorkflowsCreate]: WorkflowResource;
+  [RpcMethod.WorkflowsUpdate]: WorkflowResource;
+  [RpcMethod.WorkflowsDelete]: DeletedResource;
   [RpcMethod.BrowserStatus]: BrowserStateResource;
   [RpcMethod.BrowserInstall]: BrowserStateResource;
   [RpcMethod.BrowserLaunch]: BrowserStateResource;

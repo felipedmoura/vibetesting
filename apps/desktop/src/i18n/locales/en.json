@@ -47,6 +47,11 @@
     "variable": {
       "not_found": "This variable no longer exists."
     },
+    "workflow": {
+      "not_found": "This workflow no longer exists.",
+      "name_taken": "Another workflow of this project already uses this name.",
+      "invalid": "This workflow is damaged and cannot be opened."
+    },
     "browser": {
       "not_installed": "Install the browser first (Settings → Browser).",
       "busy": "The browser is busy. Close the current session first.",
@@ -64,7 +69,11 @@
     "invalid_domain": "Use host names like app.example.com or *.example.com.",
     "invalid_variable_name": "Use letters, digits and underscores, not starting with a digit.",
     "secret_value_not_allowed": "Secret values are stored in the system keychain only.",
-    "invalid": "Invalid value."
+    "invalid": "Invalid value.",
+    "workflow": {
+      "duplicate_step_id": "Two steps share the same identifier.",
+      "unsupported_version": "This workflow was created by a newer version of the app."
+    }
   },
   "browser": {
     "status": {

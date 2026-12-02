@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@vibetesting/workflow-schema": "workspace:*",
     "zod": "^4.6.7"
   }
 }

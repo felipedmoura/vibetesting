@@ -8,6 +8,7 @@ const EntityType = {
   Project: 'project',
   Environment: 'environment',
   EnvironmentVariable: 'environment_variable',
+  Workflow: 'workflow',
   Settings: 'settings',
   Browser: 'browser',
 } as const;
@@ -124,6 +125,33 @@ const auditMappers: { [T in DomainEventType]: (event: DomainEventOf<T>) => Audit
     entityId: variable.id,
     oldValue: variableSnapshot(variable),
     context: { environmentId: variable.environmentId },
+  }),
+  WorkflowCreated: ({ workflow, stepCount }) => ({
+    action: LogAction.WorkflowCreated,
+    entityType: EntityType.Workflow,
+    entityId: workflow.id,
+    newValue: { name: workflow.name, stepCount },
+    context: { projectId: workflow.projectId, environmentId: workflow.environmentId },
+  }),
+  WorkflowNameUpdated: ({ workflow, oldValue, newValue }) => ({
+    action: LogAction.WorkflowNameUpdated,
+    entityType: EntityType.Workflow,
+    entityId: workflow.id,
+    oldValue,
+    newValue,
+  }),
+  WorkflowVersionSaved: ({ workflow, version, stepCount }) => ({
+    action: LogAction.WorkflowVersionSaved,
+    entityType: EntityType.Workflow,
+    entityId: workflow.id,
+    newValue: { version, stepCount },
+  }),
+  WorkflowDeleted: ({ workflow }) => ({
+    action: LogAction.WorkflowDeleted,
+    entityType: EntityType.Workflow,
+    entityId: workflow.id,
+    oldValue: { name: workflow.name },
+    context: { projectId: workflow.projectId, environmentId: workflow.environmentId },
   }),
   SettingsLocaleUpdated: ({ oldValue, newValue }) => ({
     action: LogAction.SettingsLocaleUpdated,

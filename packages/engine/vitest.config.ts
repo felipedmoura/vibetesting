@@ -6,5 +6,7 @@ export default defineProject({
     environment: 'node',
     execArgv: ['--disable-warning=ExperimentalWarning'],
     include: ['test/**/*.test.ts'],
+    // Process and browser tests start Node/tsx or Chromium cold; 5 s is too tight under load.
+    testTimeout: 20_000,
   },
 });

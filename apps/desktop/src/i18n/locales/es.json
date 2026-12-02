@@ -47,6 +47,11 @@
     "variable": {
       "not_found": "Esta variable ya no existe."
     },
+    "workflow": {
+      "not_found": "Este flujo ya no existe.",
+      "name_taken": "Otro flujo de este proyecto ya usa este nombre.",
+      "invalid": "Este flujo está dañado y no se puede abrir."
+    },
     "browser": {
       "not_installed": "Instala primero el navegador (Ajustes → Navegador).",
       "busy": "El navegador está ocupado. Cierra primero la sesión actual.",
@@ -64,7 +69,11 @@
     "invalid_domain": "Usa nombres de host como app.ejemplo.com o *.ejemplo.com.",
     "invalid_variable_name": "Usa letras, dígitos y guiones bajos, sin empezar por un dígito.",
     "secret_value_not_allowed": "Los valores secretos solo se guardan en el llavero del sistema.",
-    "invalid": "Valor no válido."
+    "invalid": "Valor no válido.",
+    "workflow": {
+      "duplicate_step_id": "Dos pasos tienen el mismo identificador.",
+      "unsupported_version": "Este flujo fue creado por una versión más reciente de la aplicación."
+    }
   },
   "browser": {
     "status": {

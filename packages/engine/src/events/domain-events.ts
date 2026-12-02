@@ -1,5 +1,10 @@
 import type { BrowserSessionResource, Locale } from '@vibetesting/contracts';
-import type { Environment, EnvironmentVariable, Project } from '@vibetesting/storage';
+import type {
+  Environment,
+  EnvironmentVariable,
+  Project,
+  WorkflowRecord,
+} from '@vibetesting/storage';
 
 /**
  * Domain events, dispatched synchronously inside the transaction that caused
@@ -43,6 +48,10 @@ export type DomainEvent =
       previous: EnvironmentVariable;
     }
   | { type: 'EnvironmentVariableDeleted'; variable: EnvironmentVariable }
+  | { type: 'WorkflowCreated'; workflow: WorkflowRecord; stepCount: number }
+  | { type: 'WorkflowNameUpdated'; workflow: WorkflowRecord; oldValue: string; newValue: string }
+  | { type: 'WorkflowVersionSaved'; workflow: WorkflowRecord; version: number; stepCount: number }
+  | { type: 'WorkflowDeleted'; workflow: WorkflowRecord }
   | { type: 'SettingsLocaleUpdated'; oldValue: Locale; newValue: Locale }
   | { type: 'BrowserInstalled'; browserVersion: string }
   | { type: 'BrowserLaunched'; session: BrowserSessionResource }

@@ -5,6 +5,8 @@ import {
   EnvironmentVariableRepository,
   ProjectRepository,
   SettingsRepository,
+  WorkflowRepository,
+  WorkflowVersionRepository,
 } from '@vibetesting/storage';
 import { registerAuditListener } from './audit/audit-listener.ts';
 import { systemClock, type Clock } from './clock.ts';
@@ -13,6 +15,7 @@ import { createBrowserHandlers } from './handlers/browser-handlers.ts';
 import { createEnvironmentHandlers } from './handlers/environment-handlers.ts';
 import { createProjectHandlers } from './handlers/project-handlers.ts';
 import { createSystemHandlers } from './handlers/system-handlers.ts';
+import { createWorkflowHandlers } from './handlers/workflow-handlers.ts';
 import type { Logger } from './logger.ts';
 import { RpcDispatcher } from './rpc/dispatcher.ts';
 import type { Notifier } from './rpc/notifier.ts';
@@ -20,6 +23,7 @@ import { BrowserService, type BrowserServiceOptions } from './services/browser-s
 import { EnvironmentService } from './services/environment-service.ts';
 import { ProjectService } from './services/project-service.ts';
 import { SettingsService } from './services/settings-service.ts';
+import { WorkflowService } from './services/workflow-service.ts';
 
 export interface EngineDependencies {
   database: Database;
@@ -35,6 +39,7 @@ export interface Engine {
   services: {
     projects: ProjectService;
     environments: EnvironmentService;
+    workflows: WorkflowService;
     settings: SettingsService;
     browser: BrowserService;
   };
@@ -71,6 +76,15 @@ export function createEngine({
     events,
     clock,
   );
+  const workflows = new WorkflowService(
+    database,
+    projectRepository,
+    environments,
+    new WorkflowRepository(database),
+    new WorkflowVersionRepository(database),
+    events,
+    clock,
+  );
   const settings = new SettingsService(database, new SettingsRepository(database), events);
   const browser = new BrowserService(
     browserOptions,
@@ -87,6 +101,7 @@ export function createEngine({
       ...createSystemHandlers(settings),
       ...createProjectHandlers(projects),
       ...createEnvironmentHandlers(environments),
+      ...createWorkflowHandlers(workflows),
       ...createBrowserHandlers(browser),
     },
     logger,
@@ -95,7 +110,7 @@ export function createEngine({
   return {
     dispatcher,
     events,
-    services: { projects, environments, settings, browser },
+    services: { projects, environments, workflows, settings, browser },
     shutdown: () => browser.shutdown(),
   };
 }

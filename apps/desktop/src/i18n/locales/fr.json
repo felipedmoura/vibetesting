@@ -47,6 +47,11 @@
     "variable": {
       "not_found": "Cette variable n’existe plus."
     },
+    "workflow": {
+      "not_found": "Ce flux n’existe plus.",
+      "name_taken": "Un autre flux de ce projet utilise déjà ce nom.",
+      "invalid": "Ce flux est endommagé et ne peut pas être ouvert."
+    },
     "browser": {
       "not_installed": "Installez d’abord le navigateur (Paramètres → Navigateur).",
       "busy": "Le navigateur est occupé. Fermez d’abord la session en cours.",
@@ -64,7 +69,11 @@
     "invalid_domain": "Utilisez des noms d’hôte comme app.exemple.com ou *.exemple.com.",
     "invalid_variable_name": "Utilisez des lettres, chiffres et tirets bas, sans commencer par un chiffre.",
     "secret_value_not_allowed": "Les valeurs secrètes sont conservées uniquement dans le trousseau du système.",
-    "invalid": "Valeur invalide."
+    "invalid": "Valeur invalide.",
+    "workflow": {
+      "duplicate_step_id": "Deux étapes ont le même identifiant.",
+      "unsupported_version": "Ce flux a été créé par une version plus récente de l’application."
+    }
   },
   "browser": {
     "status": {

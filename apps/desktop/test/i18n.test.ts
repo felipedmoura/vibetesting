@@ -3,6 +3,7 @@ import {
   BrowserStatus,
   ErrorCode,
   ValidationKey,
+  WorkflowValidationKey,
   browserStatusLabel,
   environmentKindLabel,
   environmentKinds,
@@ -61,6 +62,7 @@ describe('translations', () => {
     const required = [
       ...Object.values(ErrorCode),
       ...Object.values(ValidationKey),
+      ...Object.values(WorkflowValidationKey),
       ...Object.values(BrowserStatus).map(browserStatusLabel),
       ...environmentKinds.map(environmentKindLabel),
       ...Object.values(Section).map((section) => `nav.${section}`),
