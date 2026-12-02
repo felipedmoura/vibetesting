@@ -93,6 +93,20 @@ describe.skipIf(!chromiumInstalled)('recorder (real Chromium)', () => {
     return active.browser.contexts()[0]!.pages()[0]!;
   };
 
+  it('does not record the browser error page of a blocked address', async () => {
+    await start();
+    const p = page();
+
+    await expect(p.goto('http://blocked.example.test/')).rejects.toThrow(/ERR_BLOCKED_BY_CLIENT/);
+    // Give any (wrongly) recorded navigation time to arrive before asserting.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    const { steps } = await stop();
+    expect(steps.map(({ type }) => type)).toEqual(['navigate']);
+    expect(steps.every((step) => stepSchema.safeParse(step).success)).toBe(true);
+    expect(JSON.stringify(steps)).not.toContain('chrome-error');
+  });
+
   it('records a form flow with semantic locators and never stores the password', async () => {
     expect(await start()).toMatchObject({ status: RecorderStatus.Recording, stepCount: 1 });
     const p = page();

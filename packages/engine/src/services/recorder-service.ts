@@ -181,6 +181,9 @@ export class RecorderService {
     } catch {
       return;
     }
+    // Error pages (`chrome-error://`, e.g. a blocked address) and `about:` pages are not part
+    // of the application, and a workflow can only navigate to http(s) addresses.
+    if (!isWebUrl(target)) return;
     const last = recording.steps.at(-1);
     const next =
       target.origin === recording.origin ? `${target.pathname}${target.search}${target.hash}` : url;
@@ -203,6 +206,8 @@ export class RecorderService {
       this.warn(recording, RecorderWarning.FrameNotSupported);
       return;
     }
+    // Actions on the browser's own error page must not become steps.
+    if (!isWebUrl(source.frame.url())) return;
     const parsed = captureEventSchema.safeParse(payload);
     if (!parsed.success) {
       this.logger.warn('Ignored malformed capture event');
@@ -362,5 +367,15 @@ export class RecorderService {
 
   private publishState(): void {
     this.notifier.notify(RpcNotification.RecorderStateChanged, this.state());
+  }
+}
+
+/** True for http(s) addresses; accepts a URL object or its text. */
+function isWebUrl(url: URL | string): boolean {
+  try {
+    const { protocol } = typeof url === 'string' ? new URL(url) : url;
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
   }
 }
