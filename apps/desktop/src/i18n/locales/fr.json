@@ -78,6 +78,9 @@
     },
     "page": {
       "inspect_failed": "La page n’a pas pu être lue. Vérifiez que l’adresse s’ouvre et qu’elle est autorisée pour cet environnement."
+    },
+    "step_shot": {
+      "not_found": "La capture d’écran de cette étape n’est pas disponible."
     }
   },
   "validation": {
@@ -399,7 +402,13 @@
       "tabNew": "L’onglet qui s’est ouvert",
       "tabPrevious": "Retour à l’onglet précédent"
     },
-    "inFrame": "dans un cadre (iframe)"
+    "inFrame": "dans un cadre (iframe)",
+    "shot": {
+      "show": "Page après cette étape",
+      "hide": "Masquer l’image",
+      "loading": "Chargement de l’image…",
+      "alt": "La page juste après cette étape"
+    }
   },
   "navigationBlocked": {
     "title": "Navigation bloquée",

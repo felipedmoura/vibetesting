@@ -78,6 +78,9 @@
     },
     "page": {
       "inspect_failed": "The page could not be read. Check that the address opens and is allowed for this environment."
+    },
+    "step_shot": {
+      "not_found": "The screenshot of this step is not available."
     }
   },
   "validation": {
@@ -393,7 +396,13 @@
       "tabNew": "The tab that opened",
       "tabPrevious": "Back to the previous tab"
     },
-    "inFrame": "in a frame"
+    "inFrame": "in a frame",
+    "shot": {
+      "show": "Page after this step",
+      "hide": "Hide picture",
+      "loading": "Loading the picture…",
+      "alt": "The page right after this step"
+    }
   },
   "navigationBlocked": {
     "title": "Navigation blocked",

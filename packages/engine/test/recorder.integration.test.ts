@@ -1,5 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
+import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import type { Browser, Page } from 'playwright-core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -14,6 +15,8 @@ import {
   type ProjectResource,
   type RecorderDraftResource,
   type RecorderStateResource,
+  type StepShotResource,
+  type WorkflowResource,
 } from '@vibetesting/contracts';
 import { stepSchema, type Step } from '@vibetesting/workflow-schema';
 import {
@@ -257,6 +260,65 @@ describe.skipIf(!chromiumInstalled)('recorder (real Chromium)', () => {
       steps.map((step) => (step.type === 'switchTab' ? `switchTab:${step.to}` : step.type)),
     ).toEqual(['navigate', 'click', 'switchTab:new', 'click', 'switchTab:previous']);
     expect(steps.every((step) => stepSchema.safeParse(step).success)).toBe(true);
+  });
+
+  it('keeps a picture of the page after each step and hands it to the saved workflow', async () => {
+    await start();
+    await page().getByRole('button', { name: 'Solo action' }).click();
+    await expect.poll(stepCount, pollOptions).toBe(2);
+
+    const draft = await stop();
+    expect(draft.stepShots).toHaveLength(2);
+    const shot = resultOf<StepShotResource>(
+      await test.call(RpcMethod.RecorderStepShot, {
+        recordingId: draft.recordingId,
+        stepId: draft.steps[1]!.id,
+      }),
+    );
+    expect(shot.dataBase64.length).toBeGreaterThan(100);
+
+    const workflow = resultOf<WorkflowResource>(
+      await test.call(RpcMethod.WorkflowsCreate, {
+        environmentId: environment.id,
+        name: 'With pictures',
+        steps: draft.steps,
+        recordingId: draft.recordingId,
+      } as never),
+    );
+    expect(workflow.stepShots.sort()).toEqual(draft.steps.map(({ id }) => id).sort());
+    // The picture now belongs to the workflow, and the recording's copy is gone.
+    expect(
+      resultOf<StepShotResource>(
+        await test.call(RpcMethod.WorkflowsStepShot, {
+          workflowId: workflow.id,
+          stepId: draft.steps[1]!.id,
+        }),
+      ).dataBase64,
+    ).toBe(shot.dataBase64);
+    expect(
+      errorOf(
+        await test.call(RpcMethod.RecorderStepShot, {
+          recordingId: draft.recordingId,
+          stepId: draft.steps[1]!.id,
+        }),
+      ).data.key,
+    ).toBe(ErrorCode.StepShotNotFound);
+
+    // Deleting the workflow removes its pictures.
+    await test.call(RpcMethod.WorkflowsDelete, { id: workflow.id });
+    await expect
+      .poll(() => existsSync(join(test.dataDir, 'step-shots', workflow.id)), pollOptions)
+      .toBe(false);
+  });
+
+  it('rejects ids that could point outside the picture folders', async () => {
+    const error = errorOf(
+      await test.call(RpcMethod.RecorderStepShot, {
+        recordingId: '..',
+        stepId: 'x',
+      }),
+    );
+    expect(error.data.key).toBe(ErrorCode.Validation);
   });
 
   it('records a navigation the user typed in the address bar', async () => {

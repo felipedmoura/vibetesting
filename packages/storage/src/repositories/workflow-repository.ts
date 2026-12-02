@@ -24,6 +24,11 @@ function toWorkflow(row: WorkflowRow): WorkflowRecord {
 export class WorkflowRepository {
   constructor(private readonly database: Database) {}
 
+  /** Ids of every workflow, to tell stored files of existing ones from leftovers. */
+  listIds(): string[] {
+    return this.database.all<{ id: string }>('SELECT id FROM workflows').map(({ id }) => id);
+  }
+
   findById(id: string): WorkflowRecord | undefined {
     const row = this.database.get<WorkflowRow>('SELECT * FROM workflows WHERE id = :id', { id });
     return row ? toWorkflow(row) : undefined;

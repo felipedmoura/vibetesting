@@ -24,6 +24,7 @@ import { captureEventSchema, type CaptureEvent } from '../recorder/capture-event
 import { frameSelectorScript } from '../recorder/frame-selector.ts';
 import type { Notifier } from '../rpc/notifier.ts';
 import type { BrowserService } from './browser-service.ts';
+import type { StepShotStore } from './step-shot-store.ts';
 import type { EnvironmentService } from './environment-service.ts';
 
 /** Who called the binding (Playwright does not export this type). */
@@ -37,6 +38,11 @@ const MAX_TABS = 5;
  * waiting this long keeps the "switch tab" step after the click that caused it.
  */
 const NEW_TAB_SETTLE_MS = 150;
+/** The page needs a moment to show what a step did before it is photographed. */
+const SHOT_SETTLE_MS = 300;
+const SHOT_QUALITY = 45;
+const SHOT_TIMEOUT_MS = 3000;
+const MAX_SHOTS = 150;
 const MAX_FALLBACKS = 5;
 /** A main-frame navigation this soon after a recorded action is its consequence, not a new step. */
 const NAVIGATION_FOLLOWS_ACTION_MS = 2000;
@@ -44,6 +50,8 @@ const NAVIGATION_FOLLOWS_ACTION_MS = 2000;
 const PASSWORD_VARIABLE = 'PASSWORD';
 
 interface Recording {
+  /** Names the folder of the step screenshots until the recording is saved. */
+  id: string;
   environmentId: string;
   origin: string;
   /** The tab the user is acting in. */
@@ -55,6 +63,10 @@ interface Recording {
   /** Navigations are ignored until the initial page load finished. */
   armed: boolean;
   lastActionAt: number;
+  /** Steps with a screenshot on disk. */
+  shotIds: Set<string>;
+  /** Screenshots being taken; `stop` waits for them before closing the browser. */
+  pendingShots: Set<Promise<void>>;
 }
 
 /**
@@ -75,6 +87,7 @@ export class RecorderService {
     private readonly events: EventBus,
     private readonly notifier: Notifier,
     private readonly logger: Logger,
+    private readonly shots: StepShotStore,
     private readonly now: () => number = Date.now,
   ) {
     events.on('BrowserClosed', () => {
@@ -99,7 +112,9 @@ export class RecorderService {
     }
     const environment = this.environments.get(environmentId);
     const baseUrl = new URL(environment.baseUrl);
+    this.shots.clearRecordings();
     const recording: Recording = {
+      id: newId(),
       environmentId,
       origin: baseUrl.origin,
       page: null,
@@ -108,6 +123,8 @@ export class RecorderService {
       warnings: new Set(),
       armed: false,
       lastActionAt: 0,
+      shotIds: new Set(),
+      pendingShots: new Set(),
     };
     this.recording = recording;
     this.status = RecorderStatus.Recording;
@@ -143,14 +160,19 @@ export class RecorderService {
     }
     recording.armed = false;
     if (this.status === RecorderStatus.Recording) {
+      // Let the screenshots of the last steps finish while the page is still there.
+      await Promise.allSettled([...recording.pendingShots]);
       await this.browser.close().catch(() => undefined);
     }
     await this.queue.catch(() => undefined);
 
+    const kept = new Set(recording.steps.map(({ id }) => id));
     const draft: RecorderDraftResource = {
+      recordingId: recording.id,
       environmentId: recording.environmentId,
       steps: recording.steps,
       warnings: [...recording.warnings],
+      stepShots: [...recording.shotIds].filter((id) => kept.has(id)),
     };
     this.database.transaction(() =>
       this.events.dispatch({
@@ -425,6 +447,7 @@ export class RecorderService {
       return;
     }
     recording.steps.push(step);
+    this.captureShot(recording, step.id);
     this.notifier.notify(RpcNotification.RecorderStepAdded, {
       index: recording.steps.length - 1,
       step,
@@ -435,7 +458,33 @@ export class RecorderService {
   private replaceLast(recording: Recording, step: Step): void {
     const index = recording.steps.length - 1;
     recording.steps[index] = step;
+    this.captureShot(recording, step.id);
     this.notifier.notify(RpcNotification.RecorderStepReplaced, { index, step });
+  }
+
+  /** Photographs the page shortly after a step; best effort, never fails the recording. */
+  private captureShot(recording: Recording, stepId: string): void {
+    const page = recording.page;
+    if (!page || recording.shotIds.size >= MAX_SHOTS) return;
+    const work = (async () => {
+      try {
+        await new Promise((resolve) => setTimeout(resolve, SHOT_SETTLE_MS));
+        if (page.isClosed()) return;
+        const image = await page.screenshot({
+          type: 'jpeg',
+          quality: SHOT_QUALITY,
+          timeout: SHOT_TIMEOUT_MS,
+        });
+        if (this.shots.write('recordings', recording.id, stepId, image)) {
+          recording.shotIds.add(stepId);
+        }
+      } catch (error) {
+        // The page was navigating or closing: this step simply has no picture.
+        this.logger.warn('Could not take a step screenshot', { error });
+      }
+    })();
+    recording.pendingShots.add(work);
+    void work.finally(() => recording.pendingShots.delete(work));
   }
 
   private warn(recording: Recording, warning: RecorderWarning): void {

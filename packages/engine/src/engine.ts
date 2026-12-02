@@ -28,6 +28,7 @@ import { unavailableShell, type ShellClient } from './rpc/shell-client.ts';
 import { BrowserService, type BrowserServiceOptions } from './services/browser-service.ts';
 import { EnvironmentService } from './services/environment-service.ts';
 import { PageInspectorService } from './services/page-inspector-service.ts';
+import { StepShotStore } from './services/step-shot-store.ts';
 import { ProjectService } from './services/project-service.ts';
 import { RecorderService } from './services/recorder-service.ts';
 import { RunService } from './services/run-service.ts';
@@ -117,7 +118,27 @@ export function createEngine({
     clock,
   );
 
-  const recorder = new RecorderService(database, browser, environments, events, notifier, logger);
+  const shots = new StepShotStore(dataDir);
+  shots.clearRecordings();
+  // Deleting a workflow, environment or project removes its workflows; their screenshots go too.
+  // Deferred so it runs after the deleting transaction committed.
+  const workflowRepository = new WorkflowRepository(database);
+  const sweepShots = () =>
+    queueMicrotask(() => shots.removeOrphanWorkflows(new Set(workflowRepository.listIds())));
+  events.on('WorkflowDeleted', sweepShots);
+  events.on('EnvironmentDeleted', sweepShots);
+  events.on('ProjectDeleted', sweepShots);
+  sweepShots();
+
+  const recorder = new RecorderService(
+    database,
+    browser,
+    environments,
+    events,
+    notifier,
+    logger,
+    shots,
+  );
 
   const pages = new PageInspectorService(
     browser,
@@ -147,10 +168,10 @@ export function createEngine({
       ...createSystemHandlers(settings),
       ...createProjectHandlers(projects),
       ...createEnvironmentHandlers(environments),
-      ...createWorkflowHandlers(workflows),
+      ...createWorkflowHandlers(workflows, shots),
       ...createRunHandlers(runs),
       ...createPageHandlers(pages),
-      ...createRecorderHandlers(recorder),
+      ...createRecorderHandlers(recorder, shots),
       ...createBrowserHandlers(browser),
     },
     logger,

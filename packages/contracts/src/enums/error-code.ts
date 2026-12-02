@@ -19,6 +19,7 @@ export const ErrorCode = {
   RunBusy: 'errors.run.busy',
   RunNotRunning: 'errors.run.not_running',
   RunEvidenceNotFound: 'errors.run.evidence_not_found',
+  StepShotNotFound: 'errors.step_shot.not_found',
   RecorderBusy: 'errors.recorder.busy',
   RecorderNotRecording: 'errors.recorder.not_recording',
   PageInspectFailed: 'errors.page.inspect_failed',

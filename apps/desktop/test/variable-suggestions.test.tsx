@@ -50,6 +50,8 @@ describe('variable suggestions when reviewing a recording', () => {
     render(
       <SaveRecordingForm
         draft={{
+          recordingId: 'rec-1',
+          stepShots: [],
           environmentId: 'env-1',
           warnings: [],
           steps: [typed('a', 'ana@example.com'), typed('b', 'something else')],
@@ -79,7 +81,13 @@ describe('variable suggestions when reviewing a recording', () => {
   it('shows no suggestion when no typed value matches a plain variable', () => {
     render(
       <SaveRecordingForm
-        draft={{ environmentId: 'env-1', warnings: [], steps: [typed('a', 'unrelated')] }}
+        draft={{
+          recordingId: 'rec-1',
+          stepShots: [],
+          environmentId: 'env-1',
+          warnings: [],
+          steps: [typed('a', 'unrelated')],
+        }}
         environment={{ id: 'env-1', variables } as unknown as EnvironmentResource}
         onEnvironmentChanged={() => undefined}
         onSaved={() => undefined}
@@ -94,6 +102,8 @@ describe('variable suggestions when reviewing a recording', () => {
     render(
       <SaveRecordingForm
         draft={{
+          recordingId: 'rec-1',
+          stepShots: [],
           environmentId: 'env-1',
           warnings: [],
           steps: [
@@ -123,5 +133,41 @@ describe('variable suggestions when reviewing a recording', () => {
       requests.find(({ method }) => method === RpcMethod.EnvironmentVariablesSet)?.params,
     ).toMatchObject({ name: 'TOKEN' });
     await vi.waitFor(() => expect(onChanged).toHaveBeenCalled());
+  });
+
+  it('shows the picture taken after a step and saves with the recording id', async () => {
+    render(
+      <SaveRecordingForm
+        draft={{
+          recordingId: 'rec-1',
+          stepShots: ['a'],
+          environmentId: 'env-1',
+          warnings: [],
+          steps: [typed('a', 'unrelated'), typed('b', 'other')],
+        }}
+        environment={{ id: 'env-1', variables: [] } as unknown as EnvironmentResource}
+        onEnvironmentChanged={() => undefined}
+        onSaved={() => undefined}
+        onDiscard={() => undefined}
+      />,
+    );
+
+    // Only the step with a picture offers it.
+    const show = screen.getByRole('button', { name: 'Page after this step' });
+    await act(async () => {
+      fireEvent.click(show);
+    });
+    expect(requests.find(({ method }) => method === RpcMethod.RecorderStepShot)?.params).toEqual({
+      recordingId: 'rec-1',
+      stepId: 'a',
+    });
+
+    fireEvent.change(document.querySelector('input.input')!, { target: { value: 'Flow' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save recording' }));
+    });
+    expect(
+      requests.find(({ method }) => method === RpcMethod.WorkflowsCreate)?.params,
+    ).toMatchObject({ recordingId: 'rec-1' });
   });
 });

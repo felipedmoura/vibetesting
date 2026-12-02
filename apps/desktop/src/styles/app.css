@@ -1116,3 +1116,14 @@ h3 {
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-m);
 }
+
+.step-shot {
+  flex-basis: 100%;
+}
+
+.step-shot img {
+  display: block;
+  max-width: min(100%, 560px);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+}

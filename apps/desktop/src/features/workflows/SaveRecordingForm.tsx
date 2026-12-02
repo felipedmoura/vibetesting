@@ -9,6 +9,7 @@ import {
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
 import { StepList } from '../../components/StepList.tsx';
+import type { StepShotSource } from '../../components/StepShot.tsx';
 import {
   applyVariable,
   missingVariables,
@@ -46,6 +47,14 @@ export function SaveRecordingForm({
   const variables = useMemo(() => environment?.variables ?? [], [environment]);
   const missing = missingVariables(steps, variables);
   const [creating, setCreating] = useState<string>();
+  const shots = useMemo<StepShotSource>(
+    () => ({
+      has: (stepId) => draft.stepShots.includes(stepId),
+      load: (stepId) =>
+        engineRequest(RpcMethod.RecorderStepShot, { recordingId: draft.recordingId, stepId }),
+    }),
+    [draft.recordingId, draft.stepShots],
+  );
   const suggestions = useMemo(() => suggestVariables(steps, variables), [steps, variables]);
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
@@ -61,6 +70,7 @@ export function SaveRecordingForm({
           environmentId: draft.environmentId,
           name,
           steps,
+          recordingId: draft.recordingId,
         }),
       );
     } catch (caught) {
@@ -84,6 +94,7 @@ export function SaveRecordingForm({
         ) : (
           <StepList
             steps={steps}
+            shots={shots}
             {...(environment
               ? { pageFields: { environment, onApply: setSteps, onEnvironmentChanged } }
               : {})}

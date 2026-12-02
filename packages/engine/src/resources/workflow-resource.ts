@@ -18,6 +18,9 @@ export function toWorkflowSummaryResource({
   };
 }
 
-export function toWorkflowResource(details: WorkflowDetails): WorkflowResource {
-  return { ...toWorkflowSummaryResource(details), workflow: details.workflow };
+export function toWorkflowResource(
+  details: WorkflowDetails,
+  stepShots: string[],
+): WorkflowResource {
+  return { ...toWorkflowSummaryResource(details), workflow: details.workflow, stepShots };
 }

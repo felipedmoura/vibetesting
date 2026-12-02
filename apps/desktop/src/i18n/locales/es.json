@@ -78,6 +78,9 @@
     },
     "page": {
       "inspect_failed": "No se pudo leer la página. Comprueba que la dirección abre y que está permitida en este entorno."
+    },
+    "step_shot": {
+      "not_found": "La captura de pantalla de este paso no está disponible."
     }
   },
   "validation": {
@@ -393,7 +396,13 @@
       "tabNew": "La pestaña que se abrió",
       "tabPrevious": "Volver a la pestaña anterior"
     },
-    "inFrame": "en un marco (iframe)"
+    "inFrame": "en un marco (iframe)",
+    "shot": {
+      "show": "Página tras este paso",
+      "hide": "Ocultar imagen",
+      "loading": "Cargando la imagen…",
+      "alt": "La página justo después de este paso"
+    }
   },
   "navigationBlocked": {
     "title": "Navegación bloqueada",

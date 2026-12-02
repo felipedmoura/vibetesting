@@ -26,6 +26,7 @@ import {
 } from '../../lib/step-summary.ts';
 import { Field } from '../../components/Field.tsx';
 import { FragileBadge } from '../../components/FragileBadge.tsx';
+import { StepShot, type StepShotSource } from '../../components/StepShot.tsx';
 import { variableNameForLocator } from '../../lib/variables.ts';
 import { CustomLocatorForm } from './CustomLocatorForm.tsx';
 import { PageFieldsPanel } from './PageFieldsPanel.tsx';
@@ -41,6 +42,8 @@ interface StepEditorProps {
   variables: readonly VariableOption[];
   /** The environment the workflow runs in; needed to read pages and save variables. */
   environment?: EnvironmentResource | undefined;
+  /** Pictures taken while recording, when the workflow has them. */
+  shots?: StepShotSource | undefined;
   onEnvironmentChanged?: (() => void) | undefined;
   onChange: (steps: Step[]) => void;
 }
@@ -50,6 +53,7 @@ export function StepEditor({
   steps,
   variables,
   environment,
+  shots,
   onEnvironmentChanged,
   onChange,
 }: StepEditorProps) {
@@ -164,6 +168,7 @@ export function StepEditor({
                   ))}
                 </select>
               ) : null}
+              {shots ? <StepShot stepId={step.id} source={shots} /> : null}
               {environment && wantsVariable(step, variables) ? (
                 <button
                   type="button"

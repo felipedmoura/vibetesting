@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   EnvironmentKind,
@@ -9,6 +9,7 @@ import {
   type WorkflowSummaryResource,
 } from '@vibetesting/contracts';
 import type { Step } from '@vibetesting/workflow-schema';
+import type { StepShotSource } from '../../components/StepShot.tsx';
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
@@ -64,6 +65,18 @@ export function WorkflowDetail({
   const current = automation.run?.workflowId === workflow.id ? automation.run : undefined;
   const running = automation.run?.status === RunStatus.Running;
   const steps = full.data?.workflow.steps ?? [];
+  const stepShots = full.data?.stepShots;
+  const shots = useMemo<StepShotSource | undefined>(
+    () =>
+      stepShots && stepShots.length > 0
+        ? {
+            has: (stepId) => stepShots.includes(stepId),
+            load: (stepId) =>
+              engineRequest(RpcMethod.WorkflowsStepShot, { workflowId: workflow.id, stepId }),
+          }
+        : undefined,
+    [stepShots, workflow.id],
+  );
   const isProduction = environment?.kind === EnvironmentKind.Production;
 
   async function saveSteps() {
@@ -208,6 +221,7 @@ export function WorkflowDetail({
                 steps={editedSteps}
                 variables={environment?.variables ?? []}
                 environment={environment}
+                shots={shots}
                 onEnvironmentChanged={onEnvironmentChanged}
                 onChange={setEditedSteps}
               />
@@ -251,6 +265,7 @@ export function WorkflowDetail({
           ) : steps.length > 0 && !current ? (
             <StepList
               steps={steps}
+              {...(shots ? { shots } : {})}
               {...(environment
                 ? {
                     pageFields: {

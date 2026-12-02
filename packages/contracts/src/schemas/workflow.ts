@@ -10,6 +10,8 @@ export const createWorkflowDataSchema = z.strictObject({
   environmentId: idSchema,
   name: nameSchema,
   steps: stepsSchema.default([]),
+  /** Recording whose per-step screenshots go with the new workflow. */
+  recordingId: idSchema.optional(),
 });
 
 /** Partial update: absent = unchanged. A changed `steps` list saves a new version. */
@@ -20,6 +22,19 @@ export const updateWorkflowDataSchema = z.strictObject({
 });
 
 export type ListWorkflowsData = z.infer<typeof listWorkflowsDataSchema>;
+export const workflowStepShotDataSchema = z.strictObject({
+  workflowId: idSchema,
+  stepId: idSchema,
+});
+
+export type WorkflowStepShotData = z.infer<typeof workflowStepShotDataSchema>;
+
+/** A screenshot of the page after a step, as taken while recording. */
+export interface StepShotResource {
+  mimeType: 'image/jpeg';
+  dataBase64: string;
+}
+
 export type CreateWorkflowData = z.infer<typeof createWorkflowDataSchema>;
 export type UpdateWorkflowData = z.infer<typeof updateWorkflowDataSchema>;
 
@@ -38,4 +53,6 @@ export interface WorkflowSummaryResource {
 export interface WorkflowResource extends WorkflowSummaryResource {
   /** Latest version of the document; `name` and `environmentId` mirror the record. */
   workflow: Workflow;
+  /** Ids of the steps that have a recorded screenshot. */
+  stepShots: string[];
 }

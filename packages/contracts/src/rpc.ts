@@ -34,13 +34,15 @@ import {
   updateEnvironmentDataSchema,
 } from './schemas/environment.ts';
 import { createProjectDataSchema, updateProjectDataSchema } from './schemas/project.ts';
-import { startRecordingDataSchema } from './schemas/recorder.ts';
+import { recorderStepShotDataSchema, startRecordingDataSchema } from './schemas/recorder.ts';
 import { listRunsDataSchema, runEvidenceDataSchema, startRunDataSchema } from './schemas/run.ts';
 import { updateSettingsDataSchema } from './schemas/settings.ts';
 import {
   createWorkflowDataSchema,
   listWorkflowsDataSchema,
   updateWorkflowDataSchema,
+  workflowStepShotDataSchema,
+  type StepShotResource,
 } from './schemas/workflow.ts';
 
 /**
@@ -133,6 +135,7 @@ export const rpcParamSchemas = {
   [RpcMethod.WorkflowsCreate]: createWorkflowDataSchema,
   [RpcMethod.WorkflowsUpdate]: updateWorkflowDataSchema,
   [RpcMethod.WorkflowsDelete]: byIdSchema,
+  [RpcMethod.WorkflowsStepShot]: workflowStepShotDataSchema,
   [RpcMethod.RunsList]: listRunsDataSchema,
   [RpcMethod.RunsGet]: byIdSchema,
   [RpcMethod.RunsStart]: startRunDataSchema,
@@ -143,6 +146,7 @@ export const rpcParamSchemas = {
   [RpcMethod.RecorderStatus]: emptyParamsSchema,
   [RpcMethod.RecorderStart]: startRecordingDataSchema,
   [RpcMethod.RecorderStop]: emptyParamsSchema,
+  [RpcMethod.RecorderStepShot]: recorderStepShotDataSchema,
   [RpcMethod.BrowserStatus]: emptyParamsSchema,
   [RpcMethod.BrowserInstall]: emptyParamsSchema,
   [RpcMethod.BrowserLaunch]: launchBrowserDataSchema,
@@ -173,6 +177,7 @@ export interface RpcResults {
   [RpcMethod.WorkflowsCreate]: WorkflowResource;
   [RpcMethod.WorkflowsUpdate]: WorkflowResource;
   [RpcMethod.WorkflowsDelete]: DeletedResource;
+  [RpcMethod.WorkflowsStepShot]: StepShotResource;
   [RpcMethod.RunsList]: RunSummaryResource[];
   [RpcMethod.RunsGet]: RunResource;
   [RpcMethod.RunsStart]: RunResource;
@@ -184,6 +189,7 @@ export interface RpcResults {
   [RpcMethod.RecorderStatus]: RecorderStateResource;
   [RpcMethod.RecorderStart]: RecorderStateResource;
   [RpcMethod.RecorderStop]: RecorderDraftResource;
+  [RpcMethod.RecorderStepShot]: StepShotResource;
   [RpcMethod.BrowserStatus]: BrowserStateResource;
   [RpcMethod.BrowserInstall]: BrowserStateResource;
   [RpcMethod.BrowserLaunch]: BrowserStateResource;

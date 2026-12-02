@@ -5,6 +5,7 @@ import { RunStepStatus, runStepStatusLabel, type RunStepResource } from '@vibete
 import { StepType, type Step } from '@vibetesting/workflow-schema';
 import { PageFieldsPanel } from '../features/workflows/PageFieldsPanel.tsx';
 import { FragileBadge } from './FragileBadge.tsx';
+import { StepShot, type StepShotSource } from './StepShot.tsx';
 import {
   type Translate,
   fallbackCount,
@@ -19,6 +20,8 @@ interface StepListProps {
   results?: ReadonlyMap<string, RunStepResource>;
   /** Called for a failed step that has a screenshot. */
   onShowEvidence?: (stepId: string) => void;
+  /** When given, steps recorded with a screenshot can show it. */
+  shots?: StepShotSource;
   /** When given, "Open" steps can be expanded to list the page's form fields. */
   pageFields?: {
     environment: EnvironmentResource;
@@ -28,7 +31,7 @@ interface StepListProps {
 }
 
 /** Read-only list of workflow steps, optionally decorated with a run's results. */
-export function StepList({ steps, results, onShowEvidence, pageFields }: StepListProps) {
+export function StepList({ steps, results, onShowEvidence, pageFields, shots }: StepListProps) {
   const { t } = useTranslation();
   const translate: Translate = (key, options) => t(key, { ...options });
   const [expanded, setExpanded] = useState<string>();
@@ -51,6 +54,7 @@ export function StepList({ steps, results, onShowEvidence, pageFields }: StepLis
                 ) : null}
                 {!step.enabled ? <span className="faint">{t('steps.disabled')}</span> : null}
               </span>
+              {shots ? <StepShot stepId={step.id} source={shots} /> : null}
               {pageFields && step.type === StepType.Navigate ? (
                 <button
                   type="button"
