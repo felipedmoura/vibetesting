@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@vibetesting/contracts": "workspace:*",
     "@vibetesting/workflow-schema": "workspace:*",
     "playwright-core": "~1.65.2"
   }

@@ -56,6 +56,14 @@
       "busy": "A recording is already in progress. Stop it first.",
       "not_recording": "No recording is in progress."
     },
+    "run": {
+      "locator_not_found": "The element could not be found on the page.",
+      "locator_ambiguous": "More than one element matches and none can be told apart.",
+      "step_timeout": "The step took too long.",
+      "step_failed": "The step failed.",
+      "variable_missing": "A variable used by this step has no value.",
+      "navigation_blocked": "The step tried to leave the allowed domains."
+    },
     "browser": {
       "not_installed": "Install the browser first (Settings → Browser).",
       "busy": "The browser is busy. Close the current session first.",

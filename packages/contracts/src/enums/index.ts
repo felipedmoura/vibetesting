@@ -5,5 +5,6 @@ export * from './locale.ts';
 export * from './log-action.ts';
 export * from './recorder-status.ts';
 export * from './rpc-method.ts';
+export * from './run-error.ts';
 export * from './rpc-notification.ts';
 export * from './run-status.ts';

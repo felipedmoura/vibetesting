@@ -127,6 +127,9 @@ importers:
 
   packages/execution:
     dependencies:
+      '@vibetesting/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@vibetesting/workflow-schema':
         specifier: workspace:*
         version: link:../workflow-schema

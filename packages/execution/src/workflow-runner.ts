@@ -1,0 +1,115 @@
+import { RunStatus, RunStepStatus, type RunErrorKey } from '@vibetesting/contracts';
+import type { Step, Workflow } from '@vibetesting/workflow-schema';
+import { executeStep, type StepContext } from './step-executor.ts';
+import { toStepError } from './step-error.ts';
+
+export interface StepResult {
+  stepId: string;
+  position: number;
+  status: RunStepStatus;
+  errorKey: RunErrorKey | null;
+  /** Path returned by `RunHooks.onStepFailed`, e.g. a screenshot. */
+  evidencePath: string | null;
+  usedFallback: boolean;
+  durationMs: number;
+}
+
+export interface RunHooks {
+  /** Called before a step starts (not for disabled or skipped steps). */
+  onStepStarted?(step: Step, position: number): void;
+  /** Called after every step, including skipped ones, in order. */
+  onStepFinished?(result: StepResult): void;
+  /** Called when a step fails, while the page is still in the failing state. */
+  onStepFailed?(step: Step, position: number): Promise<string | null>;
+  /** Aborting stops the run before the next step and ends it as cancelled. */
+  signal?: AbortSignal;
+}
+
+export interface RunOutcome {
+  status: RunStatus;
+  steps: StepResult[];
+}
+
+/** Settles as soon as `signal` aborts, even if the underlying work is still running. */
+function raceAbort<T>(work: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
+  if (!signal) return work;
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new Error('Run cancelled'));
+    if (signal.aborted) return onAbort();
+    signal.addEventListener('abort', onAbort, { once: true });
+    work.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+  });
+}
+
+/**
+ * Replays a workflow in order. A failing step ends the run: the rest are
+ * reported as skipped so the history always lists every step. Disabled steps
+ * are skipped without failing the run. Aborting returns promptly; the step that was in
+ * flight keeps running until the caller closes the browser.
+ */
+export async function runWorkflow(
+  workflow: Workflow,
+  context: StepContext,
+  hooks: RunHooks = {},
+): Promise<RunOutcome> {
+  const results: StepResult[] = [];
+  let stopped: RunStatus | null = null;
+
+  const record = (result: StepResult) => {
+    results.push(result);
+    hooks.onStepFinished?.(result);
+  };
+
+  for (const [position, step] of workflow.steps.entries()) {
+    const skipped = (): StepResult => ({
+      stepId: step.id,
+      position,
+      status: RunStepStatus.Skipped,
+      errorKey: null,
+      evidencePath: null,
+      usedFallback: false,
+      durationMs: 0,
+    });
+
+    if (stopped === null && hooks.signal?.aborted) stopped = RunStatus.Cancelled;
+    if (stopped !== null || !step.enabled) {
+      record(skipped());
+      continue;
+    }
+
+    hooks.onStepStarted?.(step, position);
+    const startedAt = Date.now();
+    try {
+      const { usedFallback } = await raceAbort(executeStep(step, context), hooks.signal);
+      record({
+        stepId: step.id,
+        position,
+        status: RunStepStatus.Passed,
+        errorKey: null,
+        evidencePath: null,
+        usedFallback,
+        durationMs: Date.now() - startedAt,
+      });
+    } catch (error) {
+      // An abort closes the browser, which surfaces as a step error: it is a cancel, not a failure.
+      if (hooks.signal?.aborted) {
+        stopped = RunStatus.Cancelled;
+        record({ ...skipped(), durationMs: Date.now() - startedAt });
+        continue;
+      }
+      const evidencePath = await hooks.onStepFailed?.(step, position).catch(() => null);
+      stopped = RunStatus.Failed;
+      record({
+        stepId: step.id,
+        position,
+        status: RunStepStatus.Failed,
+        errorKey: toStepError(error).key,
+        evidencePath: evidencePath ?? null,
+        usedFallback: false,
+        durationMs: Date.now() - startedAt,
+      });
+    }
+  }
+
+  return { status: stopped ?? RunStatus.Passed, steps: results };
+}

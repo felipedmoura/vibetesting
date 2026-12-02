@@ -56,6 +56,14 @@
       "busy": "Ya hay una grabación en curso. Detenla primero.",
       "not_recording": "No hay ninguna grabación en curso."
     },
+    "run": {
+      "locator_not_found": "No se encontró el elemento en la página.",
+      "locator_ambiguous": "Más de un elemento coincide y no se pueden distinguir.",
+      "step_timeout": "El paso tardó demasiado.",
+      "step_failed": "El paso falló.",
+      "variable_missing": "Una variable usada en este paso no tiene valor.",
+      "navigation_blocked": "El paso intentó salir de los dominios permitidos."
+    },
     "browser": {
       "not_installed": "Instala primero el navegador (Ajustes → Navegador).",
       "busy": "El navegador está ocupado. Cierra primero la sesión actual.",

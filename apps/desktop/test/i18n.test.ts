@@ -8,6 +8,7 @@ import {
   environmentKindLabel,
   environmentKinds,
   RecorderWarning,
+  RunErrorKey,
   recorderWarningLabel,
   locales,
 } from '@vibetesting/contracts';
@@ -63,6 +64,7 @@ describe('translations', () => {
   it('cover every error code, validation key and enum label', () => {
     const required = [
       ...Object.values(ErrorCode),
+      ...Object.values(RunErrorKey),
       ...Object.values(ValidationKey),
       ...Object.values(WorkflowValidationKey),
       ...Object.values(BrowserStatus).map(browserStatusLabel),
