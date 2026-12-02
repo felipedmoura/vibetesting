@@ -57,6 +57,33 @@ as-is.
 | -------------------------- | ------------------------------- |
 | `browser.state_changed`    | `BrowserStateResource`          |
 | `browser.install_progress` | `{ "percent": number \| null }` |
+| `recorder.state_changed`   | `RecorderStateResource`         |
+| `recorder.step_added`      | `{ index, step }`               |
+| `recorder.step_replaced`   | `{ index, step }`               |
+| `recorder.warning`         | `{ warning: RecorderWarning }`  |
+
+## Recorder
+
+`recorder.start { environmentId }` opens the managed browser with capture enabled and records the
+initial `navigate` step. `recorder.stop` closes the browser if it is still open and returns the
+**draft** `{ environmentId, steps, warnings }`; nothing is saved until the caller sends the steps to
+`workflows.create`. `recorder.status` returns `{ status, environmentId, stepCount }` where status
+is `idle`, `recording` or `finished` (the user closed the window; the draft awaits `recorder.stop`).
+
+Only one recording or browser session exists at a time (`errors.recorder.busy`,
+`errors.browser.busy`).
+
+How events become steps:
+
+- The page script reports click, fill, select, check and Enter/Escape. Passwords are never sent;
+  they become `{ kind: "variable", name: "PASSWORD" }` and the warning `password_variable`.
+- Each target is verified in the real page: a candidate is kept only if it matches exactly one
+  element and that element is the one the user touched. If the click navigated away before the
+  check ran, the page's own uniqueness count is used instead.
+- Main-frame navigations that follow a recorded action within 2 s are the action's consequence
+  and are not recorded; other navigations (address bar) become `navigate` steps.
+- Not recorded in v1: actions inside frames (`frame_not_supported`), other tabs or windows
+  (`page_not_supported`), file uploads, drag and drop, hover.
 
 The shell re-emits them to the webview as the Tauri event `engine://notification`.
 `engine://status` (`{ "running": boolean }`) reports the engine process state.

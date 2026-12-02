@@ -7,6 +7,8 @@ import {
   browserStatusLabel,
   environmentKindLabel,
   environmentKinds,
+  RecorderWarning,
+  recorderWarningLabel,
   locales,
 } from '@vibetesting/contracts';
 import { Section } from '../src/app/navigation.ts';
@@ -65,6 +67,7 @@ describe('translations', () => {
       ...Object.values(WorkflowValidationKey),
       ...Object.values(BrowserStatus).map(browserStatusLabel),
       ...environmentKinds.map(environmentKindLabel),
+      ...Object.values(RecorderWarning).map(recorderWarningLabel),
       ...Object.values(Section).map((section) => `nav.${section}`),
       ...locales.map((locale) => `languages.${locale}`),
     ];

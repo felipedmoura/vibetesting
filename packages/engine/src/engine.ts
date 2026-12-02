@@ -13,6 +13,7 @@ import { systemClock, type Clock } from './clock.ts';
 import { EventBus } from './events/event-bus.ts';
 import { createBrowserHandlers } from './handlers/browser-handlers.ts';
 import { createEnvironmentHandlers } from './handlers/environment-handlers.ts';
+import { createRecorderHandlers } from './handlers/recorder-handlers.ts';
 import { createProjectHandlers } from './handlers/project-handlers.ts';
 import { createSystemHandlers } from './handlers/system-handlers.ts';
 import { createWorkflowHandlers } from './handlers/workflow-handlers.ts';
@@ -22,6 +23,7 @@ import type { Notifier } from './rpc/notifier.ts';
 import { BrowserService, type BrowserServiceOptions } from './services/browser-service.ts';
 import { EnvironmentService } from './services/environment-service.ts';
 import { ProjectService } from './services/project-service.ts';
+import { RecorderService } from './services/recorder-service.ts';
 import { SettingsService } from './services/settings-service.ts';
 import { WorkflowService } from './services/workflow-service.ts';
 
@@ -40,6 +42,7 @@ export interface Engine {
     projects: ProjectService;
     environments: EnvironmentService;
     workflows: WorkflowService;
+    recorder: RecorderService;
     settings: SettingsService;
     browser: BrowserService;
   };
@@ -96,12 +99,15 @@ export function createEngine({
     clock,
   );
 
+  const recorder = new RecorderService(database, browser, environments, events, notifier, logger);
+
   const dispatcher = new RpcDispatcher(
     {
       ...createSystemHandlers(settings),
       ...createProjectHandlers(projects),
       ...createEnvironmentHandlers(environments),
       ...createWorkflowHandlers(workflows),
+      ...createRecorderHandlers(recorder),
       ...createBrowserHandlers(browser),
     },
     logger,
@@ -110,7 +116,7 @@ export function createEngine({
   return {
     dispatcher,
     events,
-    services: { projects, environments, workflows, settings, browser },
+    services: { projects, environments, workflows, recorder, settings, browser },
     shutdown: () => browser.shutdown(),
   };
 }

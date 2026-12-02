@@ -52,6 +52,10 @@
       "name_taken": "Un autre flux de ce projet utilise déjà ce nom.",
       "invalid": "Ce flux est endommagé et ne peut pas être ouvert."
     },
+    "recorder": {
+      "busy": "Un enregistrement est déjà en cours. Arrêtez-le d’abord.",
+      "not_recording": "Aucun enregistrement en cours."
+    },
     "browser": {
       "not_installed": "Installez d’abord le navigateur (Paramètres → Navigateur).",
       "busy": "Le navigateur est occupé. Fermez d’abord la session en cours.",
@@ -73,6 +77,15 @@
     "workflow": {
       "duplicate_step_id": "Deux étapes ont le même identifiant.",
       "unsupported_version": "Ce flux a été créé par une version plus récente de l’application."
+    }
+  },
+  "recorder": {
+    "warning": {
+      "password_variable": "Un champ de mot de passe a été enregistré comme la variable PASSWORD. Créez une variable secrète portant ce nom.",
+      "frame_not_supported": "Les actions dans les frames ne sont pas encore enregistrées.",
+      "page_not_supported": "Les actions dans d’autres onglets ou fenêtres ne sont pas enregistrées.",
+      "locator_not_found": "Certaines actions ont été ignorées car l’élément n’a pas pu être identifié de façon fiable.",
+      "step_limit_reached": "La limite d’étapes a été atteinte. Les actions suivantes n’ont pas été enregistrées."
     }
   },
   "browser": {

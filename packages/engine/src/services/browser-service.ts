@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import type * as PlaywrightModule from 'playwright-core';
-import type { Browser } from 'playwright-core';
+import type { Browser, BrowserContext, Page } from 'playwright-core';
 import {
   BrowserStatus,
   ErrorCode,
@@ -24,6 +24,12 @@ export interface BrowserServiceOptions {
   /** Headless is only meant for automated tests of the engine itself. */
   headless: boolean;
 }
+
+/**
+ * Lets a feature (the recorder) prepare the fresh context before the first
+ * navigation, e.g. install init scripts and bindings.
+ */
+export type SessionConfigurer = (context: BrowserContext, page: Page) => Promise<void>;
 
 interface ActiveSession {
   browser: Browser;
@@ -84,7 +90,10 @@ export class BrowserService {
   }
 
   /** Opens a headed Chromium on the environment's base URL. */
-  async launch(environmentId: string): Promise<BrowserStateResource> {
+  async launch(
+    environmentId: string,
+    configure?: SessionConfigurer,
+  ): Promise<BrowserStateResource> {
     this.assertIdle();
     const environment = this.environmentService.get(environmentId);
     if (!(await this.isInstalled())) {
@@ -93,12 +102,14 @@ export class BrowserService {
 
     this.launching = true;
     await this.publishState();
+    let launched: Browser | undefined;
     try {
       const { chromium } = await this.loadPlaywright();
       const browser = await chromium.launch({
         headless: this.options.headless,
         channel: 'chromium',
       });
+      launched = browser;
       const context = await browser.newContext({ viewport: null });
       await installNavigationGuard(
         context,
@@ -106,6 +117,7 @@ export class BrowserService {
         (host) => this.logger.warn('Blocked navigation outside allowed domains', { host }),
       );
       const page = await context.newPage();
+      await configure?.(context, page);
       const session: BrowserSessionResource = {
         projectId: environment.projectId,
         environmentId: environment.id,
@@ -130,6 +142,7 @@ export class BrowserService {
       }
     } catch (error) {
       if (!this.active) {
+        await launched?.close().catch(() => undefined);
         this.logger.error('Browser launch failed', { error });
         throw new EngineError(ErrorCode.BrowserLaunchFailed, 'Browser launch failed');
       }

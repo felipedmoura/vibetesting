@@ -52,6 +52,8 @@ export type DomainEvent =
   | { type: 'WorkflowNameUpdated'; workflow: WorkflowRecord; oldValue: string; newValue: string }
   | { type: 'WorkflowVersionSaved'; workflow: WorkflowRecord; version: number; stepCount: number }
   | { type: 'WorkflowDeleted'; workflow: WorkflowRecord }
+  | { type: 'RecordingStarted'; environmentId: string }
+  | { type: 'RecordingStopped'; environmentId: string; stepCount: number }
   | { type: 'SettingsLocaleUpdated'; oldValue: Locale; newValue: Locale }
   | { type: 'BrowserInstalled'; browserVersion: string }
   | { type: 'BrowserLaunched'; session: BrowserSessionResource }

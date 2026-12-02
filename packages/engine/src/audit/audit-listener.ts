@@ -11,6 +11,7 @@ const EntityType = {
   Workflow: 'workflow',
   Settings: 'settings',
   Browser: 'browser',
+  Recorder: 'recorder',
 } as const;
 
 type EntityType = (typeof EntityType)[keyof typeof EntityType];
@@ -152,6 +153,17 @@ const auditMappers: { [T in DomainEventType]: (event: DomainEventOf<T>) => Audit
     entityId: workflow.id,
     oldValue: { name: workflow.name },
     context: { projectId: workflow.projectId, environmentId: workflow.environmentId },
+  }),
+  RecordingStarted: ({ environmentId }) => ({
+    action: LogAction.RecordingStarted,
+    entityType: EntityType.Recorder,
+    entityId: environmentId,
+  }),
+  RecordingStopped: ({ environmentId, stepCount }) => ({
+    action: LogAction.RecordingStopped,
+    entityType: EntityType.Recorder,
+    entityId: environmentId,
+    newValue: { stepCount },
   }),
   SettingsLocaleUpdated: ({ oldValue, newValue }) => ({
     action: LogAction.SettingsLocaleUpdated,

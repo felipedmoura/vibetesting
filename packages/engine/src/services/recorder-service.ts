@@ -1,0 +1,366 @@
+import type { BrowserContext, Frame, Page } from 'playwright-core';
+import {
+  ErrorCode,
+  RecorderStatus,
+  RecorderWarning,
+  RpcNotification,
+  type RecorderDraftResource,
+  type RecorderStateResource,
+} from '@vibetesting/contracts';
+import { toPlaywrightLocator } from '@vibetesting/execution';
+import type { Database } from '@vibetesting/storage';
+import type { Locator, LocatorCandidate, Step } from '@vibetesting/workflow-schema';
+import { newId } from '../clock.ts';
+import { EngineError } from '../errors.ts';
+import type { EventBus } from '../events/event-bus.ts';
+import type { Logger } from '../logger.ts';
+import { BINDING_NAME, captureScript, markerSelector } from '../recorder/capture-script.ts';
+import { captureEventSchema, type CaptureEvent } from '../recorder/capture-event.ts';
+import type { Notifier } from '../rpc/notifier.ts';
+import type { BrowserService } from './browser-service.ts';
+import type { EnvironmentService } from './environment-service.ts';
+
+/** Who called the binding (Playwright does not export this type). */
+type BindingSource = Parameters<Parameters<BrowserContext['exposeBinding']>[1]>[0];
+
+const MAX_STEPS = 500;
+const MAX_FALLBACKS = 5;
+/** A main-frame navigation this soon after a recorded action is its consequence, not a new step. */
+const NAVIGATION_FOLLOWS_ACTION_MS = 2000;
+/** Variable referenced by a recorded password field; the user binds its secret value later. */
+const PASSWORD_VARIABLE = 'PASSWORD';
+
+interface Recording {
+  environmentId: string;
+  origin: string;
+  page: Page | null;
+  steps: Step[];
+  warnings: Set<RecorderWarning>;
+  /** Navigations are ignored until the initial page load finished. */
+  armed: boolean;
+  lastActionAt: number;
+}
+
+/**
+ * Turns the user's actions in the managed browser into a draft list of steps.
+ * Nothing is persisted here: `stop` hands the draft to the caller, which saves
+ * it through `WorkflowService`.
+ */
+export class RecorderService {
+  private status: RecorderStatus = RecorderStatus.Idle;
+  private recording: Recording | null = null;
+  /** Serializes event handling so steps keep the order the user acted in. */
+  private queue: Promise<unknown> = Promise.resolve();
+
+  constructor(
+    private readonly database: Database,
+    private readonly browser: BrowserService,
+    private readonly environments: EnvironmentService,
+    private readonly events: EventBus,
+    private readonly notifier: Notifier,
+    private readonly logger: Logger,
+    private readonly now: () => number = Date.now,
+  ) {
+    events.on('BrowserClosed', () => {
+      if (this.status === RecorderStatus.Recording) {
+        this.status = RecorderStatus.Finished;
+        this.publishState();
+      }
+    });
+  }
+
+  state(): RecorderStateResource {
+    return {
+      status: this.status,
+      environmentId: this.recording?.environmentId ?? null,
+      stepCount: this.recording?.steps.length ?? 0,
+    };
+  }
+
+  async start(environmentId: string): Promise<RecorderStateResource> {
+    if (this.status !== RecorderStatus.Idle) {
+      throw new EngineError(ErrorCode.RecorderBusy, 'A recording is already in progress');
+    }
+    const environment = this.environments.get(environmentId);
+    const baseUrl = new URL(environment.baseUrl);
+    const recording: Recording = {
+      environmentId,
+      origin: baseUrl.origin,
+      page: null,
+      steps: [],
+      warnings: new Set(),
+      armed: false,
+      lastActionAt: 0,
+    };
+    this.recording = recording;
+    this.status = RecorderStatus.Recording;
+
+    try {
+      await this.browser.launch(environmentId, (context, page) =>
+        this.configure(recording, context, page),
+      );
+    } catch (error) {
+      this.reset();
+      throw error;
+    }
+
+    this.push(recording, {
+      id: newId(),
+      type: 'navigate',
+      enabled: true,
+      url: `${baseUrl.pathname}${baseUrl.search}` || '/',
+    });
+    recording.armed = true;
+    this.database.transaction(() =>
+      this.events.dispatch({ type: 'RecordingStarted', environmentId }),
+    );
+    this.publishState();
+    return this.state();
+  }
+
+  /** Ends the recording (closing the browser if still open) and returns the draft. */
+  async stop(): Promise<RecorderDraftResource> {
+    const recording = this.recording;
+    if (this.status === RecorderStatus.Idle || !recording) {
+      throw new EngineError(ErrorCode.RecorderNotRecording, 'No recording in progress');
+    }
+    recording.armed = false;
+    if (this.status === RecorderStatus.Recording) {
+      await this.browser.close().catch(() => undefined);
+    }
+    await this.queue.catch(() => undefined);
+
+    const draft: RecorderDraftResource = {
+      environmentId: recording.environmentId,
+      steps: recording.steps,
+      warnings: [...recording.warnings],
+    };
+    this.database.transaction(() =>
+      this.events.dispatch({
+        type: 'RecordingStopped',
+        environmentId: recording.environmentId,
+        stepCount: recording.steps.length,
+      }),
+    );
+    this.reset();
+    return draft;
+  }
+
+  /** Called by the engine on exit; the browser itself is closed by BrowserService. */
+  private reset(): void {
+    this.recording = null;
+    this.status = RecorderStatus.Idle;
+    this.publishState();
+  }
+
+  private async configure(
+    recording: Recording,
+    context: BrowserContext,
+    page: Page,
+  ): Promise<void> {
+    recording.page = page;
+    await context.exposeBinding(BINDING_NAME, (source: BindingSource, payload: unknown) => {
+      const result = this.queue.then(() => this.handleCapture(recording, source, payload));
+      this.queue = result.catch(() => undefined);
+      return result.catch((error: unknown) => {
+        this.logger.warn('Failed to record an event', { error });
+      });
+    });
+    await context.addInitScript(captureScript);
+    page.on('framenavigated', (frame) => {
+      if (frame === page.mainFrame()) this.handleNavigation(recording, frame.url());
+    });
+  }
+
+  private handleNavigation(recording: Recording, url: string): void {
+    if (!recording.armed || this.recording !== recording) return;
+    if (this.now() - recording.lastActionAt < NAVIGATION_FOLLOWS_ACTION_MS) return;
+    let target: URL;
+    try {
+      target = new URL(url);
+    } catch {
+      return;
+    }
+    const last = recording.steps.at(-1);
+    const next =
+      target.origin === recording.origin ? `${target.pathname}${target.search}${target.hash}` : url;
+    if (last?.type === 'navigate' && last.url === next) return;
+    this.push(recording, { id: newId(), type: 'navigate', enabled: true, url: next });
+  }
+
+  private async handleCapture(
+    recording: Recording,
+    source: BindingSource,
+    payload: unknown,
+  ): Promise<void> {
+    if (!recording.armed || this.recording !== recording) return;
+
+    if (source.page !== recording.page) {
+      this.warn(recording, RecorderWarning.PageNotSupported);
+      return;
+    }
+    if (source.frame !== source.page.mainFrame()) {
+      this.warn(recording, RecorderWarning.FrameNotSupported);
+      return;
+    }
+    const parsed = captureEventSchema.safeParse(payload);
+    if (!parsed.success) {
+      this.logger.warn('Ignored malformed capture event');
+      return;
+    }
+    recording.lastActionAt = this.now();
+    const event = parsed.data;
+
+    if (event.kind === 'press') {
+      this.push(recording, {
+        id: newId(),
+        type: 'press',
+        enabled: true,
+        key: event.key,
+      });
+      return;
+    }
+
+    const target = await this.verifiedLocator(source.frame, event);
+    if (!target) {
+      this.warn(recording, RecorderWarning.LocatorNotFound);
+      return;
+    }
+    this.addTargetedStep(recording, event, target);
+  }
+
+  private addTargetedStep(
+    recording: Recording,
+    event: Exclude<CaptureEvent, { kind: 'press' }>,
+    target: Locator,
+  ): void {
+    const base = { id: newId(), enabled: true } as const;
+    const last = recording.steps.at(-1);
+    const sameTarget = (other: Step | undefined): boolean =>
+      other !== undefined &&
+      'target' in other &&
+      other.target !== undefined &&
+      other.target.strategy === target.strategy &&
+      other.target.value === target.value &&
+      other.target.name === target.name;
+
+    switch (event.kind) {
+      case 'click': {
+        const step: Step = {
+          ...base,
+          type: 'click',
+          target,
+          button: 'left',
+          doubleClick: event.doubleClick,
+        };
+        // A double click arrives after the single click it contains: merge them.
+        if (event.doubleClick && last?.type === 'click' && sameTarget(last)) {
+          this.replaceLast(recording, step);
+        } else {
+          this.push(recording, step);
+        }
+        return;
+      }
+      case 'fill': {
+        if (event.isPassword) this.warn(recording, RecorderWarning.PasswordVariable);
+        const step: Step = {
+          ...base,
+          type: 'fill',
+          target,
+          value: event.isPassword
+            ? { kind: 'variable', name: PASSWORD_VARIABLE }
+            : { kind: 'text', text: event.value },
+        };
+        // Retyping the same field replaces the previous value instead of stacking steps.
+        if (last?.type === 'fill' && sameTarget(last)) {
+          this.replaceLast(recording, step);
+        } else {
+          this.push(recording, step);
+        }
+        return;
+      }
+      case 'select':
+        this.push(recording, {
+          ...base,
+          type: 'select',
+          target,
+          option:
+            event.value === ''
+              ? { by: 'label', value: event.label }
+              : { by: 'value', value: event.value },
+        });
+        return;
+      case 'check':
+        this.push(recording, { ...base, type: 'check', target, checked: event.checked });
+        return;
+    }
+  }
+
+  /**
+   * Keeps only candidates that match exactly one element, and that element is the
+   * one the user touched (identified by the short-lived marker attribute). The
+   * first survivor is the primary locator, the others become fallbacks.
+   *
+   * A click can navigate and destroy the document before this runs: then the
+   * marker is gone and the uniqueness the page computed at event time is used.
+   */
+  private async verifiedLocator(
+    frame: Frame,
+    event: Exclude<CaptureEvent, { kind: 'press' }>,
+  ): Promise<Locator | null> {
+    let verified: LocatorCandidate[];
+    try {
+      const marked = frame.locator(markerSelector(event.token));
+      if ((await marked.count()) === 0) {
+        verified = this.pageVerified(event);
+      } else {
+        verified = [];
+        for (const { locator } of event.candidates) {
+          const found = toPlaywrightLocator(frame, locator);
+          if ((await found.count()) === 1 && (await found.and(marked).count()) === 1) {
+            verified.push(locator);
+          }
+        }
+      }
+    } catch (error) {
+      this.logger.warn('Locator verification interrupted', { error });
+      verified = this.pageVerified(event);
+    }
+    const [primary, ...rest] = verified;
+    if (!primary) return null;
+    return { ...primary, fallbacks: rest.slice(0, MAX_FALLBACKS) };
+  }
+
+  private pageVerified(event: Exclude<CaptureEvent, { kind: 'press' }>): LocatorCandidate[] {
+    return event.candidates.filter(({ unique }) => unique).map(({ locator }) => locator);
+  }
+
+  private push(recording: Recording, step: Step): void {
+    if (recording.steps.length >= MAX_STEPS) {
+      this.warn(recording, RecorderWarning.StepLimitReached);
+      return;
+    }
+    recording.steps.push(step);
+    this.notifier.notify(RpcNotification.RecorderStepAdded, {
+      index: recording.steps.length - 1,
+      step,
+    });
+    this.publishState();
+  }
+
+  private replaceLast(recording: Recording, step: Step): void {
+    const index = recording.steps.length - 1;
+    recording.steps[index] = step;
+    this.notifier.notify(RpcNotification.RecorderStepReplaced, { index, step });
+  }
+
+  private warn(recording: Recording, warning: RecorderWarning): void {
+    if (recording.warnings.has(warning)) return;
+    recording.warnings.add(warning);
+    this.notifier.notify(RpcNotification.RecorderWarning, { warning });
+  }
+
+  private publishState(): void {
+    this.notifier.notify(RpcNotification.RecorderStateChanged, this.state());
+  }
+}

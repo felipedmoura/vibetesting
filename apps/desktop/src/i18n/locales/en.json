@@ -52,6 +52,10 @@
       "name_taken": "Another workflow of this project already uses this name.",
       "invalid": "This workflow is damaged and cannot be opened."
     },
+    "recorder": {
+      "busy": "A recording is already in progress. Stop it first.",
+      "not_recording": "No recording is in progress."
+    },
     "browser": {
       "not_installed": "Install the browser first (Settings → Browser).",
       "busy": "The browser is busy. Close the current session first.",
@@ -73,6 +77,15 @@
     "workflow": {
       "duplicate_step_id": "Two steps share the same identifier.",
       "unsupported_version": "This workflow was created by a newer version of the app."
+    }
+  },
+  "recorder": {
+    "warning": {
+      "password_variable": "A password field was recorded as the variable PASSWORD. Create a secret variable with that name.",
+      "frame_not_supported": "Actions inside frames are not recorded yet.",
+      "page_not_supported": "Actions in other tabs or windows are not recorded.",
+      "locator_not_found": "Some actions were skipped because the element could not be identified reliably.",
+      "step_limit_reached": "The step limit was reached. Further actions were not recorded."
     }
   },
   "browser": {

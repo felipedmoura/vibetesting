@@ -15,6 +15,8 @@ export const ErrorCode = {
   WorkflowNotFound: 'errors.workflow.not_found',
   WorkflowNameTaken: 'errors.workflow.name_taken',
   WorkflowInvalid: 'errors.workflow.invalid',
+  RecorderBusy: 'errors.recorder.busy',
+  RecorderNotRecording: 'errors.recorder.not_recording',
   BrowserNotInstalled: 'errors.browser.not_installed',
   BrowserBusy: 'errors.browser.busy',
   BrowserNotRunning: 'errors.browser.not_running',

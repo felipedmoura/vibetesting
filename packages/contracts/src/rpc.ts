@@ -10,6 +10,11 @@ import {
   type EnvironmentResource,
   type PingResource,
   type ProjectResource,
+  type RecorderDraftResource,
+  type RecorderStateResource,
+  type RecorderStepAddedResource,
+  type RecorderStepReplacedResource,
+  type RecorderWarningResource,
   type SettingsResource,
   type WorkflowResource,
   type WorkflowSummaryResource,
@@ -22,6 +27,7 @@ import {
   updateEnvironmentDataSchema,
 } from './schemas/environment.ts';
 import { createProjectDataSchema, updateProjectDataSchema } from './schemas/project.ts';
+import { startRecordingDataSchema } from './schemas/recorder.ts';
 import { updateSettingsDataSchema } from './schemas/settings.ts';
 import {
   createWorkflowDataSchema,
@@ -119,6 +125,9 @@ export const rpcParamSchemas = {
   [RpcMethod.WorkflowsCreate]: createWorkflowDataSchema,
   [RpcMethod.WorkflowsUpdate]: updateWorkflowDataSchema,
   [RpcMethod.WorkflowsDelete]: byIdSchema,
+  [RpcMethod.RecorderStatus]: emptyParamsSchema,
+  [RpcMethod.RecorderStart]: startRecordingDataSchema,
+  [RpcMethod.RecorderStop]: emptyParamsSchema,
   [RpcMethod.BrowserStatus]: emptyParamsSchema,
   [RpcMethod.BrowserInstall]: emptyParamsSchema,
   [RpcMethod.BrowserLaunch]: launchBrowserDataSchema,
@@ -149,6 +158,9 @@ export interface RpcResults {
   [RpcMethod.WorkflowsCreate]: WorkflowResource;
   [RpcMethod.WorkflowsUpdate]: WorkflowResource;
   [RpcMethod.WorkflowsDelete]: DeletedResource;
+  [RpcMethod.RecorderStatus]: RecorderStateResource;
+  [RpcMethod.RecorderStart]: RecorderStateResource;
+  [RpcMethod.RecorderStop]: RecorderDraftResource;
   [RpcMethod.BrowserStatus]: BrowserStateResource;
   [RpcMethod.BrowserInstall]: BrowserStateResource;
   [RpcMethod.BrowserLaunch]: BrowserStateResource;
@@ -166,4 +178,8 @@ export type RpcResult<M extends RpcMethod> = RpcResults[M];
 export interface RpcNotificationPayloads {
   [RpcNotification.BrowserStateChanged]: BrowserStateResource;
   [RpcNotification.BrowserInstallProgress]: BrowserInstallProgressResource;
+  [RpcNotification.RecorderStateChanged]: RecorderStateResource;
+  [RpcNotification.RecorderStepAdded]: RecorderStepAddedResource;
+  [RpcNotification.RecorderStepReplaced]: RecorderStepReplacedResource;
+  [RpcNotification.RecorderWarning]: RecorderWarningResource;
 }

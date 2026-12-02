@@ -102,6 +102,9 @@ importers:
       '@vibetesting/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@vibetesting/execution':
+        specifier: workspace:*
+        version: link:../execution
       '@vibetesting/storage':
         specifier: workspace:*
         version: link:../storage
@@ -121,6 +124,15 @@ importers:
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
+
+  packages/execution:
+    dependencies:
+      '@vibetesting/workflow-schema':
+        specifier: workspace:*
+        version: link:../workflow-schema
+      playwright-core:
+        specifier: ~1.65.2
+        version: 1.65.2
 
   packages/storage:
     dependencies:

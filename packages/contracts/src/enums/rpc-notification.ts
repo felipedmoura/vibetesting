@@ -2,6 +2,10 @@
 export const RpcNotification = {
   BrowserStateChanged: 'browser.state_changed',
   BrowserInstallProgress: 'browser.install_progress',
+  RecorderStateChanged: 'recorder.state_changed',
+  RecorderStepAdded: 'recorder.step_added',
+  RecorderStepReplaced: 'recorder.step_replaced',
+  RecorderWarning: 'recorder.warning',
 } as const;
 
 export type RpcNotification = (typeof RpcNotification)[keyof typeof RpcNotification];

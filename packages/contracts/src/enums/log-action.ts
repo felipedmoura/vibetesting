@@ -20,6 +20,8 @@ export const LogAction = {
   WorkflowNameUpdated: 'workflow.name_updated',
   WorkflowVersionSaved: 'workflow.version_saved',
   WorkflowDeleted: 'workflow.deleted',
+  RecordingStarted: 'recording.started',
+  RecordingStopped: 'recording.stopped',
   SettingsLocaleUpdated: 'settings.locale_updated',
   BrowserInstalled: 'browser.installed',
   BrowserLaunched: 'browser.launched',

@@ -52,6 +52,10 @@
       "name_taken": "Outro fluxo deste projeto já usa este nome.",
       "invalid": "Este fluxo está danificado e não pode ser aberto."
     },
+    "recorder": {
+      "busy": "Já existe uma gravação em andamento. Pare-a primeiro.",
+      "not_recording": "Nenhuma gravação em andamento."
+    },
     "browser": {
       "not_installed": "Instale o navegador primeiro (Configurações → Navegador).",
       "busy": "O navegador está ocupado. Feche a sessão atual primeiro.",
@@ -73,6 +77,15 @@
     "workflow": {
       "duplicate_step_id": "Dois passos têm o mesmo identificador.",
       "unsupported_version": "Este fluxo foi criado por uma versão mais nova do aplicativo."
+    }
+  },
+  "recorder": {
+    "warning": {
+      "password_variable": "Um campo de senha foi gravado como a variável PASSWORD. Crie uma variável secreta com esse nome.",
+      "frame_not_supported": "Ações dentro de frames ainda não são gravadas.",
+      "page_not_supported": "Ações em outras abas ou janelas não são gravadas.",
+      "locator_not_found": "Algumas ações foram ignoradas porque o elemento não pôde ser identificado com segurança.",
+      "step_limit_reached": "O limite de passos foi atingido. As ações seguintes não foram gravadas."
     }
   },
   "browser": {
