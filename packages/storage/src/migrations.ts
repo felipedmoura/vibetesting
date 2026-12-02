@@ -73,6 +73,58 @@ const migrations: readonly Migration[] = [
       BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END;
     `,
   },
+  {
+    version: 2,
+    name: 'workflows',
+    sql: `
+      -- A workflow belongs to one environment; deleting the environment or project removes it.
+      CREATE TABLE workflows (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        environment_id TEXT NOT NULL REFERENCES environments(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE (project_id, name)
+      );
+      CREATE INDEX workflows_project_id ON workflows(project_id);
+      CREATE INDEX workflows_environment_id ON workflows(environment_id);
+
+      -- Every save appends an immutable version; dsl_json is validated by the engine.
+      CREATE TABLE workflow_versions (
+        id TEXT PRIMARY KEY,
+        workflow_id TEXT NOT NULL REFERENCES workflows(id) ON DELETE CASCADE,
+        version INTEGER NOT NULL CHECK (version >= 1),
+        dsl_json TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        UNIQUE (workflow_id, version)
+      );
+
+      CREATE TRIGGER workflow_versions_no_update BEFORE UPDATE ON workflow_versions
+      BEGIN SELECT RAISE(ABORT, 'workflow_versions is append-only'); END;
+
+      CREATE TABLE workflow_runs (
+        id TEXT PRIMARY KEY,
+        workflow_id TEXT NOT NULL REFERENCES workflows(id) ON DELETE CASCADE,
+        version INTEGER NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('running', 'passed', 'failed', 'cancelled')),
+        started_at TEXT NOT NULL,
+        finished_at TEXT
+      );
+      CREATE INDEX workflow_runs_workflow_id ON workflow_runs(workflow_id, started_at);
+
+      -- screenshot_path is relative to the app data directory.
+      CREATE TABLE workflow_run_steps (
+        run_id TEXT NOT NULL REFERENCES workflow_runs(id) ON DELETE CASCADE,
+        step_id TEXT NOT NULL,
+        position INTEGER NOT NULL CHECK (position >= 0),
+        status TEXT NOT NULL CHECK (status IN ('passed', 'failed', 'skipped')),
+        error_key TEXT,
+        screenshot_path TEXT,
+        PRIMARY KEY (run_id, step_id)
+      );
+    `,
+  },
 ];
 
 export const schemaVersion = migrations.at(-1)?.version ?? 0;

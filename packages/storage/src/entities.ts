@@ -1,4 +1,4 @@
-import type { EnvironmentKind, LogAction } from '@vibetesting/contracts';
+import type { EnvironmentKind, LogAction, RunStatus, RunStepStatus } from '@vibetesting/contracts';
 
 /** Persisted project. Timestamps are ISO 8601 UTC. */
 export interface Project {
@@ -33,6 +33,45 @@ export interface EnvironmentVariable {
   secretRef: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Saved flow. Its content lives in immutable {@link WorkflowVersion} rows. */
+export interface WorkflowRecord {
+  id: string;
+  projectId: string;
+  environmentId: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** One immutable snapshot of a workflow DSL document (raw JSON, validated by the engine). */
+export interface WorkflowVersion {
+  id: string;
+  workflowId: string;
+  version: number;
+  dslJson: string;
+  createdAt: string;
+}
+
+/** Execution of one workflow version. */
+export interface WorkflowRun {
+  id: string;
+  workflowId: string;
+  version: number;
+  status: RunStatus;
+  startedAt: string;
+  finishedAt: string | null;
+}
+
+/** Result of one step in a run. `screenshotPath` is relative to the app data directory. */
+export interface WorkflowRunStep {
+  runId: string;
+  stepId: string;
+  position: number;
+  status: RunStepStatus;
+  errorKey: string | null;
+  screenshotPath: string | null;
 }
 
 /** Immutable audit record. Values are JSON-serializable and secret-free. */

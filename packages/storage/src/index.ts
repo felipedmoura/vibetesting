@@ -6,3 +6,6 @@ export * from './repositories/environment-repository.ts';
 export * from './repositories/environment-variable-repository.ts';
 export * from './repositories/project-repository.ts';
 export * from './repositories/settings-repository.ts';
+export * from './repositories/workflow-repository.ts';
+export * from './repositories/workflow-run-repository.ts';
+export * from './repositories/workflow-version-repository.ts';

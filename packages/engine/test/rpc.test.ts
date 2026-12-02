@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ErrorCode, RpcErrorNumber, RpcMethod } from '@vibetesting/contracts';
+import { schemaVersion } from '@vibetesting/storage';
 import { createTestEngine, errorOf, resultOf, type TestEngine } from './helpers.ts';
 
 describe('RPC dispatcher', () => {
@@ -13,7 +14,7 @@ describe('RPC dispatcher', () => {
 
   it('answers ping with versions', async () => {
     const result = resultOf<{ schemaVersion: number }>(await test.call(RpcMethod.SystemPing));
-    expect(result.schemaVersion).toBe(1);
+    expect(result.schemaVersion).toBe(schemaVersion);
   });
 
   it('rejects malformed envelopes', async () => {
