@@ -13,6 +13,7 @@ export const StepType = {
   Upload: 'upload',
   Drag: 'drag',
   WaitFor: 'waitFor',
+  SwitchTab: 'switchTab',
 } as const;
 
 export type StepType = (typeof StepType)[keyof typeof StepType];
@@ -58,6 +59,10 @@ const waitConditionSchema = z.discriminatedUnion('kind', [
   }),
   z.strictObject({ kind: z.literal('delay'), ms: z.number().int().min(1).max(30_000) }),
 ]);
+
+/** Which tab a `switchTab` step moves to. */
+export const TabTarget = { New: 'new', Previous: 'previous' } as const;
+export type TabTarget = (typeof TabTarget)[keyof typeof TabTarget];
 
 export const stepSchema = z.discriminatedUnion('type', [
   z.strictObject({ ...stepBase, type: z.literal(StepType.Navigate), url: navigateUrlSchema }),
@@ -117,6 +122,12 @@ export const stepSchema = z.discriminatedUnion('type', [
     ...stepBase,
     type: z.literal(StepType.WaitFor),
     condition: waitConditionSchema,
+  }),
+  z.strictObject({
+    ...stepBase,
+    type: z.literal(StepType.SwitchTab),
+    /** `new`: the tab opened by the previous steps; `previous`: back to the tab before it. */
+    to: z.enum([TabTarget.New, TabTarget.Previous]),
   }),
 ]);
 

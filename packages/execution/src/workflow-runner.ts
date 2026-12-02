@@ -1,6 +1,8 @@
 import { RunStatus, RunStepStatus, type RunErrorKey } from '@vibetesting/contracts';
 import type { Step, Workflow } from '@vibetesting/workflow-schema';
+import type { Page } from 'playwright-core';
 import { executeStep, type StepContext } from './step-executor.ts';
+import { TabTracker } from './tab-tracker.ts';
 import { toStepError } from './step-error.ts';
 
 export interface StepResult {
@@ -23,9 +25,10 @@ export interface RunHooks {
    * Called after a step passed, before the next one starts, and awaited (cut short by an abort).
    * Failures are ignored: it must not decide the outcome of the run.
    */
-  afterStepPassed?(step: Step, position: number): Promise<void>;
+  afterStepPassed?(step: Step, position: number, page: Page): Promise<void>;
   /** Called when a step fails, while the page is still in the failing state. */
-  onStepFailed?(step: Step, position: number): Promise<string | null>;
+  /** `page` is the tab the step acted on. */
+  onStepFailed?(step: Step, position: number, page: Page): Promise<string | null>;
   /** Aborting stops the run before the next step and ends it as cancelled. */
   signal?: AbortSignal;
   /**
@@ -62,6 +65,7 @@ export async function runWorkflow(
   context: StepContext,
   hooks: RunHooks = {},
 ): Promise<RunOutcome> {
+  const tabs = new TabTracker(context.page);
   const results: StepResult[] = [];
   let stopped: RunStatus | null = null;
 
@@ -90,7 +94,10 @@ export async function runWorkflow(
     hooks.onStepStarted?.(step, position);
     const startedAt = Date.now();
     try {
-      const { usedFallback } = await raceAbort(executeStep(step, context), hooks.signal);
+      const { usedFallback } = await raceAbort(
+        executeStep(step, { ...context, page: tabs.active, tabs }),
+        hooks.signal,
+      );
       record({
         stepId: step.id,
         position,
@@ -101,7 +108,7 @@ export async function runWorkflow(
         durationMs: Date.now() - startedAt,
       });
       await raceAbort(
-        hooks.afterStepPassed?.(step, position) ?? Promise.resolve(),
+        hooks.afterStepPassed?.(step, position, tabs.active) ?? Promise.resolve(),
         hooks.signal,
       ).catch(() => undefined);
     } catch (error) {
@@ -111,7 +118,9 @@ export async function runWorkflow(
         record({ ...skipped(), durationMs: Date.now() - startedAt });
         continue;
       }
-      const evidencePath = await hooks.onStepFailed?.(step, position).catch(() => null);
+      const evidencePath = await hooks
+        .onStepFailed?.(step, position, tabs.active)
+        .catch(() => null);
       stopped = RunStatus.Failed;
       record({
         stepId: step.id,
@@ -125,5 +134,6 @@ export async function runWorkflow(
     }
   }
 
+  tabs.dispose();
   return { status: stopped ?? RunStatus.Passed, steps: results };
 }

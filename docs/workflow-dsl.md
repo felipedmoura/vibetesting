@@ -41,18 +41,23 @@ Saving a changed `steps` list stores a new version. Runs remember which version 
 Every step has `id` (UUID), `enabled` (default `true`) and an optional `label` (up to 120
 characters). A disabled step is skipped by the runner.
 
-| `type`     | Fields                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigate` | `url`: absolute http(s) URL, or a path starting with a single `/`, resolved against the environment base URL.                         |
-| `click`    | `target`, `button` (`left`, `right`, `middle`; default `left`), `doubleClick` (default `false`).                                      |
-| `fill`     | `target`, `value` (see [Typed values](#typed-values)).                                                                                |
-| `select`   | `target`, `option`: `{ by: "value" or "label", value }`.                                                                              |
-| `check`    | `target`, `checked` (boolean: check or uncheck).                                                                                      |
-| `press`    | `key` (Playwright key name such as `Enter` or `Control+A`), optional `target`; without a target the focused element receives the key. |
-| `hover`    | `target`.                                                                                                                             |
-| `upload`   | `target`, `files`: 1 to 10 paths.                                                                                                     |
-| `drag`     | `source`, `target`.                                                                                                                   |
-| `waitFor`  | `condition` (see [Waits](#waits)).                                                                                                    |
+| `type`      | Fields                                                                                                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigate`  | `url`: absolute http(s) URL, or a path starting with a single `/`, resolved against the environment base URL.                         |
+| `click`     | `target`, `button` (`left`, `right`, `middle`; default `left`), `doubleClick` (default `false`).                                      |
+| `fill`      | `target`, `value` (see [Typed values](#typed-values)).                                                                                |
+| `select`    | `target`, `option`: `{ by: "value" or "label", value }`.                                                                              |
+| `check`     | `target`, `checked` (boolean: check or uncheck).                                                                                      |
+| `press`     | `key` (Playwright key name such as `Enter` or `Control+A`), optional `target`; without a target the focused element receives the key. |
+| `hover`     | `target`.                                                                                                                             |
+| `upload`    | `target`, `files`: 1 to 10 paths.                                                                                                     |
+| `drag`      | `source`, `target`.                                                                                                                   |
+| `waitFor`   | `condition` (see [Waits](#waits)).                                                                                                    |
+| `switchTab` | `to`: `new` (the tab the previous steps opened) or `previous` (back to the tab before it).                                            |
+
+`switchTab` follows the tabs a run opens: `new` waits for the oldest page opened and not yet used
+(`errors.run.tab_not_found` if none opens in time), `previous` goes back to the tab that opened the
+current one, even when the current one closed itself. Every other step acts on the active tab.
 
 Navigation obeys the environment allowlist: a step that leaves the allowed domains fails with
 `errors.run.navigation_blocked`.
@@ -123,7 +128,10 @@ A locator tells the runner how to find an element:
   separate `navigate` step.
 - Actions inside iframes are recorded with the `frames` that lead to the element (up to 3 levels
   deep; deeper ones are skipped with a warning).
-- Actions in other tabs are not recorded yet (the user is warned).
+- A tab the page opens (a `target="_blank"` link, `window.open`) is followed: the recorder adds a
+  `switchTab` step with `to: "new"` right after the action that opened it, and records the actions
+  there. When that tab closes it adds `switchTab` with `to: "previous"`. At most 5 tabs are followed,
+  and navigations inside an opened tab are not recorded as steps.
 
 ## Evolving the format
 

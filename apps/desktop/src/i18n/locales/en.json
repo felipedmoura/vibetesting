@@ -66,7 +66,8 @@
       "step_timeout": "The step took too long.",
       "step_failed": "The step failed.",
       "variable_missing": "A variable used by this step has no value.",
-      "navigation_blocked": "The step tried to leave the allowed domains."
+      "navigation_blocked": "The step tried to leave the allowed domains.",
+      "tab_not_found": "The expected tab did not open, or it is already closed."
     },
     "browser": {
       "not_installed": "Install the browser first (Settings → Browser).",
@@ -323,7 +324,9 @@
       "waitVisible": "Wait until {{target}} is visible",
       "waitHidden": "Wait until {{target}} is gone",
       "waitUrl": "Wait until the address contains “{{text}}”",
-      "waitDelay": "Wait {{seconds}} s"
+      "waitDelay": "Wait {{seconds}} s",
+      "switchTabNew": "Switch to the tab that opened",
+      "switchTabPrevious": "Go back to the previous tab"
     },
     "edit": {
       "moveUp": "Move step {{index}} up",
@@ -385,7 +388,10 @@
         "text": "Text",
         "testId": "data-testid value",
         "css": "CSS selector"
-      }
+      },
+      "tab": "Tab",
+      "tabNew": "The tab that opened",
+      "tabPrevious": "Back to the previous tab"
     },
     "inFrame": "in a frame"
   },

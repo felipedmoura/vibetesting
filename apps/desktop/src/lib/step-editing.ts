@@ -114,6 +114,7 @@ export function locatorSlots(step: Step): { slot: LocatorSlot; locator: Locator 
     case StepType.WaitFor:
       return 'target' in step.condition ? [{ slot: 'target', locator: step.condition.target }] : [];
     case StepType.Navigate:
+    case StepType.SwitchTab:
       return [];
   }
 }

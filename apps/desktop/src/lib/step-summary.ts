@@ -76,6 +76,10 @@ export function describeStep(t: Translate, step: Step): string {
       return t('steps.summary.upload', { count: step.files.length, target: where(step.target) });
     case StepType.Drag:
       return t('steps.summary.drag', { source: where(step.source), target: where(step.target) });
+    case StepType.SwitchTab:
+      return t(
+        step.to === 'new' ? 'steps.summary.switchTabNew' : 'steps.summary.switchTabPrevious',
+      );
     case StepType.WaitFor: {
       const { condition } = step;
       switch (condition.kind) {
@@ -109,6 +113,7 @@ export function locatorsOf(step: Step): Locator[] {
     case StepType.WaitFor:
       return 'target' in step.condition ? [step.condition.target] : [];
     case StepType.Navigate:
+    case StepType.SwitchTab:
       return [];
   }
 }

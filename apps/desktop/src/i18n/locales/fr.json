@@ -66,7 +66,8 @@
       "step_timeout": "L’étape a pris trop de temps.",
       "step_failed": "L’étape a échoué.",
       "variable_missing": "Une variable utilisée par cette étape n’a pas de valeur.",
-      "navigation_blocked": "L’étape a tenté de sortir des domaines autorisés."
+      "navigation_blocked": "L’étape a tenté de sortir des domaines autorisés.",
+      "tab_not_found": "L’onglet attendu ne s’est pas ouvert ou est déjà fermé."
     },
     "browser": {
       "not_installed": "Installez d’abord le navigateur (Paramètres → Navigateur).",
@@ -329,7 +330,9 @@
       "waitVisible": "Attendre que {{target}} soit visible",
       "waitHidden": "Attendre que {{target}} disparaisse",
       "waitUrl": "Attendre que l’adresse contienne « {{text}} »",
-      "waitDelay": "Attendre {{seconds}} s"
+      "waitDelay": "Attendre {{seconds}} s",
+      "switchTabNew": "Passer à l’onglet qui s’est ouvert",
+      "switchTabPrevious": "Revenir à l’onglet précédent"
     },
     "edit": {
       "moveUp": "Monter l’étape {{index}}",
@@ -391,7 +394,10 @@
         "text": "Texte",
         "testId": "Valeur de data-testid",
         "css": "Sélecteur CSS"
-      }
+      },
+      "tab": "Onglet",
+      "tabNew": "L’onglet qui s’est ouvert",
+      "tabPrevious": "Retour à l’onglet précédent"
     },
     "inFrame": "dans un cadre (iframe)"
   },

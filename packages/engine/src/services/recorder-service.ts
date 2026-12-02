@@ -30,6 +30,13 @@ import type { EnvironmentService } from './environment-service.ts';
 type BindingSource = Parameters<Parameters<BrowserContext['exposeBinding']>[1]>[0];
 
 const MAX_STEPS = 500;
+/** Tabs followed at once; a workflow with more open tabs is unusual and hard to replay. */
+const MAX_TABS = 5;
+/**
+ * A tab opened by a click shows up a few milliseconds after the click's own event;
+ * waiting this long keeps the "switch tab" step after the click that caused it.
+ */
+const NEW_TAB_SETTLE_MS = 150;
 const MAX_FALLBACKS = 5;
 /** A main-frame navigation this soon after a recorded action is its consequence, not a new step. */
 const NAVIGATION_FOLLOWS_ACTION_MS = 2000;
@@ -39,7 +46,10 @@ const PASSWORD_VARIABLE = 'PASSWORD';
 interface Recording {
   environmentId: string;
   origin: string;
+  /** The tab the user is acting in. */
   page: Page | null;
+  /** Tabs opened during the recording, oldest first (the first one is the initial page). */
+  tabs: Page[];
   steps: Step[];
   warnings: Set<RecorderWarning>;
   /** Navigations are ignored until the initial page load finished. */
@@ -93,6 +103,7 @@ export class RecorderService {
       environmentId,
       origin: baseUrl.origin,
       page: null,
+      tabs: [],
       steps: [],
       warnings: new Set(),
       armed: false,
@@ -165,6 +176,7 @@ export class RecorderService {
     page: Page,
   ): Promise<void> {
     recording.page = page;
+    recording.tabs = [page];
     await context.exposeBinding(BINDING_NAME, (source: BindingSource, payload: unknown) => {
       const result = this.queue.then(() => this.handleCapture(recording, source, payload));
       this.queue = result.catch(() => undefined);
@@ -174,8 +186,44 @@ export class RecorderService {
     });
     await context.addInitScript(captureScript);
     page.on('framenavigated', (frame) => {
-      if (frame === page.mainFrame()) this.handleNavigation(recording, frame.url());
+      // Only the initial tab's navigations are steps; a tab the page opened is reached by switching.
+      if (frame === page.mainFrame() && recording.page === page) {
+        this.handleNavigation(recording, frame.url());
+      }
     });
+    context.on('page', (opened) => this.handleNewTab(recording, opened));
+  }
+
+  private handleNewTab(recording: Recording, tab: Page): void {
+    if (!recording.armed || this.recording !== recording) return;
+    tab.on('close', () => {
+      this.queue = this.queue
+        .then(() => this.handleTabClosed(recording, tab))
+        .catch(() => undefined);
+    });
+    setTimeout(() => {
+      this.queue = this.queue.then(() => this.switchToTab(recording, tab)).catch(() => undefined);
+    }, NEW_TAB_SETTLE_MS);
+  }
+
+  private switchToTab(recording: Recording, tab: Page): void {
+    if (!recording.armed || this.recording !== recording || tab.isClosed()) return;
+    if (recording.tabs.length >= MAX_TABS) {
+      this.warn(recording, RecorderWarning.PageNotSupported);
+      return;
+    }
+    recording.tabs.push(tab);
+    recording.page = tab;
+    this.push(recording, { id: newId(), type: 'switchTab', enabled: true, to: 'new' });
+  }
+
+  private handleTabClosed(recording: Recording, tab: Page): void {
+    const position = recording.tabs.indexOf(tab);
+    if (position < 0) return;
+    recording.tabs.splice(position, 1);
+    if (!recording.armed || this.recording !== recording || recording.page !== tab) return;
+    recording.page = recording.tabs.at(-1) ?? null;
+    this.push(recording, { id: newId(), type: 'switchTab', enabled: true, to: 'previous' });
   }
 
   private handleNavigation(recording: Recording, url: string): void {

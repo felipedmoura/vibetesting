@@ -354,6 +354,22 @@ function StepParams({ step, variables, onChange }: StepParamsProps) {
         />
       ) : null}
 
+      {step.type === StepType.SwitchTab ? (
+        <Field label={t('steps.edit.tab')}>
+          {({ id }) => (
+            <select
+              id={id}
+              className="input"
+              value={step.to}
+              onChange={(event) => onChange({ ...step, to: event.target.value as typeof step.to })}
+            >
+              <option value="new">{t('steps.edit.tabNew')}</option>
+              <option value="previous">{t('steps.edit.tabPrevious')}</option>
+            </select>
+          )}
+        </Field>
+      ) : null}
+
       {step.type === StepType.Click ? (
         <div className="row">
           <Field label={t('steps.edit.button')}>

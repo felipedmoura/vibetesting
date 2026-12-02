@@ -225,14 +225,16 @@ export class RunService {
         },
         {
           signal: active.controller.signal,
-          isCancelled: () => page.isClosed(),
+          // The window closed (every tab is gone): a cancel, not a failure of the page.
+          isCancelled: () => page.context().pages().length === 0,
           onStepFinished: (result) => this.recordStep(active.run, result),
           // Every opened page is read again so the editor can show it without a browser.
-          afterStepPassed: (step) =>
+          afterStepPassed: (step, _position, current) =>
             step.type === 'navigate'
-              ? this.pages.capture(environment.environment.id, step.url, page)
+              ? this.pages.capture(environment.environment.id, step.url, current)
               : Promise.resolve(),
-          onStepFailed: (step) => this.captureEvidence(active.run, step, page),
+          onStepFailed: (step, _position, current) =>
+            this.captureEvidence(active.run, step, current),
         },
       );
       status = outcome.status;

@@ -1,4 +1,4 @@
-import type { BrowserContext } from 'playwright-core';
+import type { BrowserContext, Request } from 'playwright-core';
 
 /**
  * Hosts a session may navigate to: the environment's base URL host plus its
@@ -29,6 +29,18 @@ export function isHostAllowed(host: string, patterns: string[]): boolean {
 }
 
 /**
+ * A navigation request of the page itself (not of an iframe). The first request of a
+ * freshly opened tab has no frame yet; that is always a top-level navigation.
+ */
+function isTopLevel(request: Request): boolean {
+  try {
+    return request.frame().parentFrame() === null;
+  } catch {
+    return true;
+  }
+}
+
+/**
  * Blocks top-level navigations to hosts `isAllowed` rejects, in every page
  * of the context. `isAllowed` is asked on every navigation, so changes to the
  * environment apply without reopening the browser. Sub-resources (CDNs, fonts, APIs) are not restricted, so the
@@ -41,7 +53,7 @@ export async function installNavigationGuard(
 ): Promise<void> {
   await context.route('**/*', async (route) => {
     const request = route.request();
-    if (request.isNavigationRequest() && request.frame().parentFrame() === null) {
+    if (request.isNavigationRequest() && isTopLevel(request)) {
       const host = new URL(request.url()).hostname;
       if (!isAllowed(host)) {
         onBlocked(host);

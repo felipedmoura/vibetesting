@@ -4,6 +4,8 @@ import {
   WORKFLOW_SCHEMA_VERSION,
   WorkflowValidationKey,
   isFragileLocator,
+  locatorCandidates,
+  locatorFrom,
   parseWorkflow,
   stepSchema,
 } from '../src/index.ts';
@@ -35,6 +37,7 @@ describe('stepSchema', () => {
       { id: uuid(17), type: 'upload', target: button, files: ['C:\\tmp\\a.png'] },
       { id: uuid(18), type: 'drag', source: button, target: button },
       { id: uuid(19), type: 'waitFor', condition: { kind: 'delay', ms: 500 } },
+      { id: uuid(20), type: 'switchTab', to: 'new' },
     ];
     expect(steps.map((step) => stepSchema.parse(step).type).sort()).toEqual(
       Object.values(StepType).sort(),
@@ -118,5 +121,43 @@ describe('parseWorkflow', () => {
   it('rejects non-object input', () => {
     expect(parseWorkflow(null).success).toBe(false);
     expect(parseWorkflow('x').success).toBe(false);
+  });
+});
+
+describe('frames and tabs', () => {
+  const click = (target: object) => ({ id: uuid(5), type: 'click', target });
+
+  it('accepts a locator inside up to three iframes and rejects more', () => {
+    const inside = { ...button, fallbacks: [], frames: ['iframe#pay'] };
+    expect(stepSchema.safeParse(click(inside)).success).toBe(true);
+    const tooDeep = { ...inside, frames: ['a', 'b', 'c', 'd'] };
+    expect(stepSchema.safeParse(click(tooDeep)).success).toBe(false);
+    expect(stepSchema.safeParse(click({ ...inside, frames: [''] })).success).toBe(false);
+  });
+
+  it('keeps the frames when candidates are reordered', () => {
+    const locator = stepSchema.parse(
+      click({
+        ...button,
+        frames: ['iframe#pay'],
+        fallbacks: [{ strategy: 'text', value: 'Entrar' }],
+      }),
+    );
+    if (locator.type !== 'click') throw new Error('expected a click');
+    const candidates = locatorCandidates(locator.target);
+    expect(candidates.map(({ strategy }) => strategy)).toEqual(['role', 'text']);
+    const swapped = locatorFrom(locator.target, [...candidates].reverse());
+    expect(swapped).toMatchObject({ strategy: 'text', frames: ['iframe#pay'] });
+    expect(swapped.fallbacks).toHaveLength(1);
+  });
+
+  it('accepts switchTab to the new or the previous tab only', () => {
+    expect(stepSchema.safeParse({ id: uuid(6), type: 'switchTab', to: 'new' }).success).toBe(true);
+    expect(stepSchema.safeParse({ id: uuid(6), type: 'switchTab', to: 'previous' }).success).toBe(
+      true,
+    );
+    expect(stepSchema.safeParse({ id: uuid(6), type: 'switchTab', to: 'other' }).success).toBe(
+      false,
+    );
   });
 });

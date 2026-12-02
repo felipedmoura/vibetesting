@@ -41,6 +41,7 @@ const fixtureHtml = `<!doctype html><title>Fixture</title>
 </form>
 <button>Delete</button><button>Delete</button>
 <button data-testid="solo">Solo action</button>
+<a href="/popup" target="_blank">Open popup</a>
 <iframe id="widget" src="/frame"></iframe>`;
 
 /** Bindings are asynchronous; the default 1 s poll is too short on a loaded machine. */
@@ -61,7 +62,9 @@ describe.skipIf(!chromiumInstalled)('recorder (real Chromium)', () => {
           ? fixtureHtml
           : path === '/frame'
             ? '<title>Widget</title><button>Inside</button>'
-            : `<title>${path}</title><h1>${path}</h1>`,
+            : path === '/popup'
+              ? '<title>Popup</title><label>Note <input name="note"></label><button onclick="window.close()">Close me</button>'
+              : `<title>${path}</title><h1>${path}</h1>`,
       );
     });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -234,6 +237,26 @@ describe.skipIf(!chromiumInstalled)('recorder (real Chromium)', () => {
       },
     });
     expect(draft.steps.every((step) => stepSchema.safeParse(step).success)).toBe(true);
+  });
+
+  it('follows a tab the page opens and the way back when it closes', async () => {
+    await start();
+    const p = page();
+    const [popup] = await Promise.all([
+      p.context().waitForEvent('page'),
+      p.getByRole('link', { name: 'Open popup' }).click(),
+    ]);
+    await expect.poll(stepCount, pollOptions).toBe(3);
+
+    await popup.getByRole('button', { name: 'Close me' }).click();
+    await expect.poll(stepCount, pollOptions).toBe(5);
+
+    const { steps, warnings } = await stop();
+    expect(warnings).toEqual([]);
+    expect(
+      steps.map((step) => (step.type === 'switchTab' ? `switchTab:${step.to}` : step.type)),
+    ).toEqual(['navigate', 'click', 'switchTab:new', 'click', 'switchTab:previous']);
+    expect(steps.every((step) => stepSchema.safeParse(step).success)).toBe(true);
   });
 
   it('records a navigation the user typed in the address bar', async () => {

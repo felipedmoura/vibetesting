@@ -44,6 +44,7 @@ const fixtureHtml = `<!doctype html><title>Fixture</title>
   <label for="pw">Password</label><input id="pw" name="pw" type="password">
   <button type="submit">Sign in</button>
 </form>
+<a href="/popup" target="_blank">Open popup</a>
 <iframe id="widget" src="/frame"></iframe>`;
 
 const role = (value: string, name?: string, fallbacks: unknown[] = []) => ({
@@ -90,7 +91,9 @@ describe.skipIf(!chromiumInstalled)('workflow runs (real Chromium)', () => {
           ? fixtureHtml
           : path === '/frame'
             ? '<title>Widget</title><label>Code <input name="code"></label><button>Send</button>'
-            : `<title>${path}</title><h1>${path}</h1>`,
+            : path === '/popup'
+              ? '<title>Popup</title><label>Note <input name="note"></label><button onclick="window.close()">Close me</button>'
+              : `<title>${path}</title><h1>${path}</h1>`,
       );
     });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -322,6 +325,44 @@ describe.skipIf(!chromiumInstalled)('workflow runs (real Chromium)', () => {
       RunStepStatus.Passed,
       RunStepStatus.Failed,
     ]);
+  });
+
+  it('follows a tab the page opens and comes back to the first one', async () => {
+    const workflow = await createWorkflow([
+      step({ type: 'navigate', url: '/' }),
+      step({ type: 'click', target: role('link', 'Open popup') }),
+      step({ type: 'switchTab', to: 'new' }),
+      step({
+        type: 'fill',
+        target: { strategy: 'label', value: 'Note', fallbacks: [] },
+        value: { kind: 'text', text: 'hello' },
+      }),
+      step({ type: 'click', target: role('button', 'Close me') }),
+      step({ type: 'switchTab', to: 'previous' }),
+      step({
+        type: 'fill',
+        target: { strategy: 'label', value: 'Email', fallbacks: [] },
+        value: { kind: 'text', text: 'back@example.com' },
+      }),
+    ]);
+    const run = await finished((await startRun(workflow.id)).id);
+
+    expect(run.steps.map(({ status }) => status)).toEqual(Array(7).fill(RunStepStatus.Passed));
+    expect(run.status).toBe(RunStatus.Passed);
+  });
+
+  it('fails clearly when no new tab opened', async () => {
+    const workflow = await createWorkflow([
+      step({ type: 'navigate', url: '/' }),
+      step({ type: 'switchTab', to: 'new' }),
+    ]);
+    const run = await finished((await startRun(workflow.id)).id);
+
+    expect(run.status).toBe(RunStatus.Failed);
+    expect(run.steps[1]).toMatchObject({
+      status: RunStepStatus.Failed,
+      errorKey: RunErrorKey.TabNotFound,
+    });
   });
 
   it('removes the screenshots of a run when its workflow is deleted', async () => {

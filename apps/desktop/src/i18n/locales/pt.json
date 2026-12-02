@@ -66,7 +66,8 @@
       "step_timeout": "O passo demorou demais.",
       "step_failed": "O passo falhou.",
       "variable_missing": "Uma variável usada neste passo não tem valor.",
-      "navigation_blocked": "O passo tentou sair dos domínios permitidos."
+      "navigation_blocked": "O passo tentou sair dos domínios permitidos.",
+      "tab_not_found": "A aba esperada não abriu ou já foi fechada."
     },
     "browser": {
       "not_installed": "Instale o navegador primeiro (Configurações → Navegador).",
@@ -323,7 +324,9 @@
       "waitVisible": "Esperar {{target}} ficar visível",
       "waitHidden": "Esperar {{target}} desaparecer",
       "waitUrl": "Esperar o endereço conter “{{text}}”",
-      "waitDelay": "Esperar {{seconds}} s"
+      "waitDelay": "Esperar {{seconds}} s",
+      "switchTabNew": "Mudar para a aba que foi aberta",
+      "switchTabPrevious": "Voltar para a aba anterior"
     },
     "edit": {
       "moveUp": "Mover o passo {{index}} para cima",
@@ -385,7 +388,10 @@
         "text": "Texto",
         "testId": "Valor de data-testid",
         "css": "Seletor CSS"
-      }
+      },
+      "tab": "Aba",
+      "tabNew": "A aba que foi aberta",
+      "tabPrevious": "Voltar à aba anterior"
     },
     "inFrame": "em um quadro (iframe)"
   },
