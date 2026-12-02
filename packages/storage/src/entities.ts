@@ -19,6 +19,8 @@ export interface Environment {
   baseUrl: string;
   /** Extra hostnames (optionally `*.`-prefixed) navigation may reach. */
   allowedDomains: string[];
+  /** When false the session may open any address; the allowed domains are then ignored. */
+  restrictNavigation: boolean;
   createdAt: string;
   updatedAt: string;
 }

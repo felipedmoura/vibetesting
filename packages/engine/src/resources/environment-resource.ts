@@ -25,6 +25,7 @@ export function toEnvironmentResource({
     kind: environment.kind,
     baseUrl: environment.baseUrl,
     allowedDomains: [...environment.allowedDomains],
+    restrictNavigation: environment.restrictNavigation,
     variables: variables.map(toEnvironmentVariableResource),
     createdAt: environment.createdAt,
     updatedAt: environment.updatedAt,

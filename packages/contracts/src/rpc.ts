@@ -6,6 +6,7 @@ import {
   byIdSchema,
   emptyParamsSchema,
   type BrowserInstallProgressResource,
+  type BrowserNavigationBlockedResource,
   type BrowserStateResource,
   type EnvironmentResource,
   type PingResource,
@@ -193,6 +194,7 @@ export type RpcResult<M extends RpcMethod> = RpcResults[M];
 export interface RpcNotificationPayloads {
   [RpcNotification.BrowserStateChanged]: BrowserStateResource;
   [RpcNotification.BrowserInstallProgress]: BrowserInstallProgressResource;
+  [RpcNotification.BrowserNavigationBlocked]: BrowserNavigationBlockedResource;
   [RpcNotification.RunStateChanged]: RunSummaryResource;
   [RpcNotification.RunStepFinished]: RunStepFinishedResource;
   [RpcNotification.RecorderStateChanged]: RecorderStateResource;

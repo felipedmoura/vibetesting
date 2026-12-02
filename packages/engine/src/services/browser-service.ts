@@ -8,14 +8,14 @@ import {
   type BrowserSessionResource,
   type BrowserStateResource,
 } from '@vibetesting/contracts';
-import type { Database } from '@vibetesting/storage';
+import type { Database, Environment } from '@vibetesting/storage';
 import type { Clock } from '../clock.ts';
 import { EngineError } from '../errors.ts';
 import type { EventBus } from '../events/event-bus.ts';
 import type { Logger } from '../logger.ts';
 import type { Notifier } from '../rpc/notifier.ts';
 import { installChromium, readChromiumVersion } from '../browser/browser-installer.ts';
-import { buildAllowedHostPatterns, installNavigationGuard } from '../browser/navigation-guard.ts';
+import { installNavigationGuard, isNavigationAllowed } from '../browser/navigation-guard.ts';
 import type { EnvironmentService } from './environment-service.ts';
 
 export interface BrowserServiceOptions {
@@ -59,6 +59,15 @@ export class BrowserService {
     private readonly logger: Logger,
     private readonly clock: Clock,
   ) {}
+
+  /** The stored environment, or the launch-time copy if it was deleted meanwhile. */
+  private currentEnvironment(fallback: Environment): Environment {
+    try {
+      return this.environmentService.get(fallback.id);
+    } catch {
+      return fallback;
+    }
+  }
 
   async state(): Promise<BrowserStateResource> {
     return {
@@ -115,8 +124,17 @@ export class BrowserService {
       const context = await browser.newContext({ viewport: null });
       await installNavigationGuard(
         context,
-        buildAllowedHostPatterns(environment.baseUrl, environment.allowedDomains),
-        (host) => this.logger.warn('Blocked navigation outside allowed domains', { host }),
+        // Read the environment on every navigation so edits apply to the open session.
+        (host) => isNavigationAllowed(this.currentEnvironment(environment), host),
+        (host) => {
+          this.logger.warn('Blocked navigation outside allowed domains', { host });
+          this.notifier.notify(RpcNotification.BrowserNavigationBlocked, {
+            projectId: environment.projectId,
+            environmentId: environment.id,
+            environmentName: this.currentEnvironment(environment).name,
+            host,
+          });
+        },
       );
       const page = await context.newPage();
       await configure?.(context, page);

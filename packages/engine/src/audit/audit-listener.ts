@@ -68,6 +68,7 @@ const auditMappers: { [T in DomainEventType]: (event: DomainEventOf<T>) => Audit
       kind: environment.kind,
       baseUrl: environment.baseUrl,
       allowedDomains: environment.allowedDomains,
+      restrictNavigation: environment.restrictNavigation,
     },
     context: { projectId: environment.projectId },
   }),
@@ -94,6 +95,13 @@ const auditMappers: { [T in DomainEventType]: (event: DomainEventOf<T>) => Audit
   }),
   EnvironmentAllowedDomainsUpdated: ({ environment, oldValue, newValue }) => ({
     action: LogAction.EnvironmentAllowedDomainsUpdated,
+    entityType: EntityType.Environment,
+    entityId: environment.id,
+    oldValue,
+    newValue,
+  }),
+  EnvironmentNavigationRestrictionUpdated: ({ environment, oldValue, newValue }) => ({
+    action: LogAction.EnvironmentNavigationRestrictionUpdated,
     entityType: EntityType.Environment,
     entityId: environment.id,
     oldValue,

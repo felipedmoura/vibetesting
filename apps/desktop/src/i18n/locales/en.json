@@ -176,8 +176,8 @@
       "other": "Other"
     },
     "baseUrl": "Base URL",
-    "allowedDomains": "Additional allowed domains",
-    "allowedDomainsHint": "One per line. The browser may only navigate to the base URL host and these domains (e.g. a login provider).",
+    "allowedDomains": "Additional allowed addresses",
+    "allowedDomainsHint": "One per line. The base address host is always allowed. Add other hosts your application uses, such as a login page. *.example.com allows every subdomain, but not example.com itself.",
     "productionWarning": "Production environment: automations here act on real data. VibeTesting will ask for confirmation before running them.",
     "showDetails": "Details",
     "hideDetails": "Hide",
@@ -189,7 +189,11 @@
     "deleteTitle": "Delete environment?",
     "deleteBody": "“{{name}}” and its variables will be permanently deleted. Stored secrets are removed from the keychain.",
     "deleteWorkflows_one": "{{count}} recording that uses it will be deleted too.",
-    "deleteWorkflows_other": "{{count}} recordings that use it will be deleted too."
+    "deleteWorkflows_other": "{{count}} recordings that use it will be deleted too.",
+    "restrictNavigation": "Only allow the addresses below",
+    "restrictNavigationHint": "Keeps the test browser on your application: pages on any other host are blocked, so a test cannot wander off to sites you did not expect. Turn it off to let the browser open any address.",
+    "allowedDomainsUnused": "Not used while the restriction is off.",
+    "navigationUnrestricted": "Navigation is not restricted."
   },
   "variables": {
     "title": "Variables",
@@ -347,5 +351,14 @@
       "urlContains": "The address contains",
       "delaySeconds": "Seconds to wait"
     }
+  },
+  "navigationBlocked": {
+    "title": "Navigation blocked",
+    "body": "The browser tried to open {{host}}, but environment “{{environment}}” does not allow it. If it belongs to your application (a login or payment page, for example), allow it.",
+    "allow": "Allow {{host}}",
+    "unrestrict": "Turn off the restriction",
+    "dismiss": "Dismiss",
+    "saved": "Saved. Reload the page in the browser to continue.",
+    "close": "Close"
   }
 }

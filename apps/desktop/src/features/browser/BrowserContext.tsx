@@ -7,7 +7,13 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { RpcMethod, RpcNotification, type BrowserStateResource } from '@vibetesting/contracts';
+import {
+  BrowserStatus,
+  RpcMethod,
+  RpcNotification,
+  type BrowserNavigationBlockedResource,
+  type BrowserStateResource,
+} from '@vibetesting/contracts';
 import {
   engineRequest,
   getEngineRunning,
@@ -22,6 +28,12 @@ interface RuntimeValue {
   browser: BrowserStateResource | undefined;
   installPercent: number | null;
   error: EngineRequestError | undefined;
+  /** The last navigation the allowlist blocked in the open session, until dismissed. */
+  blocked: BrowserNavigationBlockedResource | undefined;
+  dismissBlocked: () => void;
+  /** Increments when environments change outside their own screen, so lists reload. */
+  environmentsVersion: number;
+  bumpEnvironments: () => void;
   install: () => Promise<void>;
   launch: (environmentId: string) => Promise<void>;
   close: () => Promise<void>;
@@ -38,6 +50,8 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
   const [browser, setBrowser] = useState<BrowserStateResource>();
   const [installPercent, setInstallPercent] = useState<number | null>(null);
   const [error, setError] = useState<EngineRequestError>();
+  const [blocked, setBlocked] = useState<BrowserNavigationBlockedResource>();
+  const [environmentsVersion, setEnvironmentsVersion] = useState(0);
 
   const refresh = useCallback(async () => {
     try {
@@ -49,7 +63,12 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const subscriptions = [
-      onEngineNotification(RpcNotification.BrowserStateChanged, setBrowser),
+      onEngineNotification(RpcNotification.BrowserStateChanged, (state) => {
+        setBrowser(state);
+        // A new or finished session makes an old warning meaningless.
+        if (state.status !== BrowserStatus.Running) setBlocked(undefined);
+      }),
+      onEngineNotification(RpcNotification.BrowserNavigationBlocked, setBlocked),
       onEngineNotification(RpcNotification.BrowserInstallProgress, ({ percent }) =>
         setInstallPercent(percent),
       ),
@@ -82,6 +101,10 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
       browser,
       installPercent,
       error,
+      blocked,
+      dismissBlocked: () => setBlocked(undefined),
+      environmentsVersion,
+      bumpEnvironments: () => setEnvironmentsVersion((version) => version + 1),
       install: async () => {
         setInstallPercent(null);
         await run(() => engineRequest(RpcMethod.BrowserInstall));
@@ -90,7 +113,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
         run(() => engineRequest(RpcMethod.BrowserLaunch, { environmentId })),
       close: () => run(() => engineRequest(RpcMethod.BrowserClose)),
     }),
-    [engineRunning, browser, installPercent, error, run],
+    [engineRunning, browser, installPercent, error, blocked, environmentsVersion, run],
   );
 
   return <RuntimeContext.Provider value={value}>{children}</RuntimeContext.Provider>;

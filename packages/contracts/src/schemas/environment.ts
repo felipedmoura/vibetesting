@@ -27,6 +27,8 @@ export const environmentFieldsSchema = z.strictObject({
   kind: environmentKindSchema.default(EnvironmentKind.Staging),
   baseUrl: baseUrlSchema,
   allowedDomains: allowedDomainsSchema.default([]),
+  /** Block navigation outside the base host and the allowed domains (default). */
+  restrictNavigation: z.boolean().default(true),
 });
 
 export const createEnvironmentDataSchema = environmentFieldsSchema.extend({
@@ -40,6 +42,7 @@ export const updateEnvironmentDataSchema = z.strictObject({
   kind: environmentKindSchema.optional(),
   baseUrl: baseUrlSchema.optional(),
   allowedDomains: allowedDomainsSchema.optional(),
+  restrictNavigation: z.boolean().optional(),
 });
 
 export const listEnvironmentsDataSchema = z.strictObject({ projectId: idSchema });
@@ -99,6 +102,7 @@ export interface EnvironmentResource {
   kind: EnvironmentKind;
   baseUrl: string;
   allowedDomains: string[];
+  restrictNavigation: boolean;
   variables: EnvironmentVariableResource[];
   createdAt: string;
   updatedAt: string;

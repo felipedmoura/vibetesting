@@ -134,6 +134,15 @@ const migrations: readonly Migration[] = [
         CHECK (used_fallback IN (0, 1));
     `,
   },
+  {
+    version: 4,
+    name: 'environment_navigation_restriction',
+    sql: `
+      -- 1 = browser sessions may only open the base host and the allowed domains.
+      ALTER TABLE environments ADD COLUMN restrict_navigation INTEGER NOT NULL DEFAULT 1
+        CHECK (restrict_navigation IN (0, 1));
+    `,
+  },
 ];
 
 export const schemaVersion = migrations.at(-1)?.version ?? 0;

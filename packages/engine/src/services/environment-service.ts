@@ -9,6 +9,7 @@ import {
 import type {
   Database,
   Environment,
+  EnvironmentColumns,
   EnvironmentRepository,
   EnvironmentVariable,
   EnvironmentVariableRepository,
@@ -87,6 +88,7 @@ export class EnvironmentService {
         kind: data.kind,
         baseUrl: data.baseUrl,
         allowedDomains: normalizeDomains(data.allowedDomains),
+        restrictNavigation: data.restrictNavigation,
         createdAt: now,
         updatedAt: now,
       };
@@ -105,6 +107,9 @@ export class EnvironmentService {
       if (data.baseUrl !== undefined) current = this.setBaseUrl(current, data.baseUrl);
       if (data.allowedDomains !== undefined) {
         current = this.setAllowedDomains(current, data.allowedDomains);
+      }
+      if (data.restrictNavigation !== undefined) {
+        current = this.setRestrictNavigation(current, data.restrictNavigation);
       }
       return current;
     });
@@ -163,6 +168,20 @@ export class EnvironmentService {
         environment: updated,
         oldValue: environment.allowedDomains,
         newValue: normalized,
+      });
+      return updated;
+    });
+  }
+
+  setRestrictNavigation(environment: Environment, restrictNavigation: boolean): Environment {
+    if (environment.restrictNavigation === restrictNavigation) return environment;
+    return this.database.transaction(() => {
+      const updated = this.persist(environment, { restrictNavigation });
+      this.events.dispatch({
+        type: 'EnvironmentNavigationRestrictionUpdated',
+        environment: updated,
+        oldValue: environment.restrictNavigation,
+        newValue: restrictNavigation,
       });
       return updated;
     });
@@ -254,10 +273,7 @@ export class EnvironmentService {
     }
   }
 
-  private persist(
-    environment: Environment,
-    columns: Partial<Pick<Environment, 'name' | 'kind' | 'baseUrl' | 'allowedDomains'>>,
-  ): Environment {
+  private persist(environment: Environment, columns: EnvironmentColumns): Environment {
     const updatedAt = this.clock.now();
     this.environments.update(environment.id, columns, updatedAt);
     return { ...environment, ...columns, updatedAt };

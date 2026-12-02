@@ -12,6 +12,7 @@ export const LogAction = {
   EnvironmentKindUpdated: 'environment.kind_updated',
   EnvironmentBaseUrlUpdated: 'environment.base_url_updated',
   EnvironmentAllowedDomainsUpdated: 'environment.allowed_domains_updated',
+  EnvironmentNavigationRestrictionUpdated: 'environment.navigation_restriction_updated',
   EnvironmentDeleted: 'environment.deleted',
   EnvironmentVariableCreated: 'environment_variable.created',
   EnvironmentVariableValueUpdated: 'environment_variable.value_updated',

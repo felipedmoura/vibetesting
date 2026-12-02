@@ -29,7 +29,8 @@ your computer, tests run in an isolated Chromium, and no telemetry is collected.
 - One-click download of a dedicated Chromium. Sessions always use a fresh, isolated profile and
   never your personal browser profile.
 - Opening a headed browser on an environment, with top-level navigation restricted to allowed
-  domains.
+  domains (a blocked address is explained in the app and can be allowed in one click; the
+  restriction can be turned off per environment).
 - Interface in English, Portuguese, Spanish and French.
 
 ## Architecture in one picture

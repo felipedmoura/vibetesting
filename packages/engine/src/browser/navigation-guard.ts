@@ -8,6 +8,17 @@ export function buildAllowedHostPatterns(baseUrl: string, allowedDomains: string
   return [new URL(baseUrl).hostname.toLowerCase(), ...allowedDomains];
 }
 
+/** Whether an environment lets a session open `host` (always true when unrestricted). */
+export function isNavigationAllowed(
+  environment: { baseUrl: string; allowedDomains: string[]; restrictNavigation: boolean },
+  host: string,
+): boolean {
+  return (
+    !environment.restrictNavigation ||
+    isHostAllowed(host, buildAllowedHostPatterns(environment.baseUrl, environment.allowedDomains))
+  );
+}
+
 export function isHostAllowed(host: string, patterns: string[]): boolean {
   const normalized = host.toLowerCase();
   return patterns.some((pattern) =>
@@ -18,20 +29,21 @@ export function isHostAllowed(host: string, patterns: string[]): boolean {
 }
 
 /**
- * Blocks top-level navigations to hosts outside the allowlist, in every page
- * of the context. Sub-resources (CDNs, fonts, APIs) are not restricted, so the
+ * Blocks top-level navigations to hosts `isAllowed` rejects, in every page
+ * of the context. `isAllowed` is asked on every navigation, so changes to the
+ * environment apply without reopening the browser. Sub-resources (CDNs, fonts, APIs) are not restricted, so the
  * application under test keeps working while the session cannot wander off.
  */
 export async function installNavigationGuard(
   context: BrowserContext,
-  patterns: string[],
+  isAllowed: (host: string) => boolean,
   onBlocked: (host: string) => void,
 ): Promise<void> {
   await context.route('**/*', async (route) => {
     const request = route.request();
     if (request.isNavigationRequest() && request.frame().parentFrame() === null) {
       const host = new URL(request.url()).hostname;
-      if (!isHostAllowed(host, patterns)) {
+      if (!isAllowed(host)) {
         onBlocked(host);
         await route.abort('blockedbyclient');
         return;

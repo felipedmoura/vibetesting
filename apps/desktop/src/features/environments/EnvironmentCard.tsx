@@ -114,11 +114,13 @@ export function EnvironmentCard({ environment, onChange, onDeleted }: Environmen
           ) : (
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <span className="faint">
-                {environment.allowedDomains.length > 0
-                  ? t('environments.allowedDomainsList', {
-                      domains: environment.allowedDomains.join(', '),
-                    })
-                  : t('environments.onlyBaseHost')}
+                {!environment.restrictNavigation
+                  ? t('environments.navigationUnrestricted')
+                  : environment.allowedDomains.length > 0
+                    ? t('environments.allowedDomainsList', {
+                        domains: environment.allowedDomains.join(', '),
+                      })
+                    : t('environments.onlyBaseHost')}
               </span>
               <div className="row">
                 <button

@@ -24,3 +24,11 @@ export interface BrowserInstallProgressResource {
   /** 0-100, or null while the size is unknown. */
   percent: number | null;
 }
+
+/** A page of the session tried to open a host the environment does not allow. */
+export interface BrowserNavigationBlockedResource {
+  projectId: string;
+  environmentId: string;
+  environmentName: string;
+  host: string;
+}

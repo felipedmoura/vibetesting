@@ -41,6 +41,12 @@ export type DomainEvent =
       oldValue: string[];
       newValue: string[];
     }
+  | {
+      type: 'EnvironmentNavigationRestrictionUpdated';
+      environment: Environment;
+      oldValue: boolean;
+      newValue: boolean;
+    }
   | { type: 'EnvironmentDeleted'; environment: Environment }
   | { type: 'EnvironmentVariableCreated'; variable: EnvironmentVariable }
   | {

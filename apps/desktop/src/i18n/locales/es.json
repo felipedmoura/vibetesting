@@ -176,8 +176,8 @@
       "other": "Otro"
     },
     "baseUrl": "URL base",
-    "allowedDomains": "Dominios adicionales permitidos",
-    "allowedDomainsHint": "Uno por línea. El navegador solo puede navegar al host de la URL base y a estos dominios (p. ej., un proveedor de inicio de sesión).",
+    "allowedDomains": "Direcciones permitidas adicionales",
+    "allowedDomainsHint": "Una por línea. El host de la dirección base siempre está permitido. Añade otros hosts que use tu aplicación, como una página de inicio de sesión. *.ejemplo.com permite todos los subdominios, pero no ejemplo.com en sí.",
     "productionWarning": "Entorno de producción: las automatizaciones aquí actúan sobre datos reales. VibeTesting pedirá confirmación antes de ejecutarlas.",
     "showDetails": "Detalles",
     "hideDetails": "Ocultar",
@@ -189,7 +189,11 @@
     "deleteTitle": "¿Eliminar entorno?",
     "deleteBody": "«{{name}}» y sus variables se eliminarán de forma permanente. Los secretos guardados se borran del llavero del sistema.",
     "deleteWorkflows_one": "También se eliminará {{count}} grabación que lo usa.",
-    "deleteWorkflows_other": "También se eliminarán {{count}} grabaciones que lo usan."
+    "deleteWorkflows_other": "También se eliminarán {{count}} grabaciones que lo usan.",
+    "restrictNavigation": "Permitir solo las direcciones de abajo",
+    "restrictNavigationHint": "Mantiene el navegador de prueba en tu aplicación: las páginas de cualquier otro host se bloquean, así una prueba no se va a sitios que no esperabas. Desactívalo para permitir cualquier dirección.",
+    "allowedDomainsUnused": "No se usa mientras la restricción está desactivada.",
+    "navigationUnrestricted": "La navegación no está restringida."
   },
   "variables": {
     "title": "Variables",
@@ -347,5 +351,14 @@
       "urlContains": "La dirección contiene",
       "delaySeconds": "Segundos de espera"
     }
+  },
+  "navigationBlocked": {
+    "title": "Navegación bloqueada",
+    "body": "El navegador intentó abrir {{host}}, pero el entorno «{{environment}}» no lo permite. Si pertenece a tu aplicación (una página de inicio de sesión o de pago, por ejemplo), permítelo.",
+    "allow": "Permitir {{host}}",
+    "unrestrict": "Desactivar la restricción",
+    "dismiss": "Descartar",
+    "saved": "Guardado. Recarga la página en el navegador para continuar.",
+    "close": "Cerrar"
   }
 }

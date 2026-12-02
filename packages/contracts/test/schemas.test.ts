@@ -25,6 +25,7 @@ describe('createProjectDataSchema', () => {
       kind: EnvironmentKind.Staging,
       baseUrl: 'https://staging.example.com',
       allowedDomains: [],
+      restrictNavigation: true,
     });
   });
 

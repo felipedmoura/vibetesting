@@ -76,7 +76,10 @@ introduced in `packages/contracts`.
 - Chromium is downloaded by Playwright's installer into `<app data>/browsers`.
 - Each session uses `chromium.launch()` plus a new context: a fresh temporary profile, never the
   user's own.
-- Top-level navigations outside the environment's base host and allowed domains are aborted.
+- Top-level navigations outside the environment's base host and allowed domains are aborted
+  (`ERR_BLOCKED_BY_CLIENT`) and the UI is told with `browser.navigation_blocked`, so it can name the
+  host and offer to allow it. `restrictNavigation: false` on an environment turns the restriction
+  off. The environment is read on every navigation, so edits apply to the open session.
   Sub-resources (CDNs, APIs) are not restricted, so the application keeps working.
 - Closing the last window ends the session; the engine also closes the browser on shutdown.
 - Phase 1 allows one session at a time.

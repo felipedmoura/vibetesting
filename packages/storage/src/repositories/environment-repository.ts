@@ -9,12 +9,13 @@ interface EnvironmentRow extends Record<string, unknown> {
   kind: string;
   base_url: string;
   allowed_domains: string;
+  restrict_navigation: number;
   created_at: string;
   updated_at: string;
 }
 
 export type EnvironmentColumns = Partial<
-  Pick<Environment, 'name' | 'kind' | 'baseUrl' | 'allowedDomains'>
+  Pick<Environment, 'name' | 'kind' | 'baseUrl' | 'allowedDomains' | 'restrictNavigation'>
 >;
 
 const columnNames: Record<keyof EnvironmentColumns, string> = {
@@ -22,6 +23,7 @@ const columnNames: Record<keyof EnvironmentColumns, string> = {
   kind: 'kind',
   baseUrl: 'base_url',
   allowedDomains: 'allowed_domains',
+  restrictNavigation: 'restrict_navigation',
 };
 
 function toEnvironment(row: EnvironmentRow): Environment {
@@ -32,6 +34,7 @@ function toEnvironment(row: EnvironmentRow): Environment {
     kind: row.kind as EnvironmentKind,
     baseUrl: row.base_url,
     allowedDomains: JSON.parse(row.allowed_domains) as string[],
+    restrictNavigation: row.restrict_navigation === 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -66,9 +69,13 @@ export class EnvironmentRepository {
 
   insert(environment: Environment): void {
     this.database.run(
-      `INSERT INTO environments (id, project_id, name, kind, base_url, allowed_domains, created_at, updated_at)
-       VALUES (:id, :projectId, :name, :kind, :baseUrl, :allowedDomains, :createdAt, :updatedAt)`,
-      { ...environment, allowedDomains: JSON.stringify(environment.allowedDomains) },
+      `INSERT INTO environments (id, project_id, name, kind, base_url, allowed_domains, restrict_navigation, created_at, updated_at)
+       VALUES (:id, :projectId, :name, :kind, :baseUrl, :allowedDomains, :restrictNavigation, :createdAt, :updatedAt)`,
+      {
+        ...environment,
+        allowedDomains: JSON.stringify(environment.allowedDomains),
+        restrictNavigation: environment.restrictNavigation ? 1 : 0,
+      },
     );
   }
 
@@ -79,8 +86,15 @@ export class EnvironmentRepository {
     }
     const assignments = entries.map(([key]) => `${columnNames[key]} = :${key}`).join(', ');
     const values = Object.fromEntries(
-      entries.map(([key, value]) => [key, Array.isArray(value) ? JSON.stringify(value) : value]),
-    ) as Record<string, string>;
+      entries.map(([key, value]) => [
+        key,
+        Array.isArray(value)
+          ? JSON.stringify(value)
+          : typeof value === 'boolean'
+            ? Number(value)
+            : value,
+      ]),
+    ) as Record<string, string | number>;
     this.database.run(
       `UPDATE environments SET ${assignments}, updated_at = :updatedAt WHERE id = :id`,
       { ...values, updatedAt, id },

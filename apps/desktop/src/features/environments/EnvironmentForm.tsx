@@ -44,6 +44,9 @@ export function EnvironmentForm({
   const [name, setName] = useState(environment?.name ?? '');
   const [kind, setKind] = useState<EnvironmentKind>(environment?.kind ?? EnvironmentKind.Staging);
   const [baseUrl, setBaseUrl] = useState(environment?.baseUrl ?? '');
+  const [restrictNavigation, setRestrictNavigation] = useState(
+    environment?.restrictNavigation ?? true,
+  );
   const [domains, setDomains] = useState(environment?.allowedDomains.join('\n') ?? '');
   const [error, setError] = useState<EngineRequestError>();
   const [saving, setSaving] = useState(false);
@@ -59,6 +62,7 @@ export function EnvironmentForm({
         ...(allowedDomains.join('\n') !== environment.allowedDomains.join('\n')
           ? { allowedDomains }
           : {}),
+        ...(restrictNavigation !== environment.restrictNavigation ? { restrictNavigation } : {}),
       });
     }
     return engineRequest(RpcMethod.EnvironmentsCreate, {
@@ -67,6 +71,7 @@ export function EnvironmentForm({
       kind,
       baseUrl,
       allowedDomains,
+      restrictNavigation,
     });
   }
 
@@ -130,15 +135,31 @@ export function EnvironmentForm({
           />
         )}
       </Field>
+      <label className="row" style={{ gap: 8, alignItems: 'flex-start' }}>
+        <input
+          type="checkbox"
+          checked={restrictNavigation}
+          onChange={(event) => setRestrictNavigation(event.target.checked)}
+        />
+        <span className="stack" style={{ gap: 2 }}>
+          <strong>{t('environments.restrictNavigation')}</strong>
+          <small className="faint">{t('environments.restrictNavigationHint')}</small>
+        </span>
+      </label>
       <Field
         label={t('environments.allowedDomains')}
-        hint={t('environments.allowedDomainsHint')}
+        hint={
+          restrictNavigation
+            ? t('environments.allowedDomainsHint')
+            : t('environments.allowedDomainsUnused')
+        }
         errorKey={domainIssue(error)}
       >
         {({ id, invalid, describedBy }) => (
           <textarea
             id={id}
             className="textarea mono"
+            disabled={!restrictNavigation}
             value={domains}
             onChange={(event) => setDomains(event.target.value)}
             aria-invalid={invalid}

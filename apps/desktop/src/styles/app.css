@@ -923,3 +923,7 @@ h3 {
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-m);
 }
+
+.blocked-banner {
+  margin: var(--space-4) var(--space-5) 0;
+}

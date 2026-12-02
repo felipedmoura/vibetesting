@@ -64,6 +64,23 @@ describe('environments', () => {
     ]);
   });
 
+  it('restricts navigation by default and audits turning the restriction off', async () => {
+    expect(environment.restrictNavigation).toBe(true);
+
+    const updated = resultOf<EnvironmentResource>(
+      await test.call(RpcMethod.EnvironmentsUpdate, {
+        id: environment.id,
+        restrictNavigation: false,
+      }),
+    );
+
+    expect(updated.restrictNavigation).toBe(false);
+    expect(test.audit.listByEntity('environment', environment.id).map((e) => e.action)).toEqual([
+      LogAction.EnvironmentCreated,
+      LogAction.EnvironmentNavigationRestrictionUpdated,
+    ]);
+  });
+
   it('rolls back every field when one update fails', async () => {
     const project = environment.projectId;
     await test.call(RpcMethod.EnvironmentsCreate, {

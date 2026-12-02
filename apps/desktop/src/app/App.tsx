@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { RpcMethod } from '@vibetesting/contracts';
 import { DashboardPage } from '../features/dashboard/DashboardPage.tsx';
 import { AutomationProvider } from '../features/automation/AutomationContext.tsx';
+import { NavigationBlockedBanner } from '../features/browser/NavigationBlockedBanner.tsx';
 import { RuntimeProvider, useRuntime } from '../features/browser/BrowserContext.tsx';
 import { ProjectsPage } from '../features/projects/ProjectsPage.tsx';
 import { SettingsPage } from '../features/settings/SettingsPage.tsx';
@@ -99,6 +100,7 @@ function Shell() {
             {t('engine.offlineBody')}
           </div>
         ) : null}
+        <NavigationBlockedBanner />
         {section === Section.Dashboard ? (
           <DashboardPage
             onCreateProject={() => {

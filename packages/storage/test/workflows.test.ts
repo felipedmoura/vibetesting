@@ -59,6 +59,7 @@ describe('workflow storage', () => {
       kind: EnvironmentKind.Staging,
       baseUrl: 'https://staging.example.com',
       allowedDomains: [],
+      restrictNavigation: true,
       createdAt: now,
       updatedAt: now,
     });

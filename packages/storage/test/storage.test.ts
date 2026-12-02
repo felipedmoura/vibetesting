@@ -34,6 +34,7 @@ function makeEnvironment(projectId: string, overrides: Partial<Environment> = {}
     kind: EnvironmentKind.Staging,
     baseUrl: 'https://staging.example.com',
     allowedDomains: ['auth.example.com'],
+    restrictNavigation: true,
     createdAt: now,
     updatedAt: now,
     ...overrides,
@@ -89,6 +90,10 @@ describe('storage', () => {
     environments.insert(environment);
 
     expect(environments.findById(environment.id)?.allowedDomains).toEqual(['auth.example.com']);
+    expect(environments.findById(environment.id)?.restrictNavigation).toBe(true);
+
+    environments.update(environment.id, { restrictNavigation: false }, now);
+    expect(environments.findById(environment.id)?.restrictNavigation).toBe(false);
     expect(() => environments.insert(makeEnvironment(project.id))).toThrow(/UNIQUE/);
   });
 

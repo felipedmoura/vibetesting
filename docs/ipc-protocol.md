@@ -53,16 +53,17 @@ as-is.
 
 ## Notifications (engine → shell, no `id`)
 
-| Method                     | Params                          |
-| -------------------------- | ------------------------------- |
-| `browser.state_changed`    | `BrowserStateResource`          |
-| `browser.install_progress` | `{ "percent": number \| null }` |
-| `run.state_changed`        | `RunSummaryResource`            |
-| `run.step_finished`        | `{ runId, step }`               |
-| `recorder.state_changed`   | `RecorderStateResource`         |
-| `recorder.step_added`      | `{ index, step }`               |
-| `recorder.step_replaced`   | `{ index, step }`               |
-| `recorder.warning`         | `{ warning: RecorderWarning }`  |
+| Method                       | Params                                                |
+| ---------------------------- | ----------------------------------------------------- |
+| `browser.state_changed`      | `BrowserStateResource`                                |
+| `browser.install_progress`   | `{ "percent": number \| null }`                       |
+| `browser.navigation_blocked` | `{ projectId, environmentId, environmentName, host }` |
+| `run.state_changed`          | `RunSummaryResource`                                  |
+| `run.step_finished`          | `{ runId, step }`                                     |
+| `recorder.state_changed`     | `RecorderStateResource`                               |
+| `recorder.step_added`        | `{ index, step }`                                     |
+| `recorder.step_replaced`     | `{ index, step }`                                     |
+| `recorder.warning`           | `{ warning: RecorderWarning }`                        |
 
 ## Requests from the engine to the shell
 

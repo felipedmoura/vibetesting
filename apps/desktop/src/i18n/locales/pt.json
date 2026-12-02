@@ -176,8 +176,8 @@
       "other": "Outro"
     },
     "baseUrl": "URL base",
-    "allowedDomains": "Domínios adicionais permitidos",
-    "allowedDomainsHint": "Um por linha. O navegador só pode navegar para o host da URL base e para estes domínios (ex.: um provedor de login).",
+    "allowedDomains": "Endereços permitidos adicionais",
+    "allowedDomainsHint": "Um por linha. O host do endereço base sempre é permitido. Adicione outros hosts que sua aplicação usa, como uma página de login. *.exemplo.com.br permite todos os subdomínios, mas não exemplo.com.br em si.",
     "productionWarning": "Ambiente de produção: automações aqui agem sobre dados reais. O VibeTesting pedirá confirmação antes de executá-las.",
     "showDetails": "Detalhes",
     "hideDetails": "Ocultar",
@@ -189,7 +189,11 @@
     "deleteTitle": "Excluir ambiente?",
     "deleteBody": "“{{name}}” e suas variáveis serão excluídos permanentemente. Os segredos armazenados são removidos do cofre do sistema.",
     "deleteWorkflows_one": "{{count}} gravação que o usa também será excluída.",
-    "deleteWorkflows_other": "{{count}} gravações que o usam também serão excluídas."
+    "deleteWorkflows_other": "{{count}} gravações que o usam também serão excluídas.",
+    "restrictNavigation": "Permitir só os endereços abaixo",
+    "restrictNavigationHint": "Mantém o navegador de teste na sua aplicação: páginas de qualquer outro host são bloqueadas, então um teste não sai para sites que você não esperava. Desligue para permitir qualquer endereço.",
+    "allowedDomainsUnused": "Não é usado enquanto a restrição está desligada.",
+    "navigationUnrestricted": "A navegação não é restrita."
   },
   "variables": {
     "title": "Variáveis",
@@ -347,5 +351,14 @@
       "urlContains": "O endereço contém",
       "delaySeconds": "Segundos de espera"
     }
+  },
+  "navigationBlocked": {
+    "title": "Navegação bloqueada",
+    "body": "O navegador tentou abrir {{host}}, mas o ambiente “{{environment}}” não permite. Se ele pertence à sua aplicação (uma página de login ou de pagamento, por exemplo), permita.",
+    "allow": "Permitir {{host}}",
+    "unrestrict": "Desligar a restrição",
+    "dismiss": "Dispensar",
+    "saved": "Salvo. Recarregue a página no navegador para continuar.",
+    "close": "Fechar"
   }
 }

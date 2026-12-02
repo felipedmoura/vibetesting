@@ -2,6 +2,7 @@
 export const RpcNotification = {
   BrowserStateChanged: 'browser.state_changed',
   BrowserInstallProgress: 'browser.install_progress',
+  BrowserNavigationBlocked: 'browser.navigation_blocked',
   RunStateChanged: 'run.state_changed',
   RunStepFinished: 'run.step_finished',
   RecorderStateChanged: 'recorder.state_changed',

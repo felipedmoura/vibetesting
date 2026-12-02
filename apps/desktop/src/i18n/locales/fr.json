@@ -178,8 +178,8 @@
       "other": "Autre"
     },
     "baseUrl": "URL de base",
-    "allowedDomains": "Domaines supplémentaires autorisés",
-    "allowedDomainsHint": "Un par ligne. Le navigateur ne peut naviguer que vers l’hôte de l’URL de base et ces domaines (par ex. un fournisseur de connexion).",
+    "allowedDomains": "Adresses autorisées supplémentaires",
+    "allowedDomainsHint": "Une par ligne. L’hôte de l’adresse de base est toujours autorisé. Ajoutez les autres hôtes utilisés par votre application, comme une page de connexion. *.exemple.com autorise tous les sous-domaines, mais pas exemple.com lui-même.",
     "productionWarning": "Environnement de production : les automatisations y agissent sur des données réelles. VibeTesting demandera une confirmation avant de les exécuter.",
     "showDetails": "Détails",
     "hideDetails": "Masquer",
@@ -192,7 +192,11 @@
     "deleteBody": "« {{name}} » et ses variables seront définitivement supprimés. Les secrets enregistrés sont retirés du trousseau du système.",
     "deleteWorkflows_one": "{{count}} enregistrement qui l’utilise sera aussi supprimé.",
     "deleteWorkflows_other": "{{count}} enregistrements qui l’utilisent seront aussi supprimés.",
-    "deleteWorkflows_many": "{{count}} enregistrements qui l’utilisent seront aussi supprimés."
+    "deleteWorkflows_many": "{{count}} enregistrements qui l’utilisent seront aussi supprimés.",
+    "restrictNavigation": "Autoriser uniquement les adresses ci-dessous",
+    "restrictNavigationHint": "Garde le navigateur de test sur votre application : les pages de tout autre hôte sont bloquées, un test ne peut donc pas partir vers des sites inattendus. Désactivez pour autoriser n’importe quelle adresse.",
+    "allowedDomainsUnused": "Non utilisé tant que la restriction est désactivée.",
+    "navigationUnrestricted": "La navigation n’est pas restreinte."
   },
   "variables": {
     "title": "Variables",
@@ -353,5 +357,14 @@
       "urlContains": "L’adresse contient",
       "delaySeconds": "Secondes d’attente"
     }
+  },
+  "navigationBlocked": {
+    "title": "Navigation bloquée",
+    "body": "Le navigateur a essayé d’ouvrir {{host}}, mais l’environnement « {{environment}} » ne l’autorise pas. S’il appartient à votre application (une page de connexion ou de paiement, par exemple), autorisez-le.",
+    "allow": "Autoriser {{host}}",
+    "unrestrict": "Désactiver la restriction",
+    "dismiss": "Ignorer",
+    "saved": "Enregistré. Rechargez la page dans le navigateur pour continuer.",
+    "close": "Fermer"
   }
 }

@@ -4,6 +4,7 @@ import { RpcMethod, type EnvironmentResource } from '@vibetesting/contracts';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { engineRequest } from '../../lib/engine-client.ts';
 import { useAsync } from '../../lib/use-async.ts';
+import { useRuntime } from '../browser/BrowserContext.tsx';
 import { EnvironmentCard } from './EnvironmentCard.tsx';
 import { EnvironmentForm } from './EnvironmentForm.tsx';
 
@@ -16,9 +17,10 @@ interface EnvironmentListProps {
 export function EnvironmentList({ projectId, onCountChange }: EnvironmentListProps) {
   const { t } = useTranslation();
   const [creating, setCreating] = useState(false);
+  const { environmentsVersion } = useRuntime();
   const { data, error, reload } = useAsync(
     () => engineRequest(RpcMethod.EnvironmentsList, { projectId }),
-    [projectId],
+    [projectId, environmentsVersion],
   );
 
   const replace = (_updated: EnvironmentResource) => reload();

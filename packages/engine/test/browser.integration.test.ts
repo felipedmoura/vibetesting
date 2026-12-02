@@ -108,6 +108,48 @@ describe.skipIf(!chromiumInstalled)('browser session (real Chromium)', () => {
       /ERR_BLOCKED_BY_CLIENT/,
     );
     expect(test.logs.some((line) => line.includes('blocked.example.test'))).toBe(true);
+    expect(
+      test.notifications.filter(
+        ({ method }) => method === RpcNotification.BrowserNavigationBlocked,
+      ),
+    ).toEqual([
+      {
+        method: RpcNotification.BrowserNavigationBlocked,
+        params: {
+          projectId: environment.projectId,
+          environmentId: environment.id,
+          environmentName: 'Local',
+          host: 'blocked.example.test',
+        },
+      },
+    ]);
+  });
+
+  it('applies allowlist edits to the session that is already open', async () => {
+    await test.call(RpcMethod.BrowserLaunch, { environmentId: environment.id });
+    const session = (
+      test.engine.services.browser as unknown as {
+        active: { browser: Browser };
+      }
+    ).active;
+    const page = session.browser.contexts()[0]!.pages()[0]!;
+    const blocked = /ERR_BLOCKED_BY_CLIENT/;
+
+    await expect(page.goto('http://later.example.test/')).rejects.toThrow(blocked);
+
+    await test.call(RpcMethod.EnvironmentsUpdate, {
+      id: environment.id,
+      allowedDomains: ['later.example.test'],
+    });
+    // The host does not exist, so the page fails for another reason: the guard let it through.
+    await expect(page.goto('http://later.example.test/')).rejects.not.toThrow(blocked);
+
+    await test.call(RpcMethod.EnvironmentsUpdate, {
+      id: environment.id,
+      allowedDomains: [],
+      restrictNavigation: false,
+    });
+    await expect(page.goto('http://other.example.test/')).rejects.not.toThrow(blocked);
   });
 
   it('returns to idle when the user closes the browser window', async () => {
