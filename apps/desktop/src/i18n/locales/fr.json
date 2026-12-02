@@ -57,6 +57,10 @@
       "not_recording": "Aucun enregistrement en cours."
     },
     "run": {
+      "not_found": "Cette exécution n’existe plus.",
+      "busy": "Une exécution est déjà en cours. Attendez la fin ou annulez-la.",
+      "not_running": "Aucune exécution en cours.",
+      "evidence_not_found": "La capture d’écran de l’échec n’est pas disponible.",
       "locator_not_found": "L’élément est introuvable sur la page.",
       "locator_ambiguous": "Plusieurs éléments correspondent et aucun ne se distingue.",
       "step_timeout": "L’étape a pris trop de temps.",

@@ -1,4 +1,5 @@
-import { homedir } from 'node:os';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type {
   RpcMethod,
@@ -9,6 +10,7 @@ import type {
 import { AuditLogRepository, Database } from '@vibetesting/storage';
 import { createEngine, type Engine } from '../src/engine.ts';
 import { createLogger } from '../src/logger.ts';
+import type { ShellClient } from '../src/rpc/shell-client.ts';
 
 export interface RecordedNotification {
   method: RpcNotification;
@@ -21,6 +23,8 @@ export interface TestEngine {
   audit: AuditLogRepository;
   notifications: RecordedNotification[];
   logs: string[];
+  /** Directory the engine writes screenshots to; removed on close. */
+  dataDir: string;
   call<M extends RpcMethod>(method: M, params?: RpcParams<M>): Promise<RpcResponseMessage>;
   close(): Promise<void>;
 }
@@ -31,7 +35,13 @@ export const testBrowsersPath =
 
 let nextId = 1;
 
-export function createTestEngine(): TestEngine {
+export interface TestEngineOptions {
+  shell?: ShellClient;
+  stepTimeoutMs?: number;
+}
+
+export function createTestEngine(options: TestEngineOptions = {}): TestEngine {
+  const dataDir = mkdtempSync(join(tmpdir(), 'vibetesting-test-'));
   const database = Database.open(':memory:');
   const notifications: RecordedNotification[] = [];
   const logs: string[] = [];
@@ -40,6 +50,9 @@ export function createTestEngine(): TestEngine {
     notifier: { notify: (method, params) => notifications.push({ method, params }) },
     logger: createLogger((line) => logs.push(line)),
     browser: { browsersPath: testBrowsersPath, headless: true },
+    dataDir,
+    ...(options.shell ? { shell: options.shell } : {}),
+    ...(options.stepTimeoutMs ? { stepTimeoutMs: options.stepTimeoutMs } : {}),
   });
 
   return {
@@ -48,11 +61,13 @@ export function createTestEngine(): TestEngine {
     audit: new AuditLogRepository(database),
     notifications,
     logs,
+    dataDir,
     call: (method, params) =>
       engine.dispatcher.dispatch({ jsonrpc: '2.0', id: nextId++, method, params: params ?? {} }),
     close: async () => {
       await engine.shutdown();
       database.close();
+      rmSync(dataDir, { recursive: true, force: true });
     },
   };
 }

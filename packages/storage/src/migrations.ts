@@ -125,6 +125,15 @@ const migrations: readonly Migration[] = [
       );
     `,
   },
+  {
+    version: 3,
+    name: 'run_step_fallback_flag',
+    sql: `
+      -- 1 when the preferred locator failed and a fallback matched: the workflow needs a refresh.
+      ALTER TABLE workflow_run_steps ADD COLUMN used_fallback INTEGER NOT NULL DEFAULT 0
+        CHECK (used_fallback IN (0, 1));
+    `,
+  },
 ];
 
 export const schemaVersion = migrations.at(-1)?.version ?? 0;

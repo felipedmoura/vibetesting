@@ -3,6 +3,7 @@ mod commands;
 mod engine;
 mod error;
 mod secrets;
+mod shell_requests;
 
 use engine::{EngineSupervisor, LaunchSpec};
 use tauri::{Manager, RunEvent};

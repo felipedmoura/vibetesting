@@ -124,6 +124,7 @@ describe('workflow storage', () => {
       status: RunStepStatus.Passed,
       errorKey: null,
       screenshotPath: null,
+      usedFallback: false,
     });
     runs.insertStep({
       runId,
@@ -132,6 +133,7 @@ describe('workflow storage', () => {
       status: RunStepStatus.Failed,
       errorKey: 'errors.run.locator_not_found',
       screenshotPath: 'screenshots/run/step-2.png',
+      usedFallback: true,
     });
     runs.finish(runId, RunStatus.Failed, '2026-01-01T00:00:05.000Z');
 
@@ -139,9 +141,13 @@ describe('workflow storage', () => {
       status: RunStatus.Failed,
       finishedAt: '2026-01-01T00:00:05.000Z',
     });
-    expect(runs.listSteps(runId).map(({ stepId, status }) => [stepId, status])).toEqual([
-      ['step-1', 'passed'],
-      ['step-2', 'failed'],
+    expect(
+      runs
+        .listSteps(runId)
+        .map(({ stepId, status, usedFallback }) => [stepId, status, usedFallback]),
+    ).toEqual([
+      ['step-1', 'passed', false],
+      ['step-2', 'failed', true],
     ]);
     expect(runs.listByWorkflow(workflow.id)).toHaveLength(1);
     expect(() =>
@@ -169,6 +175,7 @@ describe('workflow storage', () => {
       status: RunStepStatus.Passed,
       errorKey: null,
       screenshotPath: null,
+      usedFallback: false,
     });
 
     environments.delete(environmentId);

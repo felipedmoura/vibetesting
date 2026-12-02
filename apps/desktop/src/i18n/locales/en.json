@@ -57,6 +57,10 @@
       "not_recording": "No recording is in progress."
     },
     "run": {
+      "not_found": "This run no longer exists.",
+      "busy": "A run is already in progress. Wait for it to finish or cancel it.",
+      "not_running": "No run is in progress.",
+      "evidence_not_found": "The failure screenshot is not available.",
       "locator_not_found": "The element could not be found on the page.",
       "locator_ambiguous": "More than one element matches and none can be told apart.",
       "step_timeout": "The step took too long.",

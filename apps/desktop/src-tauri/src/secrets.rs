@@ -48,6 +48,19 @@ pub fn exists(secret_ref: &str) -> Result<bool, CommandError> {
     }
 }
 
+/// Reads a secret for the engine (ADR 0004). A missing or unreadable entry is `None`;
+/// the value is never logged.
+pub fn read(secret_ref: &str) -> Option<String> {
+    match entry(secret_ref).ok()?.get_password() {
+        Ok(value) => Some(value),
+        Err(keyring::Error::NoEntry) => None,
+        Err(_) => {
+            eprintln!("[vibetesting] could not read a secret from the keychain");
+            None
+        }
+    }
+}
+
 /// Deletes a secret the engine no longer references. Missing entries are fine.
 pub fn release(secret_ref: &str) {
     if let Ok(entry) = entry(secret_ref) {

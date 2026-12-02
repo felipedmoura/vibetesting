@@ -57,6 +57,10 @@
       "not_recording": "No hay ninguna grabación en curso."
     },
     "run": {
+      "not_found": "Esta ejecución ya no existe.",
+      "busy": "Ya hay una ejecución en curso. Espera a que termine o cancélala.",
+      "not_running": "No hay ninguna ejecución en curso.",
+      "evidence_not_found": "La captura de pantalla del fallo no está disponible.",
       "locator_not_found": "No se encontró el elemento en la página.",
       "locator_ambiguous": "Más de un elemento coincide y no se pueden distinguir.",
       "step_timeout": "El paso tardó demasiado.",

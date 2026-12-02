@@ -36,6 +36,8 @@ const engine = createEngine({
   database,
   notifier: server,
   logger,
+  dataDir,
+  shell: server,
   browser: {
     browsersPath: values['browsers-dir'] ?? join(dataDir, 'browsers'),
     headless: values.headless,

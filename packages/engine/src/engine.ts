@@ -6,6 +6,7 @@ import {
   ProjectRepository,
   SettingsRepository,
   WorkflowRepository,
+  WorkflowRunRepository,
   WorkflowVersionRepository,
 } from '@vibetesting/storage';
 import { registerAuditListener } from './audit/audit-listener.ts';
@@ -14,16 +15,19 @@ import { EventBus } from './events/event-bus.ts';
 import { createBrowserHandlers } from './handlers/browser-handlers.ts';
 import { createEnvironmentHandlers } from './handlers/environment-handlers.ts';
 import { createRecorderHandlers } from './handlers/recorder-handlers.ts';
+import { createRunHandlers } from './handlers/run-handlers.ts';
 import { createProjectHandlers } from './handlers/project-handlers.ts';
 import { createSystemHandlers } from './handlers/system-handlers.ts';
 import { createWorkflowHandlers } from './handlers/workflow-handlers.ts';
 import type { Logger } from './logger.ts';
 import { RpcDispatcher } from './rpc/dispatcher.ts';
 import type { Notifier } from './rpc/notifier.ts';
+import { unavailableShell, type ShellClient } from './rpc/shell-client.ts';
 import { BrowserService, type BrowserServiceOptions } from './services/browser-service.ts';
 import { EnvironmentService } from './services/environment-service.ts';
 import { ProjectService } from './services/project-service.ts';
 import { RecorderService } from './services/recorder-service.ts';
+import { RunService } from './services/run-service.ts';
 import { SettingsService } from './services/settings-service.ts';
 import { WorkflowService } from './services/workflow-service.ts';
 
@@ -32,6 +36,12 @@ export interface EngineDependencies {
   notifier: Notifier;
   logger: Logger;
   browser: BrowserServiceOptions;
+  /** App data directory (screenshots of failed steps live here). */
+  dataDir: string;
+  /** Channel to the desktop shell; absent in tests that do not need secrets. */
+  shell?: ShellClient;
+  /** Per-step timeout of a run. */
+  stepTimeoutMs?: number;
   clock?: Clock;
 }
 
@@ -43,6 +53,7 @@ export interface Engine {
     environments: EnvironmentService;
     workflows: WorkflowService;
     recorder: RecorderService;
+    runs: RunService;
     settings: SettingsService;
     browser: BrowserService;
   };
@@ -55,6 +66,9 @@ export function createEngine({
   notifier,
   logger,
   browser: browserOptions,
+  dataDir,
+  shell = unavailableShell,
+  stepTimeoutMs = 10_000,
   clock = systemClock,
 }: EngineDependencies): Engine {
   const events = new EventBus();
@@ -101,12 +115,27 @@ export function createEngine({
 
   const recorder = new RecorderService(database, browser, environments, events, notifier, logger);
 
+  const runs = new RunService(
+    { dataDir, stepTimeoutMs },
+    database,
+    workflows,
+    environments,
+    new WorkflowRunRepository(database),
+    browser,
+    shell,
+    events,
+    notifier,
+    logger,
+    clock,
+  );
+
   const dispatcher = new RpcDispatcher(
     {
       ...createSystemHandlers(settings),
       ...createProjectHandlers(projects),
       ...createEnvironmentHandlers(environments),
       ...createWorkflowHandlers(workflows),
+      ...createRunHandlers(runs),
       ...createRecorderHandlers(recorder),
       ...createBrowserHandlers(browser),
     },
@@ -116,7 +145,10 @@ export function createEngine({
   return {
     dispatcher,
     events,
-    services: { projects, environments, workflows, recorder, settings, browser },
-    shutdown: () => browser.shutdown(),
+    services: { projects, environments, workflows, recorder, runs, settings, browser },
+    shutdown: async () => {
+      await runs.shutdown();
+      await browser.shutdown();
+    },
   };
 }

@@ -57,6 +57,10 @@
       "not_recording": "Nenhuma gravação em andamento."
     },
     "run": {
+      "not_found": "Esta execução não existe mais.",
+      "busy": "Já há uma execução em andamento. Aguarde terminar ou cancele.",
+      "not_running": "Nenhuma execução em andamento.",
+      "evidence_not_found": "A captura de tela da falha não está disponível.",
       "locator_not_found": "O elemento não foi encontrado na página.",
       "locator_ambiguous": "Mais de um elemento corresponde e não há como distingui-los.",
       "step_timeout": "O passo demorou demais.",

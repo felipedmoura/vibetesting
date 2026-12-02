@@ -23,6 +23,11 @@ export interface RunHooks {
   onStepFailed?(step: Step, position: number): Promise<string | null>;
   /** Aborting stops the run before the next step and ends it as cancelled. */
   signal?: AbortSignal;
+  /**
+   * Extra cancel check used when a step fails: the page may be gone (the user closed the
+   * window) before the abort signal fires, and that is a cancel, not a failure.
+   */
+  isCancelled?(): boolean;
 }
 
 export interface RunOutcome {
@@ -92,7 +97,7 @@ export async function runWorkflow(
       });
     } catch (error) {
       // An abort closes the browser, which surfaces as a step error: it is a cancel, not a failure.
-      if (hooks.signal?.aborted) {
+      if (hooks.signal?.aborted || hooks.isCancelled?.()) {
         stopped = RunStatus.Cancelled;
         record({ ...skipped(), durationMs: Date.now() - startedAt });
         continue;

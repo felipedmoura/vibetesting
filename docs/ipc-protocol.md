@@ -57,10 +57,42 @@ as-is.
 | -------------------------- | ------------------------------- |
 | `browser.state_changed`    | `BrowserStateResource`          |
 | `browser.install_progress` | `{ "percent": number \| null }` |
+| `run.state_changed`        | `RunSummaryResource`            |
+| `run.step_finished`        | `{ runId, step }`               |
 | `recorder.state_changed`   | `RecorderStateResource`         |
 | `recorder.step_added`      | `{ index, step }`               |
 | `recorder.step_replaced`   | `{ index, step }`               |
 | `recorder.warning`         | `{ warning: RecorderWarning }`  |
+
+## Requests from the engine to the shell
+
+The engine can ask the shell for things only it can do (ADR 0004). These are JSON-RPC requests
+written on stdout with a **string** id (`engine-N`) and a `method`; the shell answers on the
+engine's stdin with the same id and a `result` or `error`. A line carrying `id` and `method` is a
+request, a line carrying `id` and `result`/`error` is a response, in both directions.
+
+| Method        | Params               | Result                                  |
+| ------------- | -------------------- | --------------------------------------- |
+| `secrets.get` | `{ refs: string[] }` | `{ values: { [ref]: string \| null } }` |
+
+At most 50 well-formed references per request (all are validated before any is read); a missing
+keychain entry is `null`. The engine times out after 10 s and fails pending requests if the shell
+goes away. Values are scrubbed from engine logs while a run holds them. The method list is
+mirrored in `src-tauri/src/allowlist.rs` (`SHELL_METHODS`) and checked by a test.
+
+## Runs
+
+`runs.start { workflowId, headless? }` opens the browser (visible unless `headless: true`), starts
+replaying the latest version of the workflow in the background and returns the run (status
+`running`). Progress arrives as `run.step_finished` and `run.state_changed`. `runs.cancel { id }`
+stops it; closing the browser window mid-run is also a cancel. One run at a time
+(`errors.run.busy`); the replay closes its browser session when done, before reporting the end.
+
+A failing step ends the run: that step is `failed` with an `errors.run.*` key and a JPEG
+screenshot (`runs.evidence { runId, stepId }`, base64, at most 700 KB), the remaining steps are
+`skipped`. `usedFallback: true` on a passed step means the preferred locator no longer matched and
+a fallback did, so the workflow should be refreshed. Secret values used by `fill` steps are fetched
+through `secrets.get` at the start of the run and are never stored in the run history.
 
 ## Recorder
 

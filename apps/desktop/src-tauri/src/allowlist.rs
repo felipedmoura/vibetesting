@@ -22,6 +22,11 @@ pub const ALLOWED_METHODS: &[&str] = &[
     "workflows.create",
     "workflows.update",
     "workflows.delete",
+    "runs.list",
+    "runs.get",
+    "runs.start",
+    "runs.cancel",
+    "runs.evidence",
     "recorder.status",
     "recorder.start",
     "recorder.stop",
@@ -31,11 +36,22 @@ pub const ALLOWED_METHODS: &[&str] = &[
     "browser.close",
 ];
 
+/// Requests the engine may send to the shell (ADR 0004). Must mirror `ShellMethod`
+/// in packages/contracts (enforced by packages/engine/test/shell-allowlist.test.ts).
+pub const SHELL_METHODS: &[&str] = &["secrets.get"];
+
+/// Mirrors MAX_SECRET_REFS_PER_REQUEST in packages/contracts/src/shell-protocol.ts.
+pub const MAX_SECRET_REFS_PER_REQUEST: usize = 50;
+
 /// Mirrors MAX_MESSAGE_BYTES in packages/contracts/src/rpc.ts.
 pub const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
 
 pub fn is_allowed(method: &str) -> bool {
     ALLOWED_METHODS.contains(&method)
+}
+
+pub fn is_shell_method(method: &str) -> bool {
+    SHELL_METHODS.contains(&method)
 }
 
 #[cfg(test)]

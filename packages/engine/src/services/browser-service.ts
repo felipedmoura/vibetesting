@@ -93,6 +93,7 @@ export class BrowserService {
   async launch(
     environmentId: string,
     configure?: SessionConfigurer,
+    launchOptions: { headless?: boolean } = {},
   ): Promise<BrowserStateResource> {
     this.assertIdle();
     const environment = this.environmentService.get(environmentId);
@@ -106,7 +107,8 @@ export class BrowserService {
     try {
       const { chromium } = await this.loadPlaywright();
       const browser = await chromium.launch({
-        headless: this.options.headless,
+        // The engine-wide flag (tests) wins; otherwise a session is visible unless asked.
+        headless: this.options.headless || (launchOptions.headless ?? false),
         channel: 'chromium',
       });
       launched = browser;

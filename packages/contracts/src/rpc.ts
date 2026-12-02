@@ -11,6 +11,10 @@ import {
   type PingResource,
   type ProjectResource,
   type RecorderDraftResource,
+  type RunEvidenceResource,
+  type RunResource,
+  type RunStepFinishedResource,
+  type RunSummaryResource,
   type RecorderStateResource,
   type RecorderStepAddedResource,
   type RecorderStepReplacedResource,
@@ -28,6 +32,7 @@ import {
 } from './schemas/environment.ts';
 import { createProjectDataSchema, updateProjectDataSchema } from './schemas/project.ts';
 import { startRecordingDataSchema } from './schemas/recorder.ts';
+import { listRunsDataSchema, runEvidenceDataSchema, startRunDataSchema } from './schemas/run.ts';
 import { updateSettingsDataSchema } from './schemas/settings.ts';
 import {
   createWorkflowDataSchema,
@@ -125,6 +130,11 @@ export const rpcParamSchemas = {
   [RpcMethod.WorkflowsCreate]: createWorkflowDataSchema,
   [RpcMethod.WorkflowsUpdate]: updateWorkflowDataSchema,
   [RpcMethod.WorkflowsDelete]: byIdSchema,
+  [RpcMethod.RunsList]: listRunsDataSchema,
+  [RpcMethod.RunsGet]: byIdSchema,
+  [RpcMethod.RunsStart]: startRunDataSchema,
+  [RpcMethod.RunsCancel]: byIdSchema,
+  [RpcMethod.RunsEvidence]: runEvidenceDataSchema,
   [RpcMethod.RecorderStatus]: emptyParamsSchema,
   [RpcMethod.RecorderStart]: startRecordingDataSchema,
   [RpcMethod.RecorderStop]: emptyParamsSchema,
@@ -158,6 +168,11 @@ export interface RpcResults {
   [RpcMethod.WorkflowsCreate]: WorkflowResource;
   [RpcMethod.WorkflowsUpdate]: WorkflowResource;
   [RpcMethod.WorkflowsDelete]: DeletedResource;
+  [RpcMethod.RunsList]: RunSummaryResource[];
+  [RpcMethod.RunsGet]: RunResource;
+  [RpcMethod.RunsStart]: RunResource;
+  [RpcMethod.RunsCancel]: RunResource;
+  [RpcMethod.RunsEvidence]: RunEvidenceResource;
   [RpcMethod.RecorderStatus]: RecorderStateResource;
   [RpcMethod.RecorderStart]: RecorderStateResource;
   [RpcMethod.RecorderStop]: RecorderDraftResource;
@@ -178,6 +193,8 @@ export type RpcResult<M extends RpcMethod> = RpcResults[M];
 export interface RpcNotificationPayloads {
   [RpcNotification.BrowserStateChanged]: BrowserStateResource;
   [RpcNotification.BrowserInstallProgress]: BrowserInstallProgressResource;
+  [RpcNotification.RunStateChanged]: RunSummaryResource;
+  [RpcNotification.RunStepFinished]: RunStepFinishedResource;
   [RpcNotification.RecorderStateChanged]: RecorderStateResource;
   [RpcNotification.RecorderStepAdded]: RecorderStepAddedResource;
   [RpcNotification.RecorderStepReplaced]: RecorderStepReplacedResource;

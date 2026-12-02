@@ -72,6 +72,8 @@ export interface WorkflowRunStep {
   status: RunStepStatus;
   errorKey: string | null;
   screenshotPath: string | null;
+  /** The preferred locator no longer matched and a fallback was used. */
+  usedFallback: boolean;
 }
 
 /** Immutable audit record. Values are JSON-serializable and secret-free. */

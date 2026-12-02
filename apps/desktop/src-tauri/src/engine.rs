@@ -4,6 +4,8 @@
 
 use crate::allowlist::MAX_MESSAGE_BYTES;
 use crate::error::CommandError;
+use crate::secrets;
+use crate::shell_requests;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::ffi::OsString;
@@ -138,14 +140,7 @@ impl EngineSupervisor {
 
         let (sender, receiver) = oneshot::channel();
         lock(&self.shared.pending).insert(id, sender);
-        let written = match lock(&self.shared.stdin).as_mut() {
-            Some(stdin) => stdin
-                .write_all(line.as_bytes())
-                .and_then(|()| stdin.flush())
-                .is_ok(),
-            None => false,
-        };
-        if !written {
+        if !write_line(&self.shared, &line) {
             lock(&self.shared.pending).remove(&id);
             return Err(CommandError::engine_unavailable("Engine is not running"));
         }
@@ -222,11 +217,59 @@ fn spawn(shared: &Arc<Shared>) -> Result<(), String> {
     Ok(())
 }
 
+/// Writes one protocol line to the engine's stdin; false if the engine is not running.
+fn write_line(shared: &Shared, line: &str) -> bool {
+    match lock(&shared.stdin).as_mut() {
+        Some(stdin) => stdin
+            .write_all(line.as_bytes())
+            .and_then(|()| stdin.flush())
+            .is_ok(),
+        None => false,
+    }
+}
+
+/// A line with both `id` and `method` is a request from the engine (ADR 0004).
+/// It is answered on a worker thread because the keychain may block.
+fn serve_engine_request(shared: &Arc<Shared>, message: &Value) {
+    let (Some(id), Some(method)) = (
+        message.get("id").and_then(Value::as_str),
+        message.get("method").and_then(Value::as_str),
+    ) else {
+        return;
+    };
+    let (id, method) = (id.to_owned(), method.to_owned());
+    let params = message.get("params").cloned().unwrap_or(Value::Null);
+    let shared = shared.clone();
+    thread::spawn(move || {
+        let response = match shell_requests::handle(&method, &params, secrets::read) {
+            Ok(result) => json!({ "jsonrpc": "2.0", "id": id, "result": result }),
+            Err(error) => json!({
+                "jsonrpc": "2.0",
+                "id": id,
+                "error": { "code": error.code, "message": error.message }
+            }),
+        };
+        if !write_line(
+            &shared,
+            &format!(
+                "{response}
+"
+            ),
+        ) {
+            eprintln!("[vibetesting] could not answer an engine request");
+        }
+    });
+}
+
 fn handle_line(shared: &Arc<Shared>, line: &str) {
     let Ok(message) = serde_json::from_str::<Value>(line) else {
         eprintln!("[vibetesting] ignored non-JSON engine output");
         return;
     };
+    if message.get("method").is_some() && matches!(message.get("id"), Some(Value::String(_))) {
+        serve_engine_request(shared, &message);
+        return;
+    }
     match message.get("id") {
         Some(Value::Number(number)) => {
             if let Some(sender) = number
