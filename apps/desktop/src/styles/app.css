@@ -927,3 +927,8 @@ h3 {
 .blocked-banner {
   margin: var(--space-4) var(--space-5) 0;
 }
+
+.step-use-variable {
+  width: auto;
+  min-width: 160px;
+}

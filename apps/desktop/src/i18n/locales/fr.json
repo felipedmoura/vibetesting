@@ -107,7 +107,12 @@
     "reviewTitle": "Vérifiez l’enregistrement",
     "emptyDraft": "Rien n’a été enregistré.",
     "save": "Enregistrer",
-    "discard": "Abandonner"
+    "discard": "Abandonner",
+    "suggestionsTitle": "Valeurs correspondant à des variables",
+    "suggestionsHint": "Ces valeurs saisies sont identiques à des variables de l’environnement. Utiliser la variable garde le test valide quand la valeur change.",
+    "suggestion": "L’étape {{index}} saisit « {{text}} », la valeur de {{name}}.",
+    "useVariable": "Utiliser {{name}}",
+    "useAllVariables": "Tout utiliser"
   },
   "browser": {
     "status": {
@@ -355,7 +360,10 @@
       "files": "Fichiers",
       "filesHint": "Un chemin par ligne.",
       "urlContains": "L’adresse contient",
-      "delaySeconds": "Secondes d’attente"
+      "delaySeconds": "Secondes d’attente",
+      "useVariable": "Utiliser une variable à l’étape {{index}}",
+      "useVariableOption": "Utiliser une variable…",
+      "noVariables": "L’environnement n’a pas encore de variables."
     }
   },
   "navigationBlocked": {

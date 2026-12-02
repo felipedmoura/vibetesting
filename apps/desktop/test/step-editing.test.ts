@@ -7,6 +7,8 @@ import {
   newWaitStep,
   preferCandidate,
   removeStep,
+  suggestVariables,
+  applyVariable,
   withLocator,
 } from '../src/lib/step-editing.ts';
 
@@ -78,5 +80,37 @@ describe('inserted waits', () => {
       condition: { kind: 'visible', target: { strategy: 'role' } },
     });
     expect(newWaitStep('visible', undefined, 'w')).toBeUndefined();
+  });
+});
+
+describe('variable suggestions', () => {
+  const fill = (id: string, text: string): Step => ({
+    id,
+    type: StepType.Fill,
+    enabled: true,
+    target: locator,
+    value: { kind: 'text', text },
+  });
+  const variables = [
+    { name: 'EMAIL', isSecret: false, value: 'ana@example.com' },
+    { name: 'PASSWORD', isSecret: true, value: null },
+    { name: 'EMPTY', isSecret: false, value: '' },
+  ];
+
+  it('suggests the variable whose value was typed', () => {
+    expect(suggestVariables([fill('a', 'ana@example.com'), fill('b', 'other')], variables)).toEqual(
+      [{ stepId: 'a', name: 'EMAIL', text: 'ana@example.com' }],
+    );
+  });
+
+  it('ignores empty text, secrets, and steps that already use a variable', () => {
+    const already: Step = { ...fill('c', ''), value: { kind: 'variable', name: 'EMAIL' } } as Step;
+    expect(suggestVariables([fill('a', ''), already, click('d')], variables)).toEqual([]);
+  });
+
+  it('turns a fill step into a variable reference', () => {
+    const next = applyVariable(fill('a', 'ana@example.com'), 'EMAIL');
+    expect(next).toMatchObject({ value: { kind: 'variable', name: 'EMAIL' } });
+    expect(applyVariable(click('x'), 'EMAIL')).toEqual(click('x'));
   });
 });

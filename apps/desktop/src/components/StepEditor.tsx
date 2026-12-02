@@ -8,6 +8,7 @@ import {
   moveStep,
   newWaitStep,
   preferCandidate,
+  applyVariable,
   removeStep,
   replaceStep,
   withLocator,
@@ -69,6 +70,27 @@ export function StepEditor({ steps, variables, onChange }: StepEditorProps) {
                 />
                 <span>{t('steps.edit.enabled')}</span>
               </label>
+              {step.type === StepType.Fill && step.value.kind === 'text' ? (
+                <select
+                  className="input step-use-variable"
+                  value=""
+                  disabled={variables.length === 0}
+                  title={variables.length === 0 ? t('steps.edit.noVariables') : undefined}
+                  aria-label={t('steps.edit.useVariable', { index: index + 1 })}
+                  onChange={(event) =>
+                    event.target.value
+                      ? onChange(replaceStep(steps, applyVariable(step, event.target.value)))
+                      : undefined
+                  }
+                >
+                  <option value="">{t('steps.edit.useVariableOption')}</option>
+                  {variables.map(({ name, isSecret }) => (
+                    <option key={name} value={name}>
+                      {isSecret ? `${name} (${t('steps.edit.secret')})` : name}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
               <button
                 type="button"
                 className="button button-ghost button-small"

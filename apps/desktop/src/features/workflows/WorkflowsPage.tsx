@@ -76,6 +76,10 @@ export function WorkflowsPage() {
           ) : automation.draft ? (
             <SaveRecordingForm
               draft={automation.draft}
+              variables={
+                environments.data?.find(({ id }) => id === automation.draft?.environmentId)
+                  ?.variables ?? []
+              }
               onDiscard={automation.discardDraft}
               onSaved={(saved) => {
                 automation.discardDraft();

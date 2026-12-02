@@ -1,13 +1,15 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   RpcMethod,
+  type EnvironmentVariableResource,
   type RecorderDraftResource,
   type WorkflowResource,
 } from '@vibetesting/contracts';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
 import { StepList } from '../../components/StepList.tsx';
+import { applyVariable, replaceStep, suggestVariables } from '../../lib/step-editing.ts';
 import {
   engineRequest,
   toEngineRequestError,
@@ -17,13 +19,22 @@ import { Warnings } from './RecorderPanel.tsx';
 
 interface SaveRecordingFormProps {
   draft: RecorderDraftResource;
+  /** Variables of the environment that was recorded, to match typed values with. */
+  variables: readonly EnvironmentVariableResource[];
   onSaved: (workflow: WorkflowResource) => void;
   onDiscard: () => void;
 }
 
 /** Reviews a finished recording and saves it as a workflow. */
-export function SaveRecordingForm({ draft, onSaved, onDiscard }: SaveRecordingFormProps) {
+export function SaveRecordingForm({
+  draft,
+  variables,
+  onSaved,
+  onDiscard,
+}: SaveRecordingFormProps) {
   const { t } = useTranslation();
+  const [steps, setSteps] = useState(draft.steps);
+  const suggestions = useMemo(() => suggestVariables(steps, variables), [steps, variables]);
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<EngineRequestError>();
@@ -37,7 +48,7 @@ export function SaveRecordingForm({ draft, onSaved, onDiscard }: SaveRecordingFo
         await engineRequest(RpcMethod.WorkflowsCreate, {
           environmentId: draft.environmentId,
           name,
-          steps: draft.steps,
+          steps,
         }),
       );
     } catch (caught) {
@@ -54,13 +65,59 @@ export function SaveRecordingForm({ draft, onSaved, onDiscard }: SaveRecordingFo
       </div>
       <div className="panel-body stack">
         <Warnings warnings={draft.warnings} />
-        {draft.steps.length === 0 ? (
+        {steps.length === 0 ? (
           <p className="faint" style={{ margin: 0 }}>
             {t('recorder.emptyDraft')}
           </p>
         ) : (
-          <StepList steps={draft.steps} />
+          <StepList steps={steps} />
         )}
+        {suggestions.length > 0 ? (
+          <div className="stack" role="group" aria-label={t('recorder.suggestionsTitle')}>
+            <strong>{t('recorder.suggestionsTitle')}</strong>
+            <p className="faint" style={{ margin: 0 }}>
+              {t('recorder.suggestionsHint')}
+            </p>
+            <ul className="warning-list">
+              {suggestions.map(({ stepId, name, text }) => (
+                <li key={stepId} className="banner row" style={{ justifyContent: 'space-between' }}>
+                  <span>
+                    {t('recorder.suggestion', {
+                      index: steps.findIndex((step) => step.id === stepId) + 1,
+                      text,
+                      name,
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    className="button button-small"
+                    onClick={() => setSteps(applySuggestion(steps, stepId, name))}
+                  >
+                    {t('recorder.useVariable', { name })}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {suggestions.length > 1 ? (
+              <button
+                type="button"
+                className="button button-small"
+                style={{ alignSelf: 'flex-start' }}
+                onClick={() =>
+                  setSteps(
+                    suggestions.reduce(
+                      (current, suggestion) =>
+                        applySuggestion(current, suggestion.stepId, suggestion.name),
+                      steps,
+                    ),
+                  )
+                }
+              >
+                {t('recorder.useAllVariables')}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         <Field
           label={t('workflows.name')}
           errorKey={
@@ -93,4 +150,9 @@ export function SaveRecordingForm({ draft, onSaved, onDiscard }: SaveRecordingFo
       </div>
     </form>
   );
+}
+
+function applySuggestion(steps: RecorderDraftResource['steps'], stepId: string, name: string) {
+  const step = steps.find(({ id }) => id === stepId);
+  return step ? replaceStep(steps, applyVariable(step, name)) : steps;
 }

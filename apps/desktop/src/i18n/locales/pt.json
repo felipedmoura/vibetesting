@@ -107,7 +107,12 @@
     "reviewTitle": "Revise a gravação",
     "emptyDraft": "Nada foi gravado.",
     "save": "Salvar gravação",
-    "discard": "Descartar"
+    "discard": "Descartar",
+    "suggestionsTitle": "Valores que coincidem com variáveis",
+    "suggestionsHint": "Estes valores digitados são iguais a variáveis do ambiente. Usar a variável mantém o teste funcionando quando o valor mudar.",
+    "suggestion": "O passo {{index}} digita “{{text}}”, o valor de {{name}}.",
+    "useVariable": "Usar {{name}}",
+    "useAllVariables": "Usar todas"
   },
   "browser": {
     "status": {
@@ -349,7 +354,10 @@
       "files": "Arquivos",
       "filesHint": "Um caminho por linha.",
       "urlContains": "O endereço contém",
-      "delaySeconds": "Segundos de espera"
+      "delaySeconds": "Segundos de espera",
+      "useVariable": "Usar uma variável no passo {{index}}",
+      "useVariableOption": "Usar uma variável…",
+      "noVariables": "O ambiente ainda não tem variáveis."
     }
   },
   "navigationBlocked": {

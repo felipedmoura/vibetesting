@@ -108,3 +108,42 @@ export function newWaitStep(kind: WaitKind, after: Step | undefined, id: string)
     }
   }
 }
+
+export interface VariableCandidate {
+  name: string;
+  isSecret: boolean;
+  /** Null for secrets: their values never reach the UI. */
+  value: string | null;
+}
+
+/** Makes a fill step type the value of a variable instead of literal text. */
+export function applyVariable(step: Step, name: string): Step {
+  return step.type === StepType.Fill ? { ...step, value: { kind: 'variable', name } } : step;
+}
+
+export interface VariableSuggestion {
+  stepId: string;
+  name: string;
+  text: string;
+}
+
+/**
+ * Typed text that equals the value of a plain variable of the environment: the
+ * user most likely meant the variable (e.g. the e-mail of the test account).
+ * Secrets cannot be compared, and empty text is never suggested.
+ */
+export function suggestVariables(
+  steps: readonly Step[],
+  variables: readonly VariableCandidate[],
+): VariableSuggestion[] {
+  const suggestions: VariableSuggestion[] = [];
+  for (const step of steps) {
+    if (step.type !== StepType.Fill || step.value.kind !== 'text' || step.value.text === '') {
+      continue;
+    }
+    const { text } = step.value;
+    const match = variables.find((variable) => !variable.isSecret && variable.value === text);
+    if (match) suggestions.push({ stepId: step.id, name: match.name, text });
+  }
+  return suggestions;
+}

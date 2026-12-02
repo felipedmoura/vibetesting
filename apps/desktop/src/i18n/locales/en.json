@@ -107,7 +107,12 @@
     "reviewTitle": "Review the recording",
     "emptyDraft": "Nothing was recorded.",
     "save": "Save recording",
-    "discard": "Discard"
+    "discard": "Discard",
+    "suggestionsTitle": "Values that match variables",
+    "suggestionsHint": "These typed values are the same as variables of the environment. Using the variable keeps the test working when the value changes.",
+    "suggestion": "Step {{index}} types “{{text}}”, the value of {{name}}.",
+    "useVariable": "Use {{name}}",
+    "useAllVariables": "Use all"
   },
   "browser": {
     "status": {
@@ -349,7 +354,10 @@
       "files": "Files",
       "filesHint": "One path per line.",
       "urlContains": "The address contains",
-      "delaySeconds": "Seconds to wait"
+      "delaySeconds": "Seconds to wait",
+      "useVariable": "Use a variable in step {{index}}",
+      "useVariableOption": "Use a variable…",
+      "noVariables": "The environment has no variables yet."
     }
   },
   "navigationBlocked": {
