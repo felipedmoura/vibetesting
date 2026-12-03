@@ -7,6 +7,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**',
+      'examples/demo/*.spec.ts',
       '**/node_modules/**',
       '**/src-tauri/target/**',
       '**/src-tauri/gen/**',

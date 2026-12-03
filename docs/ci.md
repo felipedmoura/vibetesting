@@ -45,6 +45,6 @@ jobs:
           VIBETESTING_SECRET_PASSWORD: ${{ secrets.E2E_PASSWORD }}
 ```
 
-`./e2e-data` must contain a `vibetesting.sqlite` with the project, environment and workflows
+A runnable example lives in [`examples/`](../examples/README.md). `./e2e-data` must contain a `vibetesting.sqlite` with the project, environment and workflows
 (copy it from the app's data folder). To run without VibeTesting at all, export a workflow as a
 Playwright test instead.

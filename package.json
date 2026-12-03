@@ -40,7 +40,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "cli": "pnpm --filter @vibetesting/engine cli:run",
-    "engine:browser-install": "pnpm --filter @vibetesting/engine browser:install"
+    "engine:browser-install": "pnpm --filter @vibetesting/engine browser:install",
+    "examples:seed": "pnpm --filter @vibetesting/engine exec node --disable-warning=ExperimentalWarning --import tsx ../../examples/seed.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

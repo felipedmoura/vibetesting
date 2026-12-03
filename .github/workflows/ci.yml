@@ -37,6 +37,23 @@ jobs:
           path: coverage/lcov.info
           if-no-files-found: ignore
 
+  demo:
+    name: Run the demo workflow
+    needs: js
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm engine:browser-install
+      - run: node examples/demo/server.mjs &
+      - run: pnpm examples:seed
+      - run: pnpm cli --data-dir examples/demo-data --browsers-dir ~/.cache/ms-playwright --project Demo
+
   rust:
     name: Rust (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

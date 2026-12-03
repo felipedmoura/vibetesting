@@ -76,7 +76,8 @@ On first use the app downloads a dedicated Chromium for you. Windows notes are i
 pnpm cli --data-dir ./e2e-data --project "My App"
 ```
 
-See [docs/ci.md](docs/ci.md) for flags, exit codes, secrets and a GitHub Actions example.
+See [docs/ci.md](docs/ci.md) for flags, exit codes, secrets and a GitHub Actions example, and
+[`examples/`](examples/README.md) for a demo you can run in a minute.
 
 ## Architecture
 
