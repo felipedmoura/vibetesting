@@ -159,6 +159,38 @@ The desktop app (`apps/desktop/src/lib/page-inspections.ts`) asks for the snapsh
 calls `pages.inspect` for a page never read or on "Read again"; a small in-memory copy (12 pages,
 2 minutes) makes reopening a page instant.
 
+`pages.list { environmentId }` returns `{ url, title, capturedAt }` for every stored reading, newest
+first (used to choose which pages the AI builder may read).
+
+## AI test builder
+
+Design and decisions: [ADR 0006](decisions/0006-ai-provider-boundary.md).
+
+- `ai.settings.get` returns `{ activeProvider, sharing, providers[] }`. All three providers
+  (`anthropic`, `openai-compatible`, `ollama`) are always listed with `model`, `baseUrl` (empty =
+  `defaultBaseUrl`), `needsApiKey`, `isLocal` and `apiKeyRef`. The reference is a keychain entry:
+  the webview writes the key with the `secret_store` command and the engine reads it through
+  `secrets.get`; the key never appears in a response, the database or logs.
+- `ai.settings.update { activeProvider?, sharing?, providers? }` changes the choice, the
+  page-sharing mode (`ask`, `always`, `never`) and per-provider model and address.
+- `ai.draft { environmentId, instruction, pageUrls?, steps?, conversationId?, shareConfirmed? }`
+  returns `{ conversationId, name, steps, notes, needsInput, warnings, sharedPageUrls, usage }`.
+  A new draft omits `steps` and `conversationId`; a refinement sends the current steps and the id
+  to continue. Nothing is saved: the caller uses `workflows.create`. Replies are validated against
+  `workflow-schema` (two repair rounds at most), unknown variables are repaired, and form controls
+  that match no stored page reading come back as `warnings`.
+- Page readings (field names, labels, options, locators; no typed values, no screenshots) are sent
+  only for `pageUrls` and only when allowed: `never` drops them, `ask` fails with
+  `errors.ai.consent_required` unless `shareConfirmed` is true, `always` sends them. Local
+  providers (Ollama, or an address on localhost) are exempt.
+- `ai.test` makes a tiny request to check address, model and key. `ai.cancel` aborts the running
+  request (`{ cancelled }`). Only one AI request runs at a time (`errors.ai.busy`).
+- Notification `ai.progress { phase }` with `calling`, `validating` or `repairing`.
+- Errors: `errors.ai.not_configured`, `unauthorized`, `rate_limited`, `unreachable`, `bad_reply`,
+  `invalid_draft`, `cancelled`, `busy`, `consent_required`. Vendor messages are never forwarded.
+- Conversations live in engine memory (five at most) and are never stored. The audit log records
+  provider, model, outcome and token counts, never prompts or replies.
+
 ## Lifecycle
 
 - The shell spawns the engine with `--data-dir <app data dir>`. In development it runs

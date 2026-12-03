@@ -13,9 +13,10 @@ only in the OS keychain (ADR 0004) and validates every workflow against `workflo
 - The engine talks to a `ModelProvider` interface in `packages/ai`. Three adapters ship in this
   phase: Anthropic, OpenAI-compatible (configurable base URL) and Ollama (local). Tests use a
   scripted fake; CI needs no network and no key.
-- API keys are written to the keychain by the Rust shell and requested by the engine with
-  `secrets.get` (reserved ref prefix `ai/<provider>`), kept in memory for one call and registered
-  with the logger scrubber. The webview can write a key but never read it back.
+- API keys use the existing secret-reference mechanism: the engine assigns each provider a
+  keychain reference, the webview writes the key with `secret_store`, and the engine reads it with
+  `secrets.get` (ADR 0004), keeps it in memory for one call and registers it with the logger
+  scrubber. The webview can write a key but never read it back; no Rust change was needed.
 - Requests are made by the engine process, not the webview; the CSP does not change.
 - The model returns JSON that is validated with `workflow-schema` plus reference and locator
   checks. Invalid output gets at most two repair attempts; it is never patched silently and never

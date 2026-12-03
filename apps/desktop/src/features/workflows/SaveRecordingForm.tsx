@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   RpcMethod,
@@ -32,6 +32,12 @@ interface SaveRecordingFormProps {
   onEnvironmentChanged: () => void;
   onSaved: (workflow: WorkflowResource) => void;
   onDiscard: () => void;
+  /** Starts the name field filled in (an AI draft proposes one). */
+  initialName?: string;
+  /** Shown above the steps. */
+  header?: ReactNode;
+  /** Shown under the steps, given the steps as edited so far. */
+  footer?: (steps: RecorderDraftResource['steps']) => ReactNode;
 }
 
 /** Reviews a finished recording and saves it as a workflow. */
@@ -41,6 +47,9 @@ export function SaveRecordingForm({
   onEnvironmentChanged,
   onSaved,
   onDiscard,
+  initialName = '',
+  header,
+  footer,
 }: SaveRecordingFormProps) {
   const { t } = useTranslation();
   const [steps, setSteps] = useState(draft.steps);
@@ -56,7 +65,7 @@ export function SaveRecordingForm({
     [draft.recordingId, draft.stepShots],
   );
   const suggestions = useMemo(() => suggestVariables(steps, variables), [steps, variables]);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initialName);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<EngineRequestError>();
 
@@ -86,6 +95,7 @@ export function SaveRecordingForm({
         <h2>{t('recorder.reviewTitle')}</h2>
       </div>
       <div className="panel-body stack">
+        {header}
         <Warnings warnings={draft.warnings} />
         {steps.length === 0 ? (
           <p className="faint" style={{ margin: 0 }}>
@@ -100,6 +110,7 @@ export function SaveRecordingForm({
               : {})}
           />
         )}
+        {footer?.(steps)}
         {environment && missing.length > 0 ? (
           <div className="stack" role="group" aria-label={t('recorder.missingTitle')}>
             <strong>{t('recorder.missingTitle')}</strong>

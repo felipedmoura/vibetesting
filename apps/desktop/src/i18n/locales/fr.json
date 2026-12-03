@@ -548,6 +548,7 @@
     "noChange": "L’IA n’a rien modifié.",
     "undo": "Annuler la dernière modification",
     "discard": "Abandonner le brouillon",
-    "shared": "Envoyé au fournisseur : {{pages}}"
+    "shared": "Envoyé au fournisseur : {{pages}}",
+    "warningStep": "Étape {{index}} : {{text}}"
   }
 }

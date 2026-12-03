@@ -541,6 +541,7 @@
     "noChange": "A IA não alterou nada.",
     "undo": "Desfazer última alteração",
     "discard": "Descartar rascunho",
-    "shared": "Enviado ao provedor: {{pages}}"
+    "shared": "Enviado ao provedor: {{pages}}",
+    "warningStep": "Passo {{index}}: {{text}}"
   }
 }

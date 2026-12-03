@@ -541,6 +541,7 @@
     "noChange": "The AI changed nothing.",
     "undo": "Undo last change",
     "discard": "Discard draft",
-    "shared": "Sent to the provider: {{pages}}"
+    "shared": "Sent to the provider: {{pages}}",
+    "warningStep": "Step {{index}}: {{text}}"
   }
 }

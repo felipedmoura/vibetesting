@@ -11,6 +11,7 @@ import {
 } from '../../lib/engine-client.ts';
 import { useAsync } from '../../lib/use-async.ts';
 import { BrowserPanel } from '../browser/BrowserPanel.tsx';
+import { AiSettingsPanel } from './AiSettingsPanel.tsx';
 
 export function SettingsPage() {
   const { t, i18n } = useTranslation();
@@ -69,6 +70,8 @@ export function SettingsPage() {
             <BrowserPanel />
           </div>
         </section>
+
+        <AiSettingsPanel />
 
         <section className="panel">
           <div className="panel-head">

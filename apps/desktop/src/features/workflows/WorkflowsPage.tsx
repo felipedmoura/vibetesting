@@ -14,6 +14,7 @@ import { formatDateTime } from '../../lib/format.ts';
 import { useAsync } from '../../lib/use-async.ts';
 import { useAutomation } from '../automation/AutomationContext.tsx';
 import { useRuntime } from '../browser/BrowserContext.tsx';
+import { AiBuilderPanel } from './AiBuilderPanel.tsx';
 import { RecorderPanel } from './RecorderPanel.tsx';
 import { SaveRecordingForm } from './SaveRecordingForm.tsx';
 import { WorkflowDetail } from './WorkflowDetail.tsx';
@@ -145,6 +146,19 @@ export function WorkflowsPage() {
               </div>
             </section>
           )}
+
+          {!recording && !automation.draft ? (
+            <AiBuilderPanel
+              key={environment?.id}
+              environment={environment}
+              onEnvironmentChanged={environments.reload}
+              onSaved={(saved) => {
+                setProjectId(saved.projectId);
+                setSelectedId(saved.id);
+                workflows.reload();
+              }}
+            />
+          ) : null}
 
           <div className="split">
             <nav className="project-list" aria-label={t('workflows.title')}>
