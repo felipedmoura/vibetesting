@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { recorderWarningLabel, type RecorderWarning } from '@vibetesting/contracts';
 import type { Step } from '@vibetesting/workflow-schema';
-import { StepList } from '../../components/StepList.tsx';
+import { StepsView } from '../../components/StepsView.tsx';
 
 interface RecorderPanelProps {
   steps: readonly Step[];
@@ -33,7 +33,7 @@ export function RecorderPanel({ steps, warnings, onStop }: RecorderPanelProps) {
           </p>
         ) : (
           <div aria-live="polite">
-            <StepList steps={steps} />
+            <StepsView steps={steps} />
           </div>
         )}
       </div>

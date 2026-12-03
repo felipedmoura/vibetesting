@@ -522,6 +522,13 @@
       "hide": "Ocultar imagen",
       "loading": "Cargando la imagen…",
       "alt": "La página justo después de este paso"
+    },
+    "graph": {
+      "label": "Grafo de pasos",
+      "view": "Vista de los pasos",
+      "list": "Lista",
+      "graph": "Grafo",
+      "selectHint": "Haga clic en un paso del grafo para ver sus detalles."
     }
   },
   "navigationBlocked": {

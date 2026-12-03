@@ -16,6 +16,8 @@ import {
 
 interface StepListProps {
   steps: readonly Step[];
+  /** Show only this step (its number still counts the whole list). */
+  only?: string;
   /** Outcome of each step in a run, keyed by step id. */
   results?: ReadonlyMap<string, RunStepResource>;
   /** Called for a failed step that has a screenshot. */
@@ -31,7 +33,14 @@ interface StepListProps {
 }
 
 /** Read-only list of workflow steps, optionally decorated with a run's results. */
-export function StepList({ steps, results, onShowEvidence, pageFields, shots }: StepListProps) {
+export function StepList({
+  steps,
+  only,
+  results,
+  onShowEvidence,
+  pageFields,
+  shots,
+}: StepListProps) {
   const { t } = useTranslation();
   const translate: Translate = (key, options) => t(key, { ...options });
   const [expanded, setExpanded] = useState<string>();
@@ -39,6 +48,7 @@ export function StepList({ steps, results, onShowEvidence, pageFields, shots }: 
   return (
     <ol className="step-list">
       {steps.map((step, index) => {
+        if (only !== undefined && step.id !== only) return null;
         const result = results?.get(step.id);
         const fallbacks = fallbackCount(step);
         return (

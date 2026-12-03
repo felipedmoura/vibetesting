@@ -522,6 +522,13 @@
       "hide": "Hide picture",
       "loading": "Loading the picture…",
       "alt": "The page right after this step"
+    },
+    "graph": {
+      "label": "Step graph",
+      "view": "Steps view",
+      "list": "List",
+      "graph": "Graph",
+      "selectHint": "Click a step in the graph to see its details."
     }
   },
   "navigationBlocked": {

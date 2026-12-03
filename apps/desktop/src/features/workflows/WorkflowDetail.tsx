@@ -19,7 +19,7 @@ import { DatasetPanel } from './DatasetPanel.tsx';
 import { InfoTip } from '../../components/InfoTip.tsx';
 import { folderOptions, folderPath } from '../../lib/folder-tree.ts';
 import { StepEditor } from './StepEditor.tsx';
-import { StepList } from '../../components/StepList.tsx';
+import { StepsView } from '../../components/StepsView.tsx';
 import {
   engineRequest,
   toEngineRequestError,
@@ -410,7 +410,7 @@ export function WorkflowDetail({
               </div>
             </div>
           ) : steps.length > 0 ? (
-            <StepList
+            <StepsView
               steps={steps}
               {...(shots ? { shots } : {})}
               {...(environment

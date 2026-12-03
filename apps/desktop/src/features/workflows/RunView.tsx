@@ -10,7 +10,7 @@ import {
 import type { Step } from '@vibetesting/workflow-schema';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { StatusLight } from '../../components/StatusLight.tsx';
-import { StepList } from '../../components/StepList.tsx';
+import { StepsView } from '../../components/StepsView.tsx';
 import {
   engineRequest,
   toEngineRequestError,
@@ -208,7 +208,7 @@ export function RunView({
       </div>
       <div className="panel-body stack">
         <ErrorBanner error={error} />
-        <StepList
+        <StepsView
           steps={steps}
           results={results}
           onShowEvidence={(stepId) => void showEvidence(stepId)}

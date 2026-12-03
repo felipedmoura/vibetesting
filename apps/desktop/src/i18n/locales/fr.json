@@ -528,6 +528,13 @@
       "hide": "Masquer l’image",
       "loading": "Chargement de l’image…",
       "alt": "La page juste après cette étape"
+    },
+    "graph": {
+      "label": "Graphe des étapes",
+      "view": "Affichage des étapes",
+      "list": "Liste",
+      "graph": "Graphe",
+      "selectHint": "Cliquez sur une étape du graphe pour voir ses détails."
     }
   },
   "navigationBlocked": {

@@ -8,7 +8,7 @@ import {
 } from '@vibetesting/contracts';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
-import { StepList } from '../../components/StepList.tsx';
+import { StepsView } from '../../components/StepsView.tsx';
 import type { StepShotSource } from '../../components/StepShot.tsx';
 import {
   applyVariable,
@@ -102,7 +102,7 @@ export function SaveRecordingForm({
             {t('recorder.emptyDraft')}
           </p>
         ) : (
-          <StepList
+          <StepsView
             steps={steps}
             shots={shots}
             {...(environment

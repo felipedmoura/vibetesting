@@ -1465,3 +1465,124 @@ span.crumb[aria-current='page'] {
 .tree-folder:focus-within .tree-actions {
   display: inline-flex;
 }
+
+/* ---------- Step graph (phase 8) ---------- */
+
+.segmented {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  overflow: hidden;
+}
+
+.segment {
+  padding: 4px var(--space-3);
+  border: 0;
+  background: var(--ink-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.segment + .segment {
+  border-left: 1px solid var(--line-strong);
+}
+
+.segment[aria-pressed='true'] {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+.flow {
+  height: clamp(280px, 52vh, 560px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--ink-1);
+}
+
+.flow .react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--line-strong);
+  --xy-controls-button-background-color: var(--ink-3);
+  --xy-controls-button-color: var(--text-1);
+  --xy-controls-button-border-color: var(--line-strong);
+  --xy-minimap-background-color: var(--ink-2);
+}
+
+.flow-node {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  width: 250px;
+  height: 74px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--ink-2);
+  color: var(--text-1);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.flow-node:hover {
+  border-color: var(--text-2);
+}
+
+.flow-node[data-selected] {
+  border-color: var(--signal);
+  box-shadow: 0 0 0 1px var(--signal);
+}
+
+.flow-node[data-status='passed'] {
+  border-color: var(--signal-dim);
+}
+
+.flow-node[data-status='failed'] {
+  border-color: var(--coral);
+  background: var(--coral-glow);
+}
+
+.flow-node[data-status='running'] {
+  border-color: var(--amber);
+}
+
+.flow-node[data-disabled] {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.flow-glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--ink-4);
+  color: var(--signal);
+  font-size: 14px;
+}
+
+.flow-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.flow-title {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.flow-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}

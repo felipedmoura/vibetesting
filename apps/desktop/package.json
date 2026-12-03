@@ -19,6 +19,7 @@
     "@tauri-apps/api": "^2.13.0",
     "@vibetesting/contracts": "workspace:*",
     "@vibetesting/workflow-schema": "workspace:*",
+    "@xyflow/react": "^13.0.3",
     "i18next": "^27.2.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
