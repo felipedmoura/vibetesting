@@ -10,6 +10,7 @@ const EntityType = {
   EnvironmentVariable: 'environment_variable',
   Workflow: 'workflow',
   Settings: 'settings',
+  Ai: 'ai',
   Browser: 'browser',
   Recorder: 'recorder',
   Run: 'run',
@@ -194,6 +195,20 @@ const auditMappers: { [T in DomainEventType]: (event: DomainEventOf<T>) => Audit
     entityId: 'locale',
     oldValue,
     newValue,
+  }),
+  AiSettingsUpdated: ({ activeProvider, sharing }) => ({
+    action: LogAction.AiSettingsUpdated,
+    entityType: EntityType.Ai,
+    entityId: 'settings',
+    newValue: { activeProvider, sharing },
+  }),
+  // Prompts and replies are never audited, only who answered and what it cost.
+  AiDraftRequested: ({ environmentId, ...usage }) => ({
+    action: LogAction.AiDraftRequested,
+    entityType: EntityType.Ai,
+    entityId: 'draft',
+    newValue: usage,
+    context: { environmentId },
   }),
   BrowserInstalled: ({ browserVersion }) => ({
     action: LogAction.BrowserInstalled,

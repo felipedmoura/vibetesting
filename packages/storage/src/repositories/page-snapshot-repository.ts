@@ -26,6 +26,18 @@ export class PageSnapshotRepository {
       : undefined;
   }
 
+  /** Address, title and time of every page kept for the environment, newest first. */
+  listSummaries(environmentId: string): { url: string; title: string; capturedAt: string }[] {
+    return this.database
+      .all<{ url: string; title: string | null; captured_at: string }>(
+        `SELECT url, json_extract(data, '$.title') AS title, captured_at
+         FROM page_snapshots WHERE environment_id = :environmentId
+         ORDER BY captured_at DESC`,
+        { environmentId },
+      )
+      .map((row) => ({ url: row.url, title: row.title ?? '', capturedAt: row.captured_at }));
+  }
+
   /** Stores the snapshot, replacing the previous one for that page. */
   save(snapshot: PageSnapshot): void {
     this.database.run(

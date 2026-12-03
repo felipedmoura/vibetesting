@@ -7,7 +7,13 @@ import {
   emptyParamsSchema,
   type BrowserInstallProgressResource,
   type BrowserNavigationBlockedResource,
+  type AiCancelResource,
+  type AiDraftResource,
+  type AiProgressResource,
+  type AiSettingsResource,
+  type AiTestResource,
   type BrowserStateResource,
+  type PageListItemResource,
   type EnvironmentResource,
   type PageInspectionResource,
   type PingResource,
@@ -26,7 +32,8 @@ import {
   type WorkflowSummaryResource,
 } from './schemas/index.ts';
 import { launchBrowserDataSchema } from './schemas/browser.ts';
-import { inspectPageDataSchema } from './schemas/page.ts';
+import { aiDraftDataSchema, updateAiSettingsDataSchema } from './schemas/ai.ts';
+import { inspectPageDataSchema, listPagesDataSchema } from './schemas/page.ts';
 import {
   createEnvironmentDataSchema,
   listEnvironmentsDataSchema,
@@ -143,6 +150,12 @@ export const rpcParamSchemas = {
   [RpcMethod.RunsEvidence]: runEvidenceDataSchema,
   [RpcMethod.PagesInspect]: inspectPageDataSchema,
   [RpcMethod.PagesSnapshot]: inspectPageDataSchema,
+  [RpcMethod.PagesList]: listPagesDataSchema,
+  [RpcMethod.AiSettingsGet]: emptyParamsSchema,
+  [RpcMethod.AiSettingsUpdate]: updateAiSettingsDataSchema,
+  [RpcMethod.AiTest]: emptyParamsSchema,
+  [RpcMethod.AiDraft]: aiDraftDataSchema,
+  [RpcMethod.AiCancel]: emptyParamsSchema,
   [RpcMethod.RecorderStatus]: emptyParamsSchema,
   [RpcMethod.RecorderStart]: startRecordingDataSchema,
   [RpcMethod.RecorderStop]: emptyParamsSchema,
@@ -186,6 +199,12 @@ export interface RpcResults {
   [RpcMethod.PagesInspect]: PageInspectionResource;
   /** The last reading kept for the page, or null when it was never read. */
   [RpcMethod.PagesSnapshot]: PageInspectionResource | null;
+  [RpcMethod.PagesList]: PageListItemResource[];
+  [RpcMethod.AiSettingsGet]: AiSettingsResource;
+  [RpcMethod.AiSettingsUpdate]: AiSettingsResource;
+  [RpcMethod.AiTest]: AiTestResource;
+  [RpcMethod.AiDraft]: AiDraftResource;
+  [RpcMethod.AiCancel]: AiCancelResource;
   [RpcMethod.RecorderStatus]: RecorderStateResource;
   [RpcMethod.RecorderStart]: RecorderStateResource;
   [RpcMethod.RecorderStop]: RecorderDraftResource;
@@ -210,6 +229,7 @@ export interface RpcNotificationPayloads {
   [RpcNotification.BrowserNavigationBlocked]: BrowserNavigationBlockedResource;
   [RpcNotification.RunStateChanged]: RunSummaryResource;
   [RpcNotification.RunStepFinished]: RunStepFinishedResource;
+  [RpcNotification.AiProgress]: AiProgressResource;
   [RpcNotification.RecorderStateChanged]: RecorderStateResource;
   [RpcNotification.RecorderStepAdded]: RecorderStepAddedResource;
   [RpcNotification.RecorderStepReplaced]: RecorderStepReplacedResource;

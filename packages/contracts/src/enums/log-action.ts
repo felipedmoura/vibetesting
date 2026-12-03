@@ -26,6 +26,8 @@ export const LogAction = {
   RecordingStarted: 'recording.started',
   RecordingStopped: 'recording.stopped',
   SettingsLocaleUpdated: 'settings.locale_updated',
+  AiSettingsUpdated: 'ai.settings_updated',
+  AiDraftRequested: 'ai.draft_requested',
   BrowserInstalled: 'browser.installed',
   BrowserLaunched: 'browser.launched',
   BrowserClosed: 'browser.closed',

@@ -64,6 +64,16 @@ export type DomainEvent =
   | { type: 'RecordingStarted'; environmentId: string }
   | { type: 'RecordingStopped'; environmentId: string; stepCount: number }
   | { type: 'SettingsLocaleUpdated'; oldValue: Locale; newValue: Locale }
+  | { type: 'AiSettingsUpdated'; activeProvider: string | null; sharing: string }
+  | {
+      type: 'AiDraftRequested';
+      provider: string;
+      model: string;
+      outcome: string;
+      inputTokens: number;
+      outputTokens: number;
+      environmentId: string;
+    }
   | { type: 'BrowserInstalled'; browserVersion: string }
   | { type: 'BrowserLaunched'; session: BrowserSessionResource }
   | { type: 'BrowserClosed'; session: BrowserSessionResource };

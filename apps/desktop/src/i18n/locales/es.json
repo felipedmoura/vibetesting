@@ -81,6 +81,17 @@
     },
     "step_shot": {
       "not_found": "La captura de pantalla de este paso no está disponible."
+    },
+    "ai": {
+      "not_configured": "Elige antes un proveedor de IA y configura su clave en Ajustes.",
+      "busy": "Otra solicitud de IA sigue en curso.",
+      "consent_required": "Confirma antes de enviar las lecturas de las páginas al proveedor.",
+      "unauthorized": "El proveedor rechazó la clave. Revísala en Ajustes.",
+      "rate_limited": "El proveedor está limitando las solicitudes. Inténtalo de nuevo en un momento.",
+      "unreachable": "No se pudo contactar con el proveedor. Revisa la dirección y la conexión.",
+      "bad_reply": "El proveedor envió una respuesta que no se pudo leer.",
+      "invalid_draft": "La IA no generó una prueba válida tras varios intentos. Prueba a reformular la petición.",
+      "cancelled": "La solicitud se canceló."
     }
   },
   "validation": {
@@ -233,7 +244,28 @@
     "about": "Acerca de",
     "privacy": "VibeTesting es local-first: los proyectos se quedan en este equipo y no se recopila telemetría.",
     "engineVersion": "Motor",
-    "license": "Licencia"
+    "license": "Licencia",
+    "ai": {
+      "title": "Constructor de pruebas con IA",
+      "body": "Describe una prueba con palabras y deja que un modelo de lenguaje prepare los pasos. Siempre revisas el borrador antes de guardarlo o ejecutarlo.",
+      "active": "Proveedor en uso",
+      "none": "Desactivado",
+      "model": "Modelo",
+      "baseUrl": "Dirección",
+      "baseUrlHint": "Déjalo vacío para usar {{url}}.",
+      "apiKey": "Clave de API",
+      "apiKeyStored": "Hay una clave guardada en el llavero del sistema.",
+      "apiKeyMissing": "Aún no hay ninguna clave guardada.",
+      "apiKeyPlaceholder": "Pega una clave nueva para reemplazarla",
+      "local": "Se ejecuta en este equipo: no se envía nada a internet.",
+      "sharing": "Envío de lecturas de páginas",
+      "sharingHint": "Las lecturas son nombres y etiquetas de campos, nunca valores escritos ni secretos. Ayudan al modelo a usar campos que existen de verdad.",
+      "save": "Guardar ajustes de IA",
+      "saved": "Guardado.",
+      "test": "Probar conexión",
+      "testing": "Probando…",
+      "testOk": "El proveedor respondió."
+    }
   },
   "languages": {
     "en": "English",
@@ -462,5 +494,53 @@
     "shotField": "Campo {{number}}: {{title}}",
     "loading": "Cargando la página guardada…",
     "capturedAt": "leída el {{date}}"
+  },
+  "ai": {
+    "warning": {
+      "locator_unverified": "Este campo no se encontró en las páginas leídas. Revísalo antes de ejecutar."
+    },
+    "providers": {
+      "anthropic": "Anthropic",
+      "openai-compatible": "Compatible con OpenAI",
+      "ollama": "Ollama (local)"
+    },
+    "sharing": {
+      "ask": "Preguntar siempre",
+      "always": "Enviar siempre",
+      "never": "No enviar nunca"
+    }
+  },
+  "builder": {
+    "title": "Describir una prueba",
+    "hint": "Escribe lo que debe hacer la prueba. La IA propone los pasos; tú los revisas y editas antes de guardar.",
+    "environment": "Entorno",
+    "prompt": "¿Qué debe hacer la prueba?",
+    "placeholder": "Entrar como administrador y crear un proyecto llamado Demo",
+    "pages": "Páginas que la IA puede leer",
+    "pagesHint": "Páginas que ya abriste o ejecutaste. Los campos y etiquetas de las páginas marcadas se envían con la petición.",
+    "noPages": "Todavía no se ha leído ninguna página en este entorno. Ejecuta o graba una prueba antes para obtener mejores resultados.",
+    "send": "Crear borrador",
+    "cancel": "Cancelar",
+    "working": {
+      "calling": "Consultando el modelo…",
+      "validating": "Comprobando la respuesta…",
+      "repairing": "Corrigiendo la respuesta…"
+    },
+    "notConfigured": "El constructor con IA está desactivado. Elige un proveedor en Ajustes.",
+    "consentTitle": "¿Enviar lecturas de las páginas?",
+    "consentBody": "Los nombres y etiquetas de campos de {{count}} página(s) se enviarán a {{provider}}. Los valores escritos y los secretos nunca se envían.",
+    "consentSend": "Enviar y crear borrador",
+    "reviewTitle": "Borrador de la IA",
+    "notes": "Suposiciones",
+    "needsInput": "La IA necesita tu ayuda",
+    "usage": "{{input}} tokens enviados, {{output}} recibidos",
+    "refine": "Pedir un cambio",
+    "refinePlaceholder": "Esperar también a que aparezca el panel",
+    "refineSend": "Cambiar borrador",
+    "diff": "Añadidos {{added}}, cambiados {{changed}}, eliminados {{removed}}.",
+    "noChange": "La IA no cambió nada.",
+    "undo": "Deshacer el último cambio",
+    "discard": "Descartar borrador",
+    "shared": "Enviado al proveedor: {{pages}}"
   }
 }

@@ -81,6 +81,17 @@
     },
     "step_shot": {
       "not_found": "The screenshot of this step is not available."
+    },
+    "ai": {
+      "not_configured": "Choose an AI provider and set its key in Settings first.",
+      "busy": "Another AI request is still running.",
+      "consent_required": "Confirm before the page readings are sent to the provider.",
+      "unauthorized": "The provider rejected the key. Check it in Settings.",
+      "rate_limited": "The provider is limiting requests. Try again in a moment.",
+      "unreachable": "The provider could not be reached. Check the address and your connection.",
+      "bad_reply": "The provider sent an answer that could not be read.",
+      "invalid_draft": "The AI did not produce a valid test after several attempts. Try rewording the request.",
+      "cancelled": "The request was cancelled."
     }
   },
   "validation": {
@@ -233,7 +244,28 @@
     "about": "About",
     "privacy": "VibeTesting is local-first: projects stay on this computer and no telemetry is collected.",
     "engineVersion": "Engine",
-    "license": "License"
+    "license": "License",
+    "ai": {
+      "title": "AI test builder",
+      "body": "Describe a test in words and let a language model draft the steps. You always review a draft before it is saved or run.",
+      "active": "Provider in use",
+      "none": "Off",
+      "model": "Model",
+      "baseUrl": "Address",
+      "baseUrlHint": "Leave empty to use {{url}}.",
+      "apiKey": "API key",
+      "apiKeyStored": "A key is stored in the system keychain.",
+      "apiKeyMissing": "No key stored yet.",
+      "apiKeyPlaceholder": "Paste a new key to replace it",
+      "local": "Runs on this computer: nothing is sent to the internet.",
+      "sharing": "Sending page readings",
+      "sharingHint": "Page readings are field names and labels, never typed values or secrets. They help the model use fields that really exist.",
+      "save": "Save AI settings",
+      "saved": "Saved.",
+      "test": "Test connection",
+      "testing": "Testing…",
+      "testOk": "The provider answered."
+    }
   },
   "languages": {
     "en": "English",
@@ -462,5 +494,53 @@
     "shotField": "Field {{number}}: {{title}}",
     "loading": "Loading the saved page…",
     "capturedAt": "read {{date}}"
+  },
+  "ai": {
+    "warning": {
+      "locator_unverified": "This field was not found on the pages that were read. Check it before running."
+    },
+    "providers": {
+      "anthropic": "Anthropic",
+      "openai-compatible": "OpenAI-compatible",
+      "ollama": "Ollama (local)"
+    },
+    "sharing": {
+      "ask": "Ask each time",
+      "always": "Always send",
+      "never": "Never send"
+    }
+  },
+  "builder": {
+    "title": "Describe a test",
+    "hint": "Write what the test should do. The AI proposes steps; you review and edit them before saving.",
+    "environment": "Environment",
+    "prompt": "What should the test do?",
+    "placeholder": "Log in as the admin and create a project called Demo",
+    "pages": "Pages the AI may read",
+    "pagesHint": "Pages you already opened or ran. Fields and labels of the ticked pages are sent with the request.",
+    "noPages": "No page has been read in this environment yet. Run or record a test first for better results.",
+    "send": "Create draft",
+    "cancel": "Cancel",
+    "working": {
+      "calling": "Asking the model…",
+      "validating": "Checking the answer…",
+      "repairing": "Fixing the answer…"
+    },
+    "notConfigured": "The AI builder is off. Choose a provider in Settings.",
+    "consentTitle": "Send page readings?",
+    "consentBody": "Field names and labels of {{count}} page(s) will be sent to {{provider}}. Typed values and secrets are never sent.",
+    "consentSend": "Send and create draft",
+    "reviewTitle": "Draft from the AI",
+    "notes": "Assumptions",
+    "needsInput": "The AI needs your input",
+    "usage": "{{input}} tokens in, {{output}} tokens out",
+    "refine": "Ask for a change",
+    "refinePlaceholder": "Also wait for the dashboard to appear",
+    "refineSend": "Change draft",
+    "diff": "Added {{added}}, changed {{changed}}, removed {{removed}}.",
+    "noChange": "The AI changed nothing.",
+    "undo": "Undo last change",
+    "discard": "Discard draft",
+    "shared": "Sent to the provider: {{pages}}"
   }
 }

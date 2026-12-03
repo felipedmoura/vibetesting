@@ -77,3 +77,11 @@ export interface PageInspectionResource {
   /** What the page looks like, so fields can be pointed out visually; null if it could not be taken. */
   screenshot: PageScreenshotResource | null;
 }
+
+export const listPagesDataSchema = z.strictObject({ environmentId: idSchema });
+
+export interface PageListItemResource {
+  url: string;
+  title: string;
+  capturedAt: string;
+}

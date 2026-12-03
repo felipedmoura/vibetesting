@@ -9,6 +9,7 @@ import type {
 } from '@vibetesting/contracts';
 import { AuditLogRepository, Database } from '@vibetesting/storage';
 import { createEngine, type Engine } from '../src/engine.ts';
+import type { ProviderFactory } from '../src/services/ai-builder-service.ts';
 import { createLogger } from '../src/logger.ts';
 import type { ShellClient } from '../src/rpc/shell-client.ts';
 
@@ -38,6 +39,7 @@ let nextId = 1;
 export interface TestEngineOptions {
   shell?: ShellClient;
   stepTimeoutMs?: number;
+  aiProviderFactory?: ProviderFactory;
 }
 
 export function createTestEngine(options: TestEngineOptions = {}): TestEngine {
@@ -52,6 +54,7 @@ export function createTestEngine(options: TestEngineOptions = {}): TestEngine {
     browser: { browsersPath: testBrowsersPath, headless: true },
     dataDir,
     ...(options.shell ? { shell: options.shell } : {}),
+    ...(options.aiProviderFactory ? { aiProviderFactory: options.aiProviderFactory } : {}),
     ...(options.stepTimeoutMs ? { stepTimeoutMs: options.stepTimeoutMs } : {}),
   });
 

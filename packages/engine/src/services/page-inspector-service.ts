@@ -5,6 +5,7 @@ import {
   type PageFieldResource,
   type PageFormResource,
   type PageInspectionResource,
+  type PageListItemResource,
   type PageScreenshotResource,
 } from '@vibetesting/contracts';
 import type { LocatorCandidate } from '@vibetesting/workflow-schema';
@@ -98,6 +99,12 @@ export class PageInspectorService {
     } finally {
       await this.browser.close().catch(() => undefined);
     }
+  }
+
+  /** Pages with a stored reading, newest first. */
+  list(environmentId: string): PageListItemResource[] {
+    this.environments.get(environmentId);
+    return this.snapshots.listSummaries(environmentId);
   }
 
   /** The last reading kept for a page, or null when it was never read. */

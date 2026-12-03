@@ -111,6 +111,9 @@ importers:
 
   packages/engine:
     dependencies:
+      '@vibetesting/ai':
+        specifier: workspace:*
+        version: link:../ai
       '@vibetesting/contracts':
         specifier: workspace:*
         version: link:../contracts

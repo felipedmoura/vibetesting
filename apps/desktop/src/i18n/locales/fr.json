@@ -81,6 +81,17 @@
     },
     "step_shot": {
       "not_found": "La capture d’écran de cette étape n’est pas disponible."
+    },
+    "ai": {
+      "not_configured": "Choisissez d’abord un fournisseur d’IA et configurez sa clé dans les Paramètres.",
+      "busy": "Une autre requête d’IA est encore en cours.",
+      "consent_required": "Confirmez avant l’envoi des lectures de pages au fournisseur.",
+      "unauthorized": "Le fournisseur a refusé la clé. Vérifiez-la dans les Paramètres.",
+      "rate_limited": "Le fournisseur limite les requêtes. Réessayez dans un instant.",
+      "unreachable": "Le fournisseur est injoignable. Vérifiez l’adresse et la connexion.",
+      "bad_reply": "Le fournisseur a envoyé une réponse illisible.",
+      "invalid_draft": "L’IA n’a pas produit de test valide après plusieurs essais. Essayez de reformuler la demande.",
+      "cancelled": "La requête a été annulée."
     }
   },
   "validation": {
@@ -236,7 +247,28 @@
     "about": "À propos",
     "privacy": "VibeTesting est local-first : les projets restent sur cet ordinateur et aucune télémétrie n’est collectée.",
     "engineVersion": "Moteur",
-    "license": "Licence"
+    "license": "Licence",
+    "ai": {
+      "title": "Générateur de tests par IA",
+      "body": "Décrivez un test avec des mots et laissez un modèle de langage préparer les étapes. Vous relisez toujours le brouillon avant de l’enregistrer ou de l’exécuter.",
+      "active": "Fournisseur utilisé",
+      "none": "Désactivé",
+      "model": "Modèle",
+      "baseUrl": "Adresse",
+      "baseUrlHint": "Laissez vide pour utiliser {{url}}.",
+      "apiKey": "Clé d’API",
+      "apiKeyStored": "Une clé est enregistrée dans le trousseau du système.",
+      "apiKeyMissing": "Aucune clé enregistrée pour l’instant.",
+      "apiKeyPlaceholder": "Collez une nouvelle clé pour la remplacer",
+      "local": "Fonctionne sur cet ordinateur : rien n’est envoyé sur internet.",
+      "sharing": "Envoi des lectures de pages",
+      "sharingHint": "Les lectures sont des noms et libellés de champs, jamais des valeurs saisies ni des secrets. Elles aident le modèle à utiliser des champs qui existent vraiment.",
+      "save": "Enregistrer les paramètres IA",
+      "saved": "Enregistré.",
+      "test": "Tester la connexion",
+      "testing": "Test en cours…",
+      "testOk": "Le fournisseur a répondu."
+    }
   },
   "languages": {
     "en": "English",
@@ -469,5 +501,53 @@
     "shotField": "Champ {{number}} : {{title}}",
     "loading": "Chargement de la page enregistrée…",
     "capturedAt": "lue le {{date}}"
+  },
+  "ai": {
+    "warning": {
+      "locator_unverified": "Ce champ n’a pas été trouvé dans les pages lues. Vérifiez-le avant d’exécuter."
+    },
+    "providers": {
+      "anthropic": "Anthropic",
+      "openai-compatible": "Compatible OpenAI",
+      "ollama": "Ollama (local)"
+    },
+    "sharing": {
+      "ask": "Toujours demander",
+      "always": "Toujours envoyer",
+      "never": "Ne jamais envoyer"
+    }
+  },
+  "builder": {
+    "title": "Décrire un test",
+    "hint": "Écrivez ce que le test doit faire. L’IA propose les étapes ; vous les relisez et les modifiez avant d’enregistrer.",
+    "environment": "Environnement",
+    "prompt": "Que doit faire le test ?",
+    "placeholder": "Se connecter en administrateur et créer un projet nommé Demo",
+    "pages": "Pages que l’IA peut lire",
+    "pagesHint": "Pages que vous avez déjà ouvertes ou exécutées. Les champs et libellés des pages cochées sont envoyés avec la demande.",
+    "noPages": "Aucune page n’a encore été lue dans cet environnement. Exécutez ou enregistrez d’abord un test pour de meilleurs résultats.",
+    "send": "Créer un brouillon",
+    "cancel": "Annuler",
+    "working": {
+      "calling": "Consultation du modèle…",
+      "validating": "Vérification de la réponse…",
+      "repairing": "Correction de la réponse…"
+    },
+    "notConfigured": "Le générateur par IA est désactivé. Choisissez un fournisseur dans les Paramètres.",
+    "consentTitle": "Envoyer les lectures de pages ?",
+    "consentBody": "Les noms et libellés de champs de {{count}} page(s) seront envoyés à {{provider}}. Les valeurs saisies et les secrets ne sont jamais envoyés.",
+    "consentSend": "Envoyer et créer le brouillon",
+    "reviewTitle": "Brouillon de l’IA",
+    "notes": "Hypothèses",
+    "needsInput": "L’IA a besoin de vous",
+    "usage": "{{input}} tokens envoyés, {{output}} reçus",
+    "refine": "Demander une modification",
+    "refinePlaceholder": "Attendre aussi l’affichage du tableau de bord",
+    "refineSend": "Modifier le brouillon",
+    "diff": "Ajoutées {{added}}, modifiées {{changed}}, supprimées {{removed}}.",
+    "noChange": "L’IA n’a rien modifié.",
+    "undo": "Annuler la dernière modification",
+    "discard": "Abandonner le brouillon",
+    "shared": "Envoyé au fournisseur : {{pages}}"
   }
 }

@@ -13,6 +13,7 @@ import {
 import { registerAuditListener } from './audit/audit-listener.ts';
 import { systemClock, type Clock } from './clock.ts';
 import { EventBus } from './events/event-bus.ts';
+import { createAiHandlers } from './handlers/ai-handlers.ts';
 import { createBrowserHandlers } from './handlers/browser-handlers.ts';
 import { createEnvironmentHandlers } from './handlers/environment-handlers.ts';
 import { createPageHandlers } from './handlers/page-handlers.ts';
@@ -25,6 +26,12 @@ import type { Logger } from './logger.ts';
 import { RpcDispatcher } from './rpc/dispatcher.ts';
 import type { Notifier } from './rpc/notifier.ts';
 import { unavailableShell, type ShellClient } from './rpc/shell-client.ts';
+import {
+  AiBuilderService,
+  defaultProviderFactory,
+  type ProviderFactory,
+} from './services/ai-builder-service.ts';
+import { AiSettingsService } from './services/ai-settings-service.ts';
 import { BrowserService, type BrowserServiceOptions } from './services/browser-service.ts';
 import { EnvironmentService } from './services/environment-service.ts';
 import { PageInspectorService } from './services/page-inspector-service.ts';
@@ -47,6 +54,8 @@ export interface EngineDependencies {
   /** Per-step timeout of a run. */
   stepTimeoutMs?: number;
   clock?: Clock;
+  /** Builds the AI client; tests pass a scripted one. */
+  aiProviderFactory?: ProviderFactory;
 }
 
 export interface Engine {
@@ -75,6 +84,7 @@ export function createEngine({
   shell = unavailableShell,
   stepTimeoutMs = 10_000,
   clock = systemClock,
+  aiProviderFactory = defaultProviderFactory,
 }: EngineDependencies): Engine {
   const events = new EventBus();
   registerAuditListener(events, new AuditLogRepository(database), clock);
@@ -163,6 +173,18 @@ export function createEngine({
     clock,
   );
 
+  const aiSettings = new AiSettingsService(database, new SettingsRepository(database), events);
+  const aiBuilder = new AiBuilderService(
+    aiSettings,
+    environments,
+    pages,
+    shell,
+    events,
+    notifier,
+    logger,
+    aiProviderFactory,
+  );
+
   const dispatcher = new RpcDispatcher(
     {
       ...createSystemHandlers(settings),
@@ -172,6 +194,7 @@ export function createEngine({
       ...createRunHandlers(runs),
       ...createPageHandlers(pages),
       ...createRecorderHandlers(recorder, shots),
+      ...createAiHandlers(aiSettings, aiBuilder),
       ...createBrowserHandlers(browser),
     },
     logger,

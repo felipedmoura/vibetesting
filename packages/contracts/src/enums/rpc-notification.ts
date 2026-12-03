@@ -9,6 +9,7 @@ export const RpcNotification = {
   RecorderStepAdded: 'recorder.step_added',
   RecorderStepReplaced: 'recorder.step_replaced',
   RecorderWarning: 'recorder.warning',
+  AiProgress: 'ai.progress',
 } as const;
 
 export type RpcNotification = (typeof RpcNotification)[keyof typeof RpcNotification];

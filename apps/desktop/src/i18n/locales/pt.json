@@ -81,6 +81,17 @@
     },
     "step_shot": {
       "not_found": "A captura de tela deste passo não está disponível."
+    },
+    "ai": {
+      "not_configured": "Escolha um provedor de IA e configure a chave em Configurações antes.",
+      "busy": "Outra solicitação de IA ainda está em andamento.",
+      "consent_required": "Confirme antes de enviar as leituras das páginas ao provedor.",
+      "unauthorized": "O provedor recusou a chave. Confira em Configurações.",
+      "rate_limited": "O provedor está limitando as solicitações. Tente de novo em instantes.",
+      "unreachable": "Não foi possível acessar o provedor. Confira o endereço e a conexão.",
+      "bad_reply": "O provedor enviou uma resposta que não pôde ser lida.",
+      "invalid_draft": "A IA não gerou um teste válido após várias tentativas. Tente reescrever o pedido.",
+      "cancelled": "A solicitação foi cancelada."
     }
   },
   "validation": {
@@ -233,7 +244,28 @@
     "about": "Sobre",
     "privacy": "O VibeTesting é local-first: os projetos ficam neste computador e nenhuma telemetria é coletada.",
     "engineVersion": "Motor",
-    "license": "Licença"
+    "license": "Licença",
+    "ai": {
+      "title": "Construtor de testes com IA",
+      "body": "Descreva um teste com palavras e deixe um modelo de linguagem montar os passos. Você sempre revisa o rascunho antes de salvar ou executar.",
+      "active": "Provedor em uso",
+      "none": "Desligado",
+      "model": "Modelo",
+      "baseUrl": "Endereço",
+      "baseUrlHint": "Deixe vazio para usar {{url}}.",
+      "apiKey": "Chave de API",
+      "apiKeyStored": "Há uma chave guardada no chaveiro do sistema.",
+      "apiKeyMissing": "Nenhuma chave guardada ainda.",
+      "apiKeyPlaceholder": "Cole uma nova chave para substituir",
+      "local": "Roda neste computador: nada é enviado à internet.",
+      "sharing": "Envio das leituras de páginas",
+      "sharingHint": "As leituras são nomes e rótulos de campos, nunca valores digitados ou segredos. Ajudam o modelo a usar campos que existem de verdade.",
+      "save": "Salvar configurações de IA",
+      "saved": "Salvo.",
+      "test": "Testar conexão",
+      "testing": "Testando…",
+      "testOk": "O provedor respondeu."
+    }
   },
   "languages": {
     "en": "English",
@@ -462,5 +494,53 @@
     "shotField": "Campo {{number}}: {{title}}",
     "loading": "Carregando a página salva…",
     "capturedAt": "lida em {{date}}"
+  },
+  "ai": {
+    "warning": {
+      "locator_unverified": "Este campo não foi encontrado nas páginas lidas. Confira antes de executar."
+    },
+    "providers": {
+      "anthropic": "Anthropic",
+      "openai-compatible": "Compatível com OpenAI",
+      "ollama": "Ollama (local)"
+    },
+    "sharing": {
+      "ask": "Perguntar sempre",
+      "always": "Sempre enviar",
+      "never": "Nunca enviar"
+    }
+  },
+  "builder": {
+    "title": "Descrever um teste",
+    "hint": "Escreva o que o teste deve fazer. A IA propõe os passos; você revisa e edita antes de salvar.",
+    "environment": "Ambiente",
+    "prompt": "O que o teste deve fazer?",
+    "placeholder": "Entrar como administrador e criar um projeto chamado Demo",
+    "pages": "Páginas que a IA pode ler",
+    "pagesHint": "Páginas que você já abriu ou executou. Campos e rótulos das páginas marcadas vão junto com o pedido.",
+    "noPages": "Nenhuma página foi lida neste ambiente ainda. Execute ou grave um teste antes para obter melhores resultados.",
+    "send": "Criar rascunho",
+    "cancel": "Cancelar",
+    "working": {
+      "calling": "Consultando o modelo…",
+      "validating": "Conferindo a resposta…",
+      "repairing": "Corrigindo a resposta…"
+    },
+    "notConfigured": "O construtor com IA está desligado. Escolha um provedor em Configurações.",
+    "consentTitle": "Enviar leituras das páginas?",
+    "consentBody": "Nomes e rótulos de campos de {{count}} página(s) serão enviados a {{provider}}. Valores digitados e segredos nunca são enviados.",
+    "consentSend": "Enviar e criar rascunho",
+    "reviewTitle": "Rascunho da IA",
+    "notes": "Suposições",
+    "needsInput": "A IA precisa de você",
+    "usage": "{{input}} tokens enviados, {{output}} recebidos",
+    "refine": "Pedir uma alteração",
+    "refinePlaceholder": "Esperar também o painel aparecer",
+    "refineSend": "Alterar rascunho",
+    "diff": "Adicionados {{added}}, alterados {{changed}}, removidos {{removed}}.",
+    "noChange": "A IA não alterou nada.",
+    "undo": "Desfazer última alteração",
+    "discard": "Descartar rascunho",
+    "shared": "Enviado ao provedor: {{pages}}"
   }
 }
