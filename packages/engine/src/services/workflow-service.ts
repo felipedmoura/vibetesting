@@ -70,6 +70,7 @@ export class WorkflowService {
         projectId: environment.projectId,
         environmentId: environment.id,
         name: data.name,
+        archivedAt: null,
         createdAt: now,
         updatedAt: now,
       };

@@ -211,4 +211,68 @@ describe('workflows', () => {
       ErrorCode.WorkflowNotFound,
     );
   });
+
+  describe('archiving', () => {
+    const archive = async (kind: string, id: string, archived: boolean) =>
+      resultOf<{ archivedAt: string | null }>(
+        await test.call(RpcMethod.ArchiveSet, { kind, id, archived } as never),
+      );
+
+    it('hides nothing but flags the entity, restores it and audits both', async () => {
+      const created = await createWorkflow();
+      const first = await archive('workflow', created.id, true);
+      expect(first.archivedAt).not.toBeNull();
+      // Repeating keeps the original date and is not audited again.
+      expect((await archive('workflow', created.id, true)).archivedAt).toBe(first.archivedAt);
+
+      const listed = resultOf<WorkflowSummaryResource[]>(
+        await test.call(RpcMethod.WorkflowsList, { projectId: project.id }),
+      );
+      expect(listed[0]?.archivedAt).toBe(first.archivedAt);
+
+      expect((await archive('workflow', created.id, false)).archivedAt).toBeNull();
+      expect(test.audit.listByEntity('workflow', created.id).map(({ action }) => action)).toEqual([
+        LogAction.WorkflowCreated,
+        LogAction.EntityArchived,
+        LogAction.EntityRestored,
+      ]);
+    });
+
+    it('refuses to run or record while the recording, environment or project is archived', async () => {
+      const created = await createWorkflow();
+      const runKey = async () =>
+        errorOf(await test.call(RpcMethod.RunsStart, { workflowId: created.id })).data.key;
+
+      await archive('workflow', created.id, true);
+      expect(await runKey()).toBe(ErrorCode.RunArchived);
+      await archive('workflow', created.id, false);
+
+      await archive('environment', environment.id, true);
+      expect(await runKey()).toBe(ErrorCode.RunArchived);
+      expect(
+        errorOf(await test.call(RpcMethod.RecorderStart, { environmentId: environment.id })).data
+          .key,
+      ).toBe(ErrorCode.EnvironmentArchived);
+      await archive('environment', environment.id, false);
+
+      await archive('project', project.id, true);
+      expect(await runKey()).toBe(ErrorCode.RunArchived);
+      const projects = resultOf<{ archivedAt: string | null }[]>(
+        await test.call(RpcMethod.ProjectsList),
+      );
+      expect(projects[0]?.archivedAt).not.toBeNull();
+    });
+
+    it('reports unknown entities', async () => {
+      expect(
+        errorOf(
+          await test.call(RpcMethod.ArchiveSet, {
+            kind: 'workflow',
+            id: randomUUID(),
+            archived: true,
+          }),
+        ).data.key,
+      ).toBe(ErrorCode.WorkflowNotFound);
+    });
+  });
 });

@@ -88,6 +88,7 @@ export class EnvironmentService {
         kind: data.kind,
         baseUrl: data.baseUrl,
         allowedDomains: normalizeDomains(data.allowedDomains),
+        archivedAt: null,
         restrictNavigation: data.restrictNavigation,
         createdAt: now,
         updatedAt: now,

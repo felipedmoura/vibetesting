@@ -6,6 +6,7 @@ interface WorkflowRow extends Record<string, unknown> {
   project_id: string;
   environment_id: string;
   name: string;
+  archived_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -16,6 +17,7 @@ function toWorkflow(row: WorkflowRow): WorkflowRecord {
     projectId: row.project_id,
     environmentId: row.environment_id,
     name: row.name,
+    archivedAt: row.archived_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -51,10 +53,17 @@ export class WorkflowRepository {
       .map(toWorkflow);
   }
 
+  setArchived(id: string, archivedAt: string | null): void {
+    this.database.run('UPDATE workflows SET archived_at = :archivedAt WHERE id = :id', {
+      id,
+      archivedAt,
+    });
+  }
+
   insert(workflow: WorkflowRecord): void {
     this.database.run(
-      `INSERT INTO workflows (id, project_id, environment_id, name, created_at, updated_at)
-       VALUES (:id, :projectId, :environmentId, :name, :createdAt, :updatedAt)`,
+      `INSERT INTO workflows (id, project_id, environment_id, name, archived_at, created_at, updated_at)
+       VALUES (:id, :projectId, :environmentId, :name, :archivedAt, :createdAt, :updatedAt)`,
       { ...workflow },
     );
   }

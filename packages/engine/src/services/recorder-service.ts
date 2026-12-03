@@ -23,6 +23,7 @@ import { BINDING_NAME, captureScript, markerSelector } from '../recorder/capture
 import { captureEventSchema, type CaptureEvent } from '../recorder/capture-event.ts';
 import { frameSelectorScript } from '../recorder/frame-selector.ts';
 import type { Notifier } from '../rpc/notifier.ts';
+import type { ArchiveService } from './archive-service.ts';
 import type { BrowserService } from './browser-service.ts';
 import type { StepShotStore } from './step-shot-store.ts';
 import type { EnvironmentService } from './environment-service.ts';
@@ -88,6 +89,7 @@ export class RecorderService {
     private readonly notifier: Notifier,
     private readonly logger: Logger,
     private readonly shots: StepShotStore,
+    private readonly archive: ArchiveService,
     private readonly now: () => number = Date.now,
   ) {
     events.on('BrowserClosed', () => {
@@ -111,6 +113,7 @@ export class RecorderService {
       throw new EngineError(ErrorCode.RecorderBusy, 'A recording is already in progress');
     }
     const environment = this.environments.get(environmentId);
+    this.archive.assertRecordable(environment);
     const baseUrl = new URL(environment.baseUrl);
     this.shots.clearRecordings();
     const recording: Recording = {

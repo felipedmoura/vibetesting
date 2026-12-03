@@ -10,6 +10,7 @@ interface EnvironmentRow extends Record<string, unknown> {
   base_url: string;
   allowed_domains: string;
   restrict_navigation: number;
+  archived_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -35,6 +36,7 @@ function toEnvironment(row: EnvironmentRow): Environment {
     baseUrl: row.base_url,
     allowedDomains: JSON.parse(row.allowed_domains) as string[],
     restrictNavigation: row.restrict_navigation === 1,
+    archivedAt: row.archived_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -67,10 +69,17 @@ export class EnvironmentRepository {
       .map(toEnvironment);
   }
 
+  setArchived(id: string, archivedAt: string | null): void {
+    this.database.run('UPDATE environments SET archived_at = :archivedAt WHERE id = :id', {
+      id,
+      archivedAt,
+    });
+  }
+
   insert(environment: Environment): void {
     this.database.run(
-      `INSERT INTO environments (id, project_id, name, kind, base_url, allowed_domains, restrict_navigation, created_at, updated_at)
-       VALUES (:id, :projectId, :name, :kind, :baseUrl, :allowedDomains, :restrictNavigation, :createdAt, :updatedAt)`,
+      `INSERT INTO environments (id, project_id, name, kind, base_url, allowed_domains, restrict_navigation, archived_at, created_at, updated_at)
+       VALUES (:id, :projectId, :name, :kind, :baseUrl, :allowedDomains, :restrictNavigation, :archivedAt, :createdAt, :updatedAt)`,
       {
         ...environment,
         allowedDomains: JSON.stringify(environment.allowedDomains),

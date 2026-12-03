@@ -6,6 +6,8 @@ export interface Project {
   name: string;
   /** Free text, null when not provided. */
   description: string | null;
+  /** Set while archived: hidden by default and not runnable. */
+  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -21,6 +23,7 @@ export interface Environment {
   allowedDomains: string[];
   /** When false the session may open any address; the allowed domains are then ignored. */
   restrictNavigation: boolean;
+  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -43,6 +46,7 @@ export interface WorkflowRecord {
   projectId: string;
   environmentId: string;
   name: string;
+  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

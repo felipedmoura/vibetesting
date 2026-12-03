@@ -24,6 +24,7 @@ export interface ProjectResource {
   name: string;
   description: string | null;
   environmentCount: number;
+  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

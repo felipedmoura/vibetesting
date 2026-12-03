@@ -104,6 +104,7 @@ export interface EnvironmentResource {
   allowedDomains: string[];
   restrictNavigation: boolean;
   variables: EnvironmentVariableResource[];
+  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

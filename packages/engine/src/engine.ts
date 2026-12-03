@@ -16,6 +16,7 @@ import { systemClock, type Clock } from './clock.ts';
 import { EventBus } from './events/event-bus.ts';
 import { createAiHandlers } from './handlers/ai-handlers.ts';
 import { createBrowserHandlers } from './handlers/browser-handlers.ts';
+import { createArchiveHandlers } from './handlers/archive-handlers.ts';
 import { createDatasetHandlers } from './handlers/dataset-handlers.ts';
 import { createExportHandlers } from './handlers/export-handlers.ts';
 import { createEnvironmentHandlers } from './handlers/environment-handlers.ts';
@@ -36,6 +37,7 @@ import {
 } from './services/ai-builder-service.ts';
 import { AiSettingsService } from './services/ai-settings-service.ts';
 import { BrowserService, type BrowserServiceOptions } from './services/browser-service.ts';
+import { ArchiveService } from './services/archive-service.ts';
 import { DatasetService } from './services/dataset-service.ts';
 import { EnvironmentService } from './services/environment-service.ts';
 import { PageInspectorService } from './services/page-inspector-service.ts';
@@ -144,6 +146,15 @@ export function createEngine({
   events.on('ProjectDeleted', sweepShots);
   sweepShots();
 
+  const archive = new ArchiveService(
+    database,
+    projectRepository,
+    new EnvironmentRepository(database),
+    workflowRepository,
+    events,
+    clock,
+  );
+
   const recorder = new RecorderService(
     database,
     browser,
@@ -152,6 +163,7 @@ export function createEngine({
     notifier,
     logger,
     shots,
+    archive,
   );
 
   const pages = new PageInspectorService(
@@ -179,6 +191,7 @@ export function createEngine({
     browser,
     pages,
     datasets,
+    archive,
     shell,
     events,
     notifier,
@@ -204,6 +217,7 @@ export function createEngine({
       ...createProjectHandlers(projects),
       ...createEnvironmentHandlers(environments),
       ...createWorkflowHandlers(workflows, shots),
+      ...createArchiveHandlers(archive),
       ...createDatasetHandlers(datasets),
       ...createExportHandlers(workflows, environments, datasets),
       ...createRunHandlers(runs),

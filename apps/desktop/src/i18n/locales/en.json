@@ -42,7 +42,8 @@
     },
     "environment": {
       "not_found": "This environment no longer exists.",
-      "name_taken": "Another environment of this project already uses this name."
+      "name_taken": "Another environment of this project already uses this name.",
+      "archived": "This environment or its project is archived. Restore it to record."
     },
     "variable": {
       "not_found": "This variable no longer exists."
@@ -68,7 +69,8 @@
       "variable_missing": "A variable used by this step has no value.",
       "navigation_blocked": "The step tried to leave the allowed domains.",
       "tab_not_found": "The expected tab did not open, or it is already closed.",
-      "assertion_failed": "The page did not meet the expected condition."
+      "assertion_failed": "The page did not meet the expected condition.",
+      "archived": "This recording, its environment or its project is archived. Restore it to run it."
     },
     "browser": {
       "not_installed": "Install the browser first (Settings → Browser).",

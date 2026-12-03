@@ -10,6 +10,7 @@ export function toProjectResource({
     name: project.name,
     description: project.description,
     environmentCount,
+    archivedAt: project.archivedAt,
     createdAt: project.createdAt,
     updatedAt: project.updatedAt,
   };

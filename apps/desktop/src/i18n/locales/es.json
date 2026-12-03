@@ -42,7 +42,8 @@
     },
     "environment": {
       "not_found": "Este entorno ya no existe.",
-      "name_taken": "Otro entorno de este proyecto ya usa este nombre."
+      "name_taken": "Otro entorno de este proyecto ya usa este nombre.",
+      "archived": "Este entorno o su proyecto está archivado. Restáurelo para grabar."
     },
     "variable": {
       "not_found": "Esta variable ya no existe."
@@ -68,7 +69,8 @@
       "variable_missing": "Una variable usada en este paso no tiene valor.",
       "navigation_blocked": "El paso intentó salir de los dominios permitidos.",
       "tab_not_found": "La pestaña esperada no se abrió o ya está cerrada.",
-      "assertion_failed": "La página no cumplió la condición esperada."
+      "assertion_failed": "La página no cumplió la condición esperada.",
+      "archived": "Esta grabación, su entorno o su proyecto está archivado. Restáurelo para ejecutarla."
     },
     "browser": {
       "not_installed": "Instala primero el navegador (Ajustes → Navegador).",

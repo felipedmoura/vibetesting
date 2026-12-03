@@ -46,6 +46,7 @@ export class ProjectService {
         name: data.name,
         description: data.description,
         createdAt: now,
+        archivedAt: null,
         updatedAt: now,
       };
       this.projects.insert(project);

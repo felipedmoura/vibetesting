@@ -20,6 +20,8 @@ export const LogAction = {
   WorkflowCreated: 'workflow.created',
   WorkflowNameUpdated: 'workflow.name_updated',
   WorkflowVersionSaved: 'workflow.version_saved',
+  EntityArchived: 'entity.archived',
+  EntityRestored: 'entity.restored',
   WorkflowDatasetUpdated: 'workflow.dataset_updated',
   WorkflowDeleted: 'workflow.deleted',
   RunStarted: 'run.started',

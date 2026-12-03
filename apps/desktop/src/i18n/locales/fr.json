@@ -42,7 +42,8 @@
     },
     "environment": {
       "not_found": "Cet environnement n’existe plus.",
-      "name_taken": "Un autre environnement de ce projet utilise déjà ce nom."
+      "name_taken": "Un autre environnement de ce projet utilise déjà ce nom.",
+      "archived": "Cet environnement ou son projet est archivé. Restaurez-le pour enregistrer."
     },
     "variable": {
       "not_found": "Cette variable n’existe plus."
@@ -68,7 +69,8 @@
       "variable_missing": "Une variable utilisée par cette étape n’a pas de valeur.",
       "navigation_blocked": "L’étape a tenté de sortir des domaines autorisés.",
       "tab_not_found": "L’onglet attendu ne s’est pas ouvert ou est déjà fermé.",
-      "assertion_failed": "La page ne remplit pas la condition attendue."
+      "assertion_failed": "La page ne remplit pas la condition attendue.",
+      "archived": "Cet enregistrement, son environnement ou son projet est archivé. Restaurez-le pour l’exécuter."
     },
     "browser": {
       "not_installed": "Installez d’abord le navigateur (Paramètres → Navigateur).",

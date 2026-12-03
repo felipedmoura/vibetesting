@@ -46,6 +46,7 @@ export interface WorkflowSummaryResource {
   /** Number of the latest saved version (starts at 1). */
   latestVersion: number;
   stepCount: number;
+  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

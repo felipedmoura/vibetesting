@@ -23,6 +23,7 @@ pub const ALLOWED_METHODS: &[&str] = &[
     "workflows.update",
     "workflows.delete",
     "workflows.step_shot",
+    "archive.set",
     "workflows.export",
     "workflows.dataset.get",
     "workflows.dataset.set",

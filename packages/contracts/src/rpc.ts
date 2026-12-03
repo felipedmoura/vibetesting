@@ -8,6 +8,7 @@ import {
   type BrowserInstallProgressResource,
   type BrowserNavigationBlockedResource,
   type AiCancelResource,
+  type ArchiveResource,
   type DatasetResource,
   type WorkflowExportResource,
   type AiDraftResource,
@@ -35,6 +36,7 @@ import {
   type WorkflowSummaryResource,
 } from './schemas/index.ts';
 import { launchBrowserDataSchema } from './schemas/browser.ts';
+import { setArchivedDataSchema } from './schemas/archive.ts';
 import { workflowExportDataSchema } from './schemas/export.ts';
 import { setWorkflowDatasetDataSchema, workflowDatasetDataSchema } from './schemas/dataset.ts';
 import { aiDraftDataSchema, updateAiSettingsDataSchema } from './schemas/ai.ts';
@@ -148,6 +150,7 @@ export const rpcParamSchemas = {
   [RpcMethod.WorkflowsUpdate]: updateWorkflowDataSchema,
   [RpcMethod.WorkflowsDelete]: byIdSchema,
   [RpcMethod.WorkflowsStepShot]: workflowStepShotDataSchema,
+  [RpcMethod.ArchiveSet]: setArchivedDataSchema,
   [RpcMethod.WorkflowsExport]: workflowExportDataSchema,
   [RpcMethod.WorkflowsDatasetGet]: workflowDatasetDataSchema,
   [RpcMethod.WorkflowsDatasetSet]: setWorkflowDatasetDataSchema,
@@ -200,6 +203,7 @@ export interface RpcResults {
   [RpcMethod.WorkflowsUpdate]: WorkflowResource;
   [RpcMethod.WorkflowsDelete]: DeletedResource;
   [RpcMethod.WorkflowsStepShot]: StepShotResource;
+  [RpcMethod.ArchiveSet]: ArchiveResource;
   [RpcMethod.WorkflowsExport]: WorkflowExportResource;
   [RpcMethod.WorkflowsDatasetGet]: DatasetResource;
   [RpcMethod.WorkflowsDatasetSet]: DatasetResource;

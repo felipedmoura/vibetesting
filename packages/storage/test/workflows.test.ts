@@ -30,6 +30,7 @@ describe('workflow storage', () => {
       projectId,
       environmentId,
       name: 'Login',
+      archivedAt: null,
       createdAt: now,
       updatedAt: now,
       ...overrides,
@@ -49,6 +50,7 @@ describe('workflow storage', () => {
       id: projectId,
       name: 'App',
       description: null,
+      archivedAt: null,
       createdAt: now,
       updatedAt: now,
     });
@@ -60,6 +62,7 @@ describe('workflow storage', () => {
       baseUrl: 'https://staging.example.com',
       allowedDomains: [],
       restrictNavigation: true,
+      archivedAt: null,
       createdAt: now,
       updatedAt: now,
     });

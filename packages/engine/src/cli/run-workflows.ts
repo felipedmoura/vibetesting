@@ -76,7 +76,7 @@ export async function runWorkflows(
   const available = workflows.listByProject(project.id);
   const selected =
     options.workflows.length === 0
-      ? available
+      ? available.filter(({ record }) => record.archivedAt === null)
       : options.workflows.map(
           (wanted) =>
             available.find(({ record }) => record.id === wanted || record.name === wanted) ??

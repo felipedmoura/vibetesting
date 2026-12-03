@@ -65,6 +65,14 @@ export type DomainEvent =
       columns: string[];
       rowCount: number;
     }
+  | {
+      type: 'EntityArchiveChanged';
+      kind: 'project' | 'environment' | 'workflow';
+      id: string;
+      name: string;
+      archived: boolean;
+      projectId: string;
+    }
   | { type: 'RunStarted'; run: WorkflowRun; workflow: WorkflowRecord }
   | { type: 'RunFinished'; run: WorkflowRun }
   | { type: 'RecordingStarted'; environmentId: string }

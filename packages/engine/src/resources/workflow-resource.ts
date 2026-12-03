@@ -13,6 +13,7 @@ export function toWorkflowSummaryResource({
     name: record.name,
     latestVersion: version.version,
     stepCount: workflow.steps.length,
+    archivedAt: record.archivedAt,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   };

@@ -172,6 +172,16 @@ const auditMappers: { [T in DomainEventType]: (event: DomainEventOf<T>) => Audit
     oldValue: { name: workflow.name },
     context: { projectId: workflow.projectId, environmentId: workflow.environmentId },
   }),
+  EntityArchiveChanged: ({ kind, id, name, archived, projectId }) => ({
+    action: archived ? LogAction.EntityArchived : LogAction.EntityRestored,
+    entityType:
+      EntityType[
+        kind === 'project' ? 'Project' : kind === 'environment' ? 'Environment' : 'Workflow'
+      ],
+    entityId: id,
+    newValue: { name },
+    context: { projectId },
+  }),
   RunStarted: ({ run, workflow }) => ({
     action: LogAction.RunStarted,
     entityType: EntityType.Run,

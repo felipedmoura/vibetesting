@@ -202,6 +202,16 @@ const migrations: readonly Migration[] = [
       ALTER TABLE workflow_runs ADD COLUMN dataset_row INTEGER;
     `,
   },
+  {
+    version: 9,
+    name: 'archive',
+    sql: `
+      -- An archived entity is hidden by default and cannot run; nothing is deleted.
+      ALTER TABLE projects ADD COLUMN archived_at TEXT;
+      ALTER TABLE environments ADD COLUMN archived_at TEXT;
+      ALTER TABLE workflows ADD COLUMN archived_at TEXT;
+    `,
+  },
 ];
 
 export const schemaVersion = migrations.at(-1)?.version ?? 0;

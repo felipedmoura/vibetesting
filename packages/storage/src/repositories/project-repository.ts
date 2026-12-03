@@ -5,6 +5,7 @@ interface ProjectRow extends Record<string, unknown> {
   id: string;
   name: string;
   description: string | null;
+  archived_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -26,6 +27,7 @@ function toProject(row: ProjectRow): Project {
     id: row.id,
     name: row.name,
     description: row.description,
+    archivedAt: row.archived_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -60,8 +62,8 @@ export class ProjectRepository {
 
   insert(project: Project): void {
     this.database.run(
-      `INSERT INTO projects (id, name, description, created_at, updated_at)
-       VALUES (:id, :name, :description, :createdAt, :updatedAt)`,
+      `INSERT INTO projects (id, name, description, archived_at, created_at, updated_at)
+       VALUES (:id, :name, :description, :archivedAt, :createdAt, :updatedAt)`,
       { ...project },
     );
   }
@@ -80,6 +82,13 @@ export class ProjectRepository {
         id,
       },
     );
+  }
+
+  setArchived(id: string, archivedAt: string | null): void {
+    this.database.run('UPDATE projects SET archived_at = :archivedAt WHERE id = :id', {
+      id,
+      archivedAt,
+    });
   }
 
   /** Environments and variables are removed by ON DELETE CASCADE. */

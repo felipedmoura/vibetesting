@@ -17,6 +17,8 @@ export const ErrorCode = {
   WorkflowInvalid: 'errors.workflow.invalid',
   RunNotFound: 'errors.run.not_found',
   RunBusy: 'errors.run.busy',
+  RunArchived: 'errors.run.archived',
+  EnvironmentArchived: 'errors.environment.archived',
   DatasetEmpty: 'errors.dataset.empty',
   RunNotRunning: 'errors.run.not_running',
   RunEvidenceNotFound: 'errors.run.evidence_not_found',
