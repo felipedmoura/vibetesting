@@ -5,3 +5,5 @@ export * from './fake-provider.ts';
 export * from './generate.ts';
 export * from './prompt.ts';
 export * from './provider.ts';
+export * from './adapters/index.ts';
+export * from './review.ts';

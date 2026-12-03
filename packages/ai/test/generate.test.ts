@@ -139,16 +139,51 @@ describe('generateDraft', () => {
     expect(second).toContain('rejected');
   });
 
-  it('runs the extra review and repairs what it finds', async () => {
-    const provider = new ScriptedProvider([validReply, validReply]);
-    let calls = 0;
-    const result = await generateDraft({
-      ...base,
-      provider,
-      review: () => (++calls === 1 ? [{ path: 'steps.1', message: 'Unknown variable' }] : []),
-    });
+  it('repairs a reply that uses a variable the environment does not have', async () => {
+    const unknown = validReply.replace('EMAIL', 'USERNAME');
+    const provider = new ScriptedProvider([unknown, validReply]);
+    const result = await generateDraft({ ...base, provider });
     expect(result.draft.name).toBe('Login');
     expect(provider.requests).toHaveLength(2);
+    expect(provider.requests[1]?.messages.at(-1)?.content).toContain('USERNAME');
+  });
+
+  it('warns about form controls that no page reading contains', async () => {
+    const withPage: DraftContext = {
+      ...context,
+      pages: [
+        {
+          url: 'https://staging.example.com/login',
+          title: 'Login',
+          fields: [
+            {
+              kind: 'text',
+              label: 'Email',
+              name: 'email',
+              placeholder: null,
+              required: true,
+              options: [],
+              locator: { strategy: 'label', value: 'Email', fallbacks: [] },
+            },
+          ],
+        },
+      ],
+    };
+    const known = await generateDraft({
+      ...base,
+      context: withPage,
+      provider: new ScriptedProvider([validReply]),
+    });
+    expect(known.warnings).toEqual([]);
+    const other = validReply.replace('"Email"', '"Mail address"');
+    const unknown = await generateDraft({
+      ...base,
+      context: withPage,
+      provider: new ScriptedProvider([other]),
+    });
+    expect(unknown.warnings).toEqual([
+      { stepId: unknown.draft.steps[1]?.id, key: 'ai.warning.locator_unverified' },
+    ]);
   });
 
   it('gives up after two repairs', async () => {

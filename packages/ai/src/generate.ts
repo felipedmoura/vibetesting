@@ -1,6 +1,7 @@
 import { AiError, AiErrorKey } from './provider.ts';
 import type { ModelMessage, ModelProvider, ModelUsage } from './provider.ts';
-import { parseDraft, type Draft, type DraftIssue } from './draft.ts';
+import { parseDraft, type Draft } from './draft.ts';
+import { reviewDraft, type DraftWarning } from './review.ts';
 import { repairPrompt, systemPrompt, userPrompt } from './prompt.ts';
 import type { DraftContext } from './context.ts';
 
@@ -17,14 +18,14 @@ export interface GenerateOptions {
   /** Earlier turns of the conversation, oldest first. */
   history?: ModelMessage[];
   newId: () => string;
-  /** Extra checks (variables exist, locators match page readings); return problems to repair. */
-  review?: (draft: Draft) => DraftIssue[];
   signal?: AbortSignal;
   onPhase?: (phase: DraftPhase) => void;
 }
 
 export interface GenerateResult {
   draft: Draft;
+  /** Doubts about the draft that do not block it. */
+  warnings: DraftWarning[];
   usage: ModelUsage;
   /** The turns to pass as `history` to the next refinement. */
   transcript: ModelMessage[];
@@ -58,9 +59,15 @@ export async function generateDraft(options: GenerateOptions): Promise<GenerateR
 
     options.onPhase?.('validating');
     const parsed = parseDraft(reply.text, options.newId, knownIds);
-    const issues = parsed.success ? (options.review?.(parsed.draft) ?? []) : parsed.issues;
+    const review = parsed.success ? reviewDraft(parsed.draft, context) : undefined;
+    const issues = parsed.success ? (review?.issues ?? []) : parsed.issues;
     if (parsed.success && issues.length === 0) {
-      return { draft: parsed.draft, usage, transcript: messages };
+      return {
+        draft: parsed.draft,
+        warnings: review?.warnings ?? [],
+        usage,
+        transcript: messages,
+      };
     }
     if (attempt >= MAX_REPAIRS) throw new AiError(AiErrorKey.InvalidDraft);
     messages.push({ role: 'user', content: repairPrompt(issues) });
