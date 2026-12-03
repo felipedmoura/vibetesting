@@ -21,6 +21,10 @@
 
 ---
 
+<p align="center">
+  <img src="docs/assets/demo.gif" width="760" alt="VibeTesting running a Sign up workflow step by step until it passes" />
+</p>
+
 VibeTesting lets anyone **record, describe or edit** a test scenario, run it in a real browser and
 get evidence that the application actually worked. It is a **local-first desktop app**: projects
 stay on your computer, tests run in an isolated Chromium, and no telemetry is collected.
@@ -53,6 +57,16 @@ stay on your computer, tests run in an isolated Chromium, and no telemetry is co
 | **Playwright export** | Download a workflow as a standalone `@playwright/test` file.                                                              |
 | **Terminal runner**   | Run workflows headless from a terminal or CI ([docs/ci.md](docs/ci.md)).                                                  |
 | **Localized UI**      | English, Portuguese, Spanish and French.                                                                                  |
+
+### Screenshots
+
+The real desktop UI, captured by [`scripts/screenshots`](scripts/screenshots/README.md).
+
+| Readable steps                                           | Evidence on failure                                                        |
+| -------------------------------------------------------- | -------------------------------------------------------------------------- |
+| ![Workflow steps](docs/assets/screenshots/workflow.webp) | ![A failed run with a screenshot](docs/assets/screenshots/failed-run.webp) |
+| **Test data**                                            | **Run history**                                                            |
+| ![Dataset](docs/assets/screenshots/dataset.webp)         | ![Runs](docs/assets/screenshots/runs.webp)                                 |
 
 ## Quick start
 

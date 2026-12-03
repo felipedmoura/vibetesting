@@ -1,8 +1,7 @@
-// Creates examples/demo-data with a demo project and exports the workflow as a Playwright test.
+// Creates examples/demo-data with a demo project (two workflows) and exports "Sign up" as a Playwright test.
 //
 //   pnpm examples:seed
 //   pnpm cli --data-dir examples/demo-data --project Demo
-import { randomUUID } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +9,7 @@ import { RpcMethod, type RpcResponseMessage } from '../packages/contracts/src/in
 import { Database } from '../packages/storage/src/index.ts';
 import { createEngine } from '../packages/engine/src/engine.ts';
 import { createLogger } from '../packages/engine/src/logger.ts';
+import { demoWorkflows } from './demo/fixture.ts';
 import { environmentSecrets } from '../packages/engine/src/cli/run-workflows.ts';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -41,8 +41,7 @@ async function call<T>(method: RpcMethod, params: object): Promise<T> {
   return response.result as T;
 }
 
-const role = (value: string, name: string) => ({ strategy: 'role', value, name, fallbacks: [] });
-const step = (fields: object) => ({ id: randomUUID(), ...fields });
+const defs = demoWorkflows('en');
 
 try {
   const project = await call<{ id: string }>(RpcMethod.ProjectsCreate, { name: 'Demo' });
@@ -51,24 +50,21 @@ try {
     name: 'Local',
     baseUrl: 'http://127.0.0.1:4173/',
   });
+  await call(RpcMethod.EnvironmentVariablesSet, {
+    environmentId: environment.id,
+    name: 'EMAIL',
+    isSecret: false,
+    value: 'ada@example.com',
+  });
   const workflow = await call<{ id: string }>(RpcMethod.WorkflowsCreate, {
     environmentId: environment.id,
-    name: 'Sign up',
-    steps: [
-      step({ type: 'navigate', url: '/' }),
-      step({ type: 'assert', check: { kind: 'visible', target: role('heading', 'Sign up') } }),
-      step({
-        type: 'fill',
-        target: role('textbox', 'Email'),
-        value: { kind: 'text', text: 'ada@example.com' },
-      }),
-      step({ type: 'click', target: role('button', 'Create account') }),
-      step({ type: 'assert', check: { kind: 'url', contains: '/welcome' } }),
-      step({
-        type: 'assert',
-        check: { kind: 'visible', target: role('heading', 'Welcome aboard') },
-      }),
-    ],
+    name: defs.signUp.name,
+    steps: defs.signUp.steps,
+  });
+  await call(RpcMethod.WorkflowsCreate, {
+    environmentId: environment.id,
+    name: defs.home.name,
+    steps: defs.home.steps,
   });
   const exported = await call<{ fileName: string; content: string }>(RpcMethod.WorkflowsExport, {
     id: workflow.id,
