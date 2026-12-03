@@ -17,9 +17,10 @@ VibeTesting lets anyone record, describe or edit a test scenario, run it in a re
 evidence that the application actually worked. It is a **local-first desktop app**: projects stay on
 your computer, tests run in an isolated Chromium, and no telemetry is collected.
 
-> **Status: Phase 2 (recorder).** Projects, environments, secret variables, browser management,
-> recording, editing and replaying workflows work today. The AI Test Builder, network inspector,
-> assertions and reports arrive in the next phases (see [Roadmap](#roadmap)).
+> **Status: Phase 5 (data-driven runs).** Projects, environments, secret variables, browser
+> management, recording, editing, replaying, the AI Test Builder, assertions, network capture,
+> reports and runs over datasets work today. Reusable flows, Playwright export, a CLI and CI/CD
+> come next (see [Roadmap](#roadmap)).
 
 ## What works today
 
@@ -91,10 +92,11 @@ Windows notes are in [docs/development.md](docs/development.md).
 
 1. **Foundations** (done): desktop shell, projects, environments, persistence, browser management.
 2. **Recorder** (done): capture interactions with semantic selectors, editable steps, replay.
-3. **AI Test Builder**: natural language → validated workflow DSL, conversational edits, approval
+3. **AI Test Builder** (done): natural language → validated workflow DSL, conversational edits, approval
    before execution, pluggable providers (OpenAI-compatible, Anthropic, local models).
-4. **Observability**: network inspector, assertions, screenshots, reports.
-5. **Advanced**: datasets, repetitions, reusable flows, Playwright export, CLI, CI/CD.
+4. **Observability** (done): network inspector, assertions, screenshots, reports.
+5. **Data-driven runs** (done): datasets, one run per row.
+6. **Advanced**: reusable flows, Playwright export, CLI, CI/CD.
 
 ## Contributing
 
