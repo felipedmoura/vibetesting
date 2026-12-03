@@ -186,4 +186,29 @@ describe('workflows', () => {
       ErrorCode.WorkflowNotFound,
     );
   });
+
+  it('exports a Playwright test with a safe file name and the variables it needs', async () => {
+    const created = await createWorkflow('Entrar: "rápido"', [
+      navigate('/login'),
+      {
+        id: randomUUID(),
+        type: 'fill',
+        target: locator,
+        value: { kind: 'variable', name: 'PASSWORD' },
+      },
+    ]);
+    const exported = resultOf<{
+      fileName: string;
+      content: string;
+      environmentVariables: string[];
+    }>(await test.call(RpcMethod.WorkflowsExport, { id: created.id }));
+    expect(exported.fileName).toBe('entrar-rapido.spec.ts');
+    expect(exported.environmentVariables).toEqual(['PASSWORD']);
+    expect(exported.content).toContain('https://staging.example.com');
+    expect(exported.content).toContain('env("PASSWORD")');
+
+    expect(errorOf(await test.call(RpcMethod.WorkflowsExport, { id: randomUUID() })).data.key).toBe(
+      ErrorCode.WorkflowNotFound,
+    );
+  });
 });

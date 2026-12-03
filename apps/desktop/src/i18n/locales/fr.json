@@ -304,7 +304,9 @@
     "editSteps": "Modifier les étapes",
     "saveSteps": "Enregistrer les modifications",
     "discardEdits": "Abandonner les modifications",
-    "stepIssue": "Étape {{index}} : {{message}}"
+    "stepIssue": "Étape {{index}} : {{message}}",
+    "export": "Exporter le test Playwright",
+    "exportHint": "Un fichier @playwright/test autonome. Les secrets ne sont pas inclus : il les lit dans des variables d’environnement."
   },
   "runs": {
     "start": "Exécuter",

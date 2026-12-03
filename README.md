@@ -96,7 +96,8 @@ Windows notes are in [docs/development.md](docs/development.md).
    before execution, pluggable providers (OpenAI-compatible, Anthropic, local models).
 4. **Observability** (done): network inspector, assertions, screenshots, reports.
 5. **Data-driven runs** (done): datasets, one run per row.
-6. **Advanced**: reusable flows, Playwright export, CLI, CI/CD.
+6. **Playwright export** (done): download a workflow as a standalone `@playwright/test` file.
+7. **Advanced**: reusable flows, CLI, CI/CD.
 
 ## Contributing
 

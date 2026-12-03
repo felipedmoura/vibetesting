@@ -300,7 +300,9 @@
     "editSteps": "Edit steps",
     "saveSteps": "Save changes",
     "discardEdits": "Discard changes",
-    "stepIssue": "Step {{index}}: {{message}}"
+    "stepIssue": "Step {{index}}: {{message}}",
+    "export": "Export Playwright test",
+    "exportHint": "A standalone @playwright/test file. Secrets are not included: it reads them from environment variables."
   },
   "runs": {
     "start": "Run",

@@ -17,6 +17,7 @@ import { EventBus } from './events/event-bus.ts';
 import { createAiHandlers } from './handlers/ai-handlers.ts';
 import { createBrowserHandlers } from './handlers/browser-handlers.ts';
 import { createDatasetHandlers } from './handlers/dataset-handlers.ts';
+import { createExportHandlers } from './handlers/export-handlers.ts';
 import { createEnvironmentHandlers } from './handlers/environment-handlers.ts';
 import { createPageHandlers } from './handlers/page-handlers.ts';
 import { createRecorderHandlers } from './handlers/recorder-handlers.ts';
@@ -204,6 +205,7 @@ export function createEngine({
       ...createEnvironmentHandlers(environments),
       ...createWorkflowHandlers(workflows, shots),
       ...createDatasetHandlers(datasets),
+      ...createExportHandlers(workflows, environments, datasets),
       ...createRunHandlers(runs),
       ...createPageHandlers(pages),
       ...createRecorderHandlers(recorder, shots),

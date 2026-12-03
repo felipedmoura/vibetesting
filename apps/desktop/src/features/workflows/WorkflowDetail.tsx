@@ -127,6 +127,25 @@ export function WorkflowDetail({
     }
   }
 
+  /** Asks the engine for a Playwright test and hands it to the browser as a download. */
+  async function exportTest() {
+    setError(undefined);
+    try {
+      const { fileName, content } = await engineRequest(RpcMethod.WorkflowsExport, {
+        id: workflow.id,
+        format: 'playwright',
+      });
+      const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (caught) {
+      setError(toEngineRequestError(caught));
+    }
+  }
+
   async function remove() {
     try {
       await engineRequest(RpcMethod.WorkflowsDelete, { id: workflow.id });
@@ -182,6 +201,15 @@ export function WorkflowDetail({
               onClick={() => setEditedSteps(full.data?.workflow.steps)}
             >
               {t('workflows.editSteps')}
+            </button>
+            <button
+              type="button"
+              className="button button-small"
+              disabled={full.data === undefined}
+              title={t('workflows.exportHint')}
+              onClick={() => void exportTest()}
+            >
+              {t('workflows.export')}
             </button>
             <button
               type="button"

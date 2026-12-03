@@ -5,3 +5,4 @@ export * from './workflow-runner.ts';
 export * from './tab-tracker.ts';
 export * from './assertion.ts';
 export * from './network-recorder.ts';
+export * from './playwright-export.ts';

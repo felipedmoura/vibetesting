@@ -300,7 +300,9 @@
     "editSteps": "Editar pasos",
     "saveSteps": "Guardar cambios",
     "discardEdits": "Descartar cambios",
-    "stepIssue": "Paso {{index}}: {{message}}"
+    "stepIssue": "Paso {{index}}: {{message}}",
+    "export": "Exportar prueba de Playwright",
+    "exportHint": "Un archivo @playwright/test independiente. Los secretos no se incluyen: los lee de variables de entorno."
   },
   "runs": {
     "start": "Ejecutar",
