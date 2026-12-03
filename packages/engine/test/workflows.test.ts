@@ -275,4 +275,127 @@ describe('workflows', () => {
       ).toBe(ErrorCode.WorkflowNotFound);
     });
   });
+
+  describe('folders', () => {
+    interface Folder {
+      id: string;
+      parentId: string | null;
+      name: string;
+    }
+    const createFolder = async (name: string, parentId: string | null = null) =>
+      test.call(RpcMethod.FoldersCreate, { projectId: project.id, parentId, name });
+    const folderOf = async (name: string, parentId: string | null = null) =>
+      resultOf<Folder>(await createFolder(name, parentId));
+    const list = async () =>
+      resultOf<Folder[]>(await test.call(RpcMethod.FoldersList, { projectId: project.id }));
+
+    it('nests folders, keeps sibling names unique and limits the depth', async () => {
+      const root = await folderOf('Checkout');
+      const child = await folderOf('Payments', root.id);
+      expect(child.parentId).toBe(root.id);
+      // The same name is fine under another parent, not beside its twin.
+      await folderOf('Payments');
+      expect(errorOf(await createFolder('payments', root.id)).data.key).toBe(
+        ErrorCode.FolderNameTaken,
+      );
+
+      let parent = child;
+      for (const name of ['L3', 'L4', 'L5']) parent = await folderOf(name, parent.id);
+      expect(errorOf(await createFolder('L6', parent.id)).data.key).toBe(ErrorCode.FolderTooDeep);
+      expect(await list()).toHaveLength(6);
+    });
+
+    it('renames and moves folders but never into themselves', async () => {
+      const a = await folderOf('A');
+      const b = await folderOf('B', a.id);
+      const c = await folderOf('C', b.id);
+      const move = async (id: string, parentId: string | null) =>
+        test.call(RpcMethod.FoldersUpdate, { id, parentId });
+
+      expect(errorOf(await move(a.id, c.id)).data.key).toBe(ErrorCode.FolderCycle);
+      expect(errorOf(await move(a.id, a.id)).data.key).toBe(ErrorCode.FolderCycle);
+      expect(resultOf<Folder>(await move(c.id, null)).parentId).toBeNull();
+      expect(
+        resultOf<Folder>(await test.call(RpcMethod.FoldersUpdate, { id: b.id, name: 'Renamed' }))
+          .name,
+      ).toBe('Renamed');
+
+      // A subtree that would end up too deep is refused.
+      const deep = await folderOf('Deep');
+      let tip = deep;
+      for (const name of ['d2', 'd3', 'd4']) tip = await folderOf(name, tip.id);
+      expect(errorOf(await move(deep.id, b.id)).data.key).toBe(ErrorCode.FolderTooDeep);
+      expect(
+        errorOf(await test.call(RpcMethod.FoldersUpdate, { id: randomUUID(), name: 'x' })).data.key,
+      ).toBe(ErrorCode.FolderNotFound);
+    });
+
+    it('moves recordings between folders and the root, and audits it', async () => {
+      const folder = await folderOf('Smoke');
+      const created = await createWorkflow();
+      expect(created.folderId).toBeNull();
+      const moved = resultOf<WorkflowResource>(
+        await test.call(RpcMethod.WorkflowsUpdate, { id: created.id, folderId: folder.id }),
+      );
+      expect(moved.folderId).toBe(folder.id);
+      expect(
+        resultOf<WorkflowResource>(
+          await test.call(RpcMethod.WorkflowsUpdate, { id: created.id, folderId: null }),
+        ).folderId,
+      ).toBeNull();
+      expect(
+        errorOf(
+          await test.call(RpcMethod.WorkflowsUpdate, { id: created.id, folderId: randomUUID() }),
+        ).data.key,
+      ).toBe(ErrorCode.FolderNotFound);
+      expect(test.audit.listByEntity('workflow', created.id).map(({ action }) => action)).toEqual([
+        LogAction.WorkflowCreated,
+        LogAction.WorkflowMoved,
+        LogAction.WorkflowMoved,
+      ]);
+    });
+
+    it('keeps the contents when a folder is deleted, moving them up one level', async () => {
+      const outer = await folderOf('Outer');
+      const inner = await folderOf('Inner', outer.id);
+      const leaf = await folderOf('Leaf', inner.id);
+      const created = await createWorkflow();
+      await test.call(RpcMethod.WorkflowsUpdate, { id: created.id, folderId: inner.id });
+
+      resultOf(await test.call(RpcMethod.FoldersDelete, { id: inner.id }));
+      const left = await list();
+      expect(left.map(({ name }) => name).sort()).toEqual(['Leaf', 'Outer']);
+      expect(left.find(({ id }) => id === leaf.id)?.parentId).toBe(outer.id);
+      expect(
+        resultOf<WorkflowResource>(await test.call(RpcMethod.WorkflowsGet, { id: created.id }))
+          .folderId,
+      ).toBe(outer.id);
+      expect(test.audit.listByEntity('folder', inner.id).map(({ action }) => action)).toEqual([
+        LogAction.FolderCreated,
+        LogAction.FolderDeleted,
+      ]);
+    });
+
+    it('refuses a folder from another project', async () => {
+      const other = resultOf<ProjectResource>(
+        await test.call(RpcMethod.ProjectsCreate, { name: 'Other' }),
+      );
+      const foreign = resultOf<Folder>(
+        await test.call(RpcMethod.FoldersCreate, {
+          projectId: other.id,
+          parentId: null,
+          name: 'X',
+        }),
+      );
+      const created = await createWorkflow();
+      expect(
+        errorOf(
+          await test.call(RpcMethod.WorkflowsUpdate, { id: created.id, folderId: foreign.id }),
+        ).data.key,
+      ).toBe(ErrorCode.FolderOtherProject);
+      expect(errorOf(await createFolder('Y', foreign.id)).data.key).toBe(
+        ErrorCode.FolderOtherProject,
+      );
+    });
+  });
 });

@@ -6,6 +6,7 @@ interface WorkflowRow extends Record<string, unknown> {
   project_id: string;
   environment_id: string;
   name: string;
+  folder_id: string | null;
   archived_at: string | null;
   created_at: string;
   updated_at: string;
@@ -17,6 +18,7 @@ function toWorkflow(row: WorkflowRow): WorkflowRecord {
     projectId: row.project_id,
     environmentId: row.environment_id,
     name: row.name,
+    folderId: row.folder_id,
     archivedAt: row.archived_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -53,6 +55,18 @@ export class WorkflowRepository {
       .map(toWorkflow);
   }
 
+  setFolder(id: string, folderId: string | null): void {
+    this.database.run('UPDATE workflows SET folder_id = :folderId WHERE id = :id', {
+      id,
+      folderId,
+    });
+  }
+
+  /** Moves every recording of a folder to another one (or the root). */
+  moveFolderContents(from: string, to: string | null): void {
+    this.database.run('UPDATE workflows SET folder_id = :to WHERE folder_id = :from', { from, to });
+  }
+
   setArchived(id: string, archivedAt: string | null): void {
     this.database.run('UPDATE workflows SET archived_at = :archivedAt WHERE id = :id', {
       id,
@@ -62,8 +76,8 @@ export class WorkflowRepository {
 
   insert(workflow: WorkflowRecord): void {
     this.database.run(
-      `INSERT INTO workflows (id, project_id, environment_id, name, archived_at, created_at, updated_at)
-       VALUES (:id, :projectId, :environmentId, :name, :archivedAt, :createdAt, :updatedAt)`,
+      `INSERT INTO workflows (id, project_id, environment_id, name, folder_id, archived_at, created_at, updated_at)
+       VALUES (:id, :projectId, :environmentId, :name, :folderId, :archivedAt, :createdAt, :updatedAt)`,
       { ...workflow },
     );
   }

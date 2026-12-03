@@ -111,6 +111,13 @@
     },
     "dataset": {
       "empty": "Ajoutez d’abord au moins une ligne de données."
+    },
+    "folder": {
+      "not_found": "Ce dossier n’existe plus.",
+      "name_taken": "Un dossier portant ce nom existe déjà ici.",
+      "too_deep": "Les dossiers peuvent être imbriqués sur 5 niveaux.",
+      "cycle": "Un dossier ne peut pas être déplacé dans lui-même.",
+      "other_project": "Le dossier appartient à un autre projet."
     }
   },
   "validation": {

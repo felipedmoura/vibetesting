@@ -36,6 +36,13 @@ import {
   type WorkflowSummaryResource,
 } from './schemas/index.ts';
 import { launchBrowserDataSchema } from './schemas/browser.ts';
+import {
+  createFolderDataSchema,
+  deleteFolderDataSchema,
+  listFoldersDataSchema,
+  updateFolderDataSchema,
+  type FolderResource,
+} from './schemas/folder.ts';
 import { setArchivedDataSchema } from './schemas/archive.ts';
 import { workflowExportDataSchema } from './schemas/export.ts';
 import { setWorkflowDatasetDataSchema, workflowDatasetDataSchema } from './schemas/dataset.ts';
@@ -150,6 +157,10 @@ export const rpcParamSchemas = {
   [RpcMethod.WorkflowsUpdate]: updateWorkflowDataSchema,
   [RpcMethod.WorkflowsDelete]: byIdSchema,
   [RpcMethod.WorkflowsStepShot]: workflowStepShotDataSchema,
+  [RpcMethod.FoldersList]: listFoldersDataSchema,
+  [RpcMethod.FoldersCreate]: createFolderDataSchema,
+  [RpcMethod.FoldersUpdate]: updateFolderDataSchema,
+  [RpcMethod.FoldersDelete]: deleteFolderDataSchema,
   [RpcMethod.ArchiveSet]: setArchivedDataSchema,
   [RpcMethod.WorkflowsExport]: workflowExportDataSchema,
   [RpcMethod.WorkflowsDatasetGet]: workflowDatasetDataSchema,
@@ -203,6 +214,10 @@ export interface RpcResults {
   [RpcMethod.WorkflowsUpdate]: WorkflowResource;
   [RpcMethod.WorkflowsDelete]: DeletedResource;
   [RpcMethod.WorkflowsStepShot]: StepShotResource;
+  [RpcMethod.FoldersList]: FolderResource[];
+  [RpcMethod.FoldersCreate]: FolderResource;
+  [RpcMethod.FoldersUpdate]: FolderResource;
+  [RpcMethod.FoldersDelete]: Record<string, never>;
   [RpcMethod.ArchiveSet]: ArchiveResource;
   [RpcMethod.WorkflowsExport]: WorkflowExportResource;
   [RpcMethod.WorkflowsDatasetGet]: DatasetResource;

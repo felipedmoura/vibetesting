@@ -111,6 +111,13 @@
     },
     "dataset": {
       "empty": "Add at least one row of data first."
+    },
+    "folder": {
+      "not_found": "This folder no longer exists.",
+      "name_taken": "A folder with this name already exists here.",
+      "too_deep": "Folders can be nested up to 5 levels.",
+      "cycle": "A folder cannot be moved into itself.",
+      "other_project": "The folder belongs to another project."
     }
   },
   "validation": {

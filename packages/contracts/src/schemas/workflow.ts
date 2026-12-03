@@ -19,6 +19,8 @@ export const updateWorkflowDataSchema = z.strictObject({
   id: idSchema,
   name: nameSchema.optional(),
   steps: stepsSchema.optional(),
+  /** Moves the recording; null = the root of the project. */
+  folderId: idSchema.nullable().optional(),
 });
 
 export type ListWorkflowsData = z.infer<typeof listWorkflowsDataSchema>;
@@ -46,6 +48,7 @@ export interface WorkflowSummaryResource {
   /** Number of the latest saved version (starts at 1). */
   latestVersion: number;
   stepCount: number;
+  folderId: string | null;
   archivedAt: string | null;
   createdAt: string;
   updatedAt: string;

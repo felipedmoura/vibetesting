@@ -12,3 +12,4 @@ export * from './ai.ts';
 export * from './dataset.ts';
 export * from './export.ts';
 export * from './archive.ts';
+export * from './folder.ts';

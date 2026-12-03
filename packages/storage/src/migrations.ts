@@ -212,6 +212,23 @@ const migrations: readonly Migration[] = [
       ALTER TABLE workflows ADD COLUMN archived_at TEXT;
     `,
   },
+  {
+    version: 10,
+    name: 'workflow_folders',
+    sql: `
+      -- Folders group a project's recordings; they nest (the engine limits the depth).
+      CREATE TABLE workflow_folders (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        parent_id TEXT REFERENCES workflow_folders(id) ON DELETE SET NULL,
+        name TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX workflow_folders_project ON workflow_folders (project_id);
+      ALTER TABLE workflows ADD COLUMN folder_id TEXT REFERENCES workflow_folders(id) ON DELETE SET NULL;
+    `,
+  },
 ];
 
 export const schemaVersion = migrations.at(-1)?.version ?? 0;

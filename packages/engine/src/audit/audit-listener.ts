@@ -9,6 +9,7 @@ const EntityType = {
   Environment: 'environment',
   EnvironmentVariable: 'environment_variable',
   Workflow: 'workflow',
+  Folder: 'folder',
   Settings: 'settings',
   Ai: 'ai',
   Browser: 'browser',
@@ -181,6 +182,33 @@ const auditMappers: { [T in DomainEventType]: (event: DomainEventOf<T>) => Audit
     entityId: id,
     newValue: { name },
     context: { projectId },
+  }),
+  FolderChanged: ({ change, folder, oldValue, newValue }) => ({
+    action:
+      change === 'created'
+        ? LogAction.FolderCreated
+        : change === 'deleted'
+          ? LogAction.FolderDeleted
+          : LogAction.FolderUpdated,
+    entityType: EntityType.Folder,
+    entityId: folder.id,
+    ...(change === 'created' ? { newValue: { name: folder.name, parentId: folder.parentId } } : {}),
+    ...(change === 'deleted' ? { oldValue: { name: folder.name } } : {}),
+    ...(change === 'renamed' || change === 'moved'
+      ? {
+          oldValue: { [change === 'renamed' ? 'name' : 'parentId']: oldValue ?? null },
+          newValue: { [change === 'renamed' ? 'name' : 'parentId']: newValue ?? null },
+        }
+      : {}),
+    context: { projectId: folder.projectId },
+  }),
+  WorkflowMoved: ({ workflow, from, to }) => ({
+    action: LogAction.WorkflowMoved,
+    entityType: EntityType.Workflow,
+    entityId: workflow.id,
+    oldValue: { folderId: from },
+    newValue: { folderId: to },
+    context: { projectId: workflow.projectId },
   }),
   RunStarted: ({ run, workflow }) => ({
     action: LogAction.RunStarted,

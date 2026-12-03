@@ -111,6 +111,13 @@
     },
     "dataset": {
       "empty": "Añade al menos una fila de datos primero."
+    },
+    "folder": {
+      "not_found": "Esta carpeta ya no existe.",
+      "name_taken": "Ya existe una carpeta con este nombre aquí.",
+      "too_deep": "Las carpetas pueden anidarse hasta 5 niveles.",
+      "cycle": "Una carpeta no puede moverse dentro de sí misma.",
+      "other_project": "La carpeta pertenece a otro proyecto."
     }
   },
   "validation": {

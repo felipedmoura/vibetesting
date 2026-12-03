@@ -46,7 +46,19 @@ export interface WorkflowRecord {
   projectId: string;
   environmentId: string;
   name: string;
+  /** Folder the recording sits in; null = the root of the project. */
+  folderId: string | null;
   archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** A folder of recordings, nested through `parentId` (null = the root). */
+export interface WorkflowFolder {
+  id: string;
+  projectId: string;
+  parentId: string | null;
+  name: string;
   createdAt: string;
   updatedAt: string;
 }

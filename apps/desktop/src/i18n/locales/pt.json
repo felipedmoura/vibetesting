@@ -111,6 +111,13 @@
     },
     "dataset": {
       "empty": "Adicione ao menos uma linha de dados antes."
+    },
+    "folder": {
+      "not_found": "Esta pasta não existe mais.",
+      "name_taken": "Já existe uma pasta com este nome aqui.",
+      "too_deep": "As pastas podem ter até 5 níveis.",
+      "cycle": "Uma pasta não pode ser movida para dentro dela mesma.",
+      "other_project": "A pasta pertence a outro projeto."
     }
   },
   "validation": {

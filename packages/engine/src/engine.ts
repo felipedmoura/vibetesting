@@ -7,6 +7,7 @@ import {
   PageSnapshotRepository,
   ProjectRepository,
   SettingsRepository,
+  WorkflowFolderRepository,
   WorkflowRepository,
   WorkflowRunRepository,
   WorkflowVersionRepository,
@@ -17,6 +18,7 @@ import { EventBus } from './events/event-bus.ts';
 import { createAiHandlers } from './handlers/ai-handlers.ts';
 import { createBrowserHandlers } from './handlers/browser-handlers.ts';
 import { createArchiveHandlers } from './handlers/archive-handlers.ts';
+import { createFolderHandlers } from './handlers/folder-handlers.ts';
 import { createDatasetHandlers } from './handlers/dataset-handlers.ts';
 import { createExportHandlers } from './handlers/export-handlers.ts';
 import { createEnvironmentHandlers } from './handlers/environment-handlers.ts';
@@ -38,6 +40,7 @@ import {
 import { AiSettingsService } from './services/ai-settings-service.ts';
 import { BrowserService, type BrowserServiceOptions } from './services/browser-service.ts';
 import { ArchiveService } from './services/archive-service.ts';
+import { FolderService } from './services/folder-service.ts';
 import { DatasetService } from './services/dataset-service.ts';
 import { EnvironmentService } from './services/environment-service.ts';
 import { PageInspectorService } from './services/page-inspector-service.ts';
@@ -119,7 +122,16 @@ export function createEngine({
     projectRepository,
     environments,
     new WorkflowRepository(database),
+    new WorkflowFolderRepository(database),
     new WorkflowVersionRepository(database),
+    events,
+    clock,
+  );
+  const folders = new FolderService(
+    database,
+    projectRepository,
+    new WorkflowFolderRepository(database),
+    new WorkflowRepository(database),
     events,
     clock,
   );
@@ -217,6 +229,7 @@ export function createEngine({
       ...createProjectHandlers(projects),
       ...createEnvironmentHandlers(environments),
       ...createWorkflowHandlers(workflows, shots),
+      ...createFolderHandlers(folders),
       ...createArchiveHandlers(archive),
       ...createDatasetHandlers(datasets),
       ...createExportHandlers(workflows, environments, datasets),

@@ -7,6 +7,7 @@ import type {
   Database,
   ProjectRepository,
   WorkflowRecord,
+  WorkflowFolderRepository,
   WorkflowRepository,
   WorkflowVersion,
   WorkflowVersionRepository,
@@ -39,6 +40,7 @@ export class WorkflowService {
     private readonly projects: ProjectRepository,
     private readonly environments: EnvironmentService,
     private readonly workflows: WorkflowRepository,
+    private readonly folders: WorkflowFolderRepository,
     private readonly versions: WorkflowVersionRepository,
     private readonly events: EventBus,
     private readonly clock: Clock,
@@ -70,6 +72,7 @@ export class WorkflowService {
         projectId: environment.projectId,
         environmentId: environment.id,
         name: data.name,
+        folderId: null,
         archivedAt: null,
         createdAt: now,
         updatedAt: now,
@@ -92,7 +95,31 @@ export class WorkflowService {
       let current = this.get(id);
       if (data.name !== undefined) current = this.setName(current, data.name);
       if (data.steps !== undefined) current = this.saveSteps(current, data.steps);
+      if (data.folderId !== undefined) current = this.moveToFolder(current, data.folderId);
       return current;
+    });
+  }
+
+  /** Moves the recording into a folder of its project (null = the root). */
+  moveToFolder(details: WorkflowDetails, folderId: string | null): WorkflowDetails {
+    if (details.record.folderId === folderId) return details;
+    if (folderId !== null) {
+      const folder = this.folders.findById(folderId);
+      if (!folder) throw EngineError.notFound(ErrorCode.FolderNotFound, 'Folder', folderId);
+      if (folder.projectId !== details.record.projectId) {
+        throw new EngineError(ErrorCode.FolderOtherProject, 'The folder is in another project');
+      }
+    }
+    return this.database.transaction(() => {
+      this.workflows.setFolder(details.record.id, folderId);
+      const record = { ...details.record, folderId };
+      this.events.dispatch({
+        type: 'WorkflowMoved',
+        workflow: record,
+        from: details.record.folderId,
+        to: folderId,
+      });
+      return { ...details, record };
     });
   }
 

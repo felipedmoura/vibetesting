@@ -1,6 +1,7 @@
 import type { BrowserSessionResource, Locale } from '@vibetesting/contracts';
 import type {
   Environment,
+  WorkflowFolder,
   EnvironmentVariable,
   Project,
   WorkflowRecord,
@@ -73,6 +74,14 @@ export type DomainEvent =
       archived: boolean;
       projectId: string;
     }
+  | {
+      type: 'FolderChanged';
+      change: 'created' | 'renamed' | 'moved' | 'deleted';
+      folder: WorkflowFolder;
+      oldValue?: string | null;
+      newValue?: string | null;
+    }
+  | { type: 'WorkflowMoved'; workflow: WorkflowRecord; from: string | null; to: string | null }
   | { type: 'RunStarted'; run: WorkflowRun; workflow: WorkflowRecord }
   | { type: 'RunFinished'; run: WorkflowRun }
   | { type: 'RecordingStarted'; environmentId: string }

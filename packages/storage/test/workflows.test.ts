@@ -30,6 +30,7 @@ describe('workflow storage', () => {
       projectId,
       environmentId,
       name: 'Login',
+      folderId: null,
       archivedAt: null,
       createdAt: now,
       updatedAt: now,
