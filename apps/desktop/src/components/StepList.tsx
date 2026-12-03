@@ -6,6 +6,7 @@ import { StepType, type Step } from '@vibetesting/workflow-schema';
 import { PageFieldsPanel } from '../features/workflows/PageFieldsPanel.tsx';
 import { FragileBadge } from './FragileBadge.tsx';
 import { StepShot, type StepShotSource } from './StepShot.tsx';
+import { describeOutcome } from '../lib/outcome.ts';
 import {
   type Translate,
   fallbackCount,
@@ -91,10 +92,7 @@ export function StepList({
                 <span className="step-error" role="alert">
                   {t(result.errorKey, { defaultValue: t('errors.run.step_failed') })}
                   {result.detail
-                    ? ` ${t('runs.assertionDetail', {
-                        expected: result.detail.expected,
-                        actual: result.detail.actual,
-                      })}`
+                    ? ` ${t('runs.assertionDetail', describeOutcome(translate, result.detail))}`
                     : ''}
                 </span>
               ) : null}

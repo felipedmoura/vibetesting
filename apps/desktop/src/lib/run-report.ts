@@ -7,6 +7,7 @@ import {
 } from '@vibetesting/contracts';
 import type { Step } from '@vibetesting/workflow-schema';
 import { describeStep, type Translate } from './step-summary.ts';
+import { describeOutcome } from './outcome.ts';
 
 export interface RunReportInput {
   t: Translate;
@@ -64,7 +65,7 @@ export function buildRunReport(input: RunReportInput): string {
       const result = results.get(step.id);
       const status = result?.status ?? RunStepStatus.Skipped;
       const detail = result?.detail
-        ? `<p class="detail">${e(t('runs.assertionDetail', { ...result.detail }))}</p>`
+        ? `<p class="detail">${e(t('runs.assertionDetail', describeOutcome(t, result.detail)))}</p>`
         : '';
       const error =
         result?.status === RunStepStatus.Failed && result.errorKey

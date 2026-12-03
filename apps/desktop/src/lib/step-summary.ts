@@ -20,10 +20,13 @@ function shorten(text: string): string {
 /** Human description of how an element is found, e.g. `button “Sign in”`. */
 export function describeLocator(t: Translate, locator: LocatorCandidate): string {
   switch (locator.strategy) {
-    case 'role':
+    case 'role': {
+      // ARIA roles are shown in the user's language; unknown roles keep their technical name.
+      const role = t(`steps.roles.${locator.value}`, { defaultValue: locator.value });
       return locator.name
-        ? t('steps.locator.roleNamed', { role: locator.value, name: shorten(locator.name) })
-        : t('steps.locator.role', { role: locator.value });
+        ? t('steps.locator.roleNamed', { role, name: shorten(locator.name) })
+        : t('steps.locator.role', { role });
+    }
     case 'label':
       return t('steps.locator.label', { value: shorten(locator.value) });
     case 'text':
