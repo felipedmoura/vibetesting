@@ -64,6 +64,7 @@ describe('StepList', () => {
       position: 0,
       status: RunStepStatus.Failed,
       errorKey: 'errors.run.locator_not_found',
+      detail: null,
       hasEvidence: true,
       usedFallback: false,
     };

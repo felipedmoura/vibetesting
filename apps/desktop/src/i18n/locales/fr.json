@@ -67,7 +67,8 @@
       "step_failed": "L’étape a échoué.",
       "variable_missing": "Une variable utilisée par cette étape n’a pas de valeur.",
       "navigation_blocked": "L’étape a tenté de sortir des domaines autorisés.",
-      "tab_not_found": "L’onglet attendu ne s’est pas ouvert ou est déjà fermé."
+      "tab_not_found": "L’onglet attendu ne s’est pas ouvert ou est déjà fermé.",
+      "assertion_failed": "La page ne remplit pas la condition attendue."
     },
     "browser": {
       "not_installed": "Installez d’abord le navigateur (Paramètres → Navigateur).",
@@ -327,7 +328,8 @@
       "passed": "Réussie",
       "failed": "Échouée",
       "skipped": "Ignorée"
-    }
+    },
+    "assertionDetail": "Attendu {{expected}} ; trouvé {{actual}}."
   },
   "steps": {
     "fragile": "fragile",
@@ -367,7 +369,16 @@
       "waitUrl": "Attendre que l’adresse contienne « {{text}} »",
       "waitDelay": "Attendre {{seconds}} s",
       "switchTabNew": "Passer à l’onglet qui s’est ouvert",
-      "switchTabPrevious": "Revenir à l’onglet précédent"
+      "switchTabPrevious": "Revenir à l’onglet précédent",
+      "assertVisible": "Vérifier que {{target}} est visible",
+      "assertHidden": "Vérifier que {{target}} n’est pas visible",
+      "assertTextContains": "Vérifier que {{target}} contient {{text}}",
+      "assertTextEquals": "Vérifier que {{target}} affiche {{text}}",
+      "assertValue": "Vérifier que {{target}} a la valeur {{text}}",
+      "assertCountAtLeast": "Vérifier qu’il y a au moins {{count}} de {{target}}",
+      "assertCountEquals": "Vérifier qu’il y a exactement {{count}} de {{target}}",
+      "assertUrl": "Vérifier que l’adresse contient {{text}}",
+      "assertTitle": "Vérifier que le titre de la page contient {{text}}"
     },
     "edit": {
       "moveUp": "Monter l’étape {{index}}",
@@ -432,7 +443,26 @@
       },
       "tab": "Onglet",
       "tabNew": "L’onglet qui s’est ouvert",
-      "tabPrevious": "Retour à l’onglet précédent"
+      "tabPrevious": "Retour à l’onglet précédent",
+      "assertKind": "Type de vérification",
+      "addAssert": "Ajouter une vérification",
+      "assert": {
+        "visible": "L’élément est visible",
+        "hidden": "L’élément n’est pas visible",
+        "text": "Texte de l’élément",
+        "count": "Nombre d’éléments",
+        "url": "L’adresse contient",
+        "title": "Le titre de la page contient"
+      },
+      "titleContains": "Le titre contient",
+      "comparison": "Comparaison",
+      "atLeast": "Au moins",
+      "exactly": "Exactement",
+      "count": "Nombre",
+      "match": "Le texte",
+      "matchContains": "contient",
+      "matchEquals": "est exactement",
+      "expectedText": "Texte attendu"
     },
     "inFrame": "dans un cadre (iframe)",
     "shot": {

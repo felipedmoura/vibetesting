@@ -113,6 +113,8 @@ export function locatorSlots(step: Step): { slot: LocatorSlot; locator: Locator 
       ];
     case StepType.WaitFor:
       return 'target' in step.condition ? [{ slot: 'target', locator: step.condition.target }] : [];
+    case StepType.Assert:
+      return 'target' in step.check ? [{ slot: 'target', locator: step.check.target }] : [];
     case StepType.Navigate:
     case StepType.SwitchTab:
       return [];
@@ -126,6 +128,11 @@ export function withLocator(step: Step, slot: LocatorSlot, locator: Locator): St
   if (step.type === StepType.WaitFor) {
     return 'target' in step.condition
       ? { ...step, condition: { ...step.condition, target: locator } }
+      : step;
+  }
+  if (step.type === StepType.Assert) {
+    return 'target' in step.check
+      ? ({ ...step, check: { ...step.check, target: locator } } as Step)
       : step;
   }
   return 'target' in step ? ({ ...step, target: locator } as Step) : step;
@@ -145,6 +152,34 @@ export function newWaitStep(kind: WaitKind, after: Step | undefined, id: string)
       const locator = after ? locatorSlots(after).at(-1)?.locator : undefined;
       return locator ? { ...base, condition: { kind: 'visible', target: locator } } : undefined;
     }
+  }
+}
+
+export type AssertKind = 'visible' | 'hidden' | 'text' | 'count' | 'url' | 'title';
+
+/** A fresh assertion. Kinds about an element reuse the locator of the step they follow. */
+export function newAssertStep(
+  kind: AssertKind,
+  after: Step | undefined,
+  id: string,
+): Step | undefined {
+  const base = { id, enabled: true, type: StepType.Assert } as const;
+  if (kind === 'url') return { ...base, check: { kind: 'url', contains: '/' } };
+  if (kind === 'title') return { ...base, check: { kind: 'title', contains: 'Title' } };
+  const target = after ? locatorSlots(after).at(-1)?.locator : undefined;
+  if (!target) return undefined;
+  switch (kind) {
+    case 'visible':
+      return { ...base, check: { kind: 'visible', target } };
+    case 'hidden':
+      return { ...base, check: { kind: 'hidden', target } };
+    case 'text':
+      return {
+        ...base,
+        check: { kind: 'text', target, match: 'contains', expected: { kind: 'text', text: '' } },
+      };
+    case 'count':
+      return { ...base, check: { kind: 'count', target, comparison: 'atLeast', n: 1 } };
   }
 }
 

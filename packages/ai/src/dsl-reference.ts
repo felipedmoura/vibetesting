@@ -22,13 +22,14 @@ Step types:
 - upload: { "type": "upload", "target": Locator, "files": 1 to 10 file paths }
 - drag: { "type": "drag", "source": Locator, "target": Locator }
 - waitFor: { "type": "waitFor", "condition": { "kind": "visible"|"hidden", "target": Locator } | { "kind": "url", "contains": string } | { "kind": "delay", "ms": 1..30000 } }
+- assert: { "type": "assert", "check": one of { "kind": "visible"|"hidden", "target": Locator } | { "kind": "text", "target": Locator, "match": "contains"|"equals", "expected": value } | { "kind": "value", "target": Locator, "expected": value } | { "kind": "count", "target": Locator, "comparison": "equals"|"atLeast", "n": 0..1000 } | { "kind": "url"|"title", "contains": string } } ("value" is a { "kind": "text", "text" } or { "kind": "variable", "name" } source; assertions retry until the step times out and never change the page)
 - switchTab: { "type": "switchTab", "to": "new"|"previous" } ("new" follows a click that opened a tab)
 
 Rules:
 - Passwords and other secrets are ALWAYS { "kind": "variable", "name": ... } using one of the listed secret variables; never write a secret as text.
 - Use only the listed variable names. If a needed variable does not exist, add a question to "needsInput".
 - Start with a navigate step unless the page is already open from an earlier step.
-- No assertions exist yet; use waitFor to wait for what proves a step worked.`;
+- End a test with assert steps that prove the expected outcome (a message, a URL, a heading); use waitFor only to wait for something to appear before acting.`;
 
 export const DSL_STEP_TYPES = [
   'navigate',
@@ -42,4 +43,5 @@ export const DSL_STEP_TYPES = [
   'drag',
   'waitFor',
   'switchTab',
+  'assert',
 ] as const;

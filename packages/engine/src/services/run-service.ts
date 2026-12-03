@@ -298,6 +298,7 @@ export class RunService {
       position: result.position,
       status: result.status,
       errorKey: result.errorKey,
+      detail: result.detail ? JSON.stringify(result.detail) : null,
       screenshotPath: result.evidencePath,
       usedFallback: result.usedFallback,
     };
@@ -309,6 +310,7 @@ export class RunService {
         position: step.position,
         status: step.status,
         errorKey: step.errorKey,
+        detail: result.detail,
         hasEvidence: step.screenshotPath !== null,
         usedFallback: step.usedFallback,
       },

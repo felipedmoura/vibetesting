@@ -10,6 +10,7 @@ export const RunErrorKey = {
   VariableMissing: 'errors.run.variable_missing',
   NavigationBlocked: 'errors.run.navigation_blocked',
   TabNotFound: 'errors.run.tab_not_found',
+  AssertionFailed: 'errors.run.assertion_failed',
 } as const;
 
 export type RunErrorKey = (typeof RunErrorKey)[keyof typeof RunErrorKey];

@@ -54,6 +54,7 @@ characters). A disabled step is skipped by the runner.
 | `drag`      | `source`, `target`.                                                                                                                   |
 | `waitFor`   | `condition` (see [Waits](#waits)).                                                                                                    |
 | `switchTab` | `to`: `new` (the tab the previous steps opened) or `previous` (back to the tab before it).                                            |
+| `assert`    | `check` (see [Assertions](#assertions)).                                                                                              |
 
 `switchTab` follows the tabs a run opens: `new` waits for the oldest page opened and not yet used
 (`errors.run.tab_not_found` if none opens in time), `previous` goes back to the tab that opened the
@@ -61,6 +62,25 @@ current one, even when the current one closed itself. Every other step acts on t
 
 Navigation obeys the environment allowlist: a step that leaves the allowed domains fails with
 `errors.run.navigation_blocked`.
+
+### Assertions
+
+An `assert` step verifies the page and never changes it. It retries until the step timeout, so slow
+rendering does not fail it, and reports the last value seen.
+
+| `check.kind` | Fields                                                                     |
+| ------------ | -------------------------------------------------------------------------- |
+| `visible`    | `target`.                                                                  |
+| `hidden`     | `target`: absent or not visible.                                           |
+| `text`       | `target`, `match` (`contains` or `equals`), `expected` (text or variable). |
+| `value`      | `target` (an input), `expected` (text or variable).                        |
+| `count`      | `target`, `comparison` (`equals` or `atLeast`), `n` (0 to 1000).           |
+| `url`        | `contains`.                                                                |
+| `title`      | `contains`.                                                                |
+
+A failed assertion has the key `errors.run.assertion_failed` and a `detail` with `expected` and
+`actual`. When the expected text is a variable, the detail shows `$NAME` and masks the value, so a
+secret never reaches the run history.
 
 ### Waits
 

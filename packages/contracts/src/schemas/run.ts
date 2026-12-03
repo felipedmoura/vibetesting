@@ -16,12 +16,19 @@ export type ListRunsData = z.infer<typeof listRunsDataSchema>;
 export type StartRunData = z.infer<typeof startRunDataSchema>;
 export type RunEvidenceData = z.infer<typeof runEvidenceDataSchema>;
 
+export interface RunStepDetailResource {
+  expected: string;
+  actual: string;
+}
+
 export interface RunStepResource {
   stepId: string;
   position: number;
   status: RunStepStatus;
   /** Translation key (`errors.run.*`) when the step failed. */
   errorKey: string | null;
+  /** What an assertion expected and what it found; null for other failures. */
+  detail: RunStepDetailResource | null;
   /** A failure screenshot can be fetched with `runs.evidence`. */
   hasEvidence: boolean;
   /** The preferred locator did not match; a fallback did. The workflow may need a refresh. */

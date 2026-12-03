@@ -18,6 +18,7 @@ export function toRunStepResource(step: WorkflowRunStep): RunStepResource {
     position: step.position,
     status: step.status,
     errorKey: step.errorKey,
+    detail: step.detail ? (JSON.parse(step.detail) as { expected: string; actual: string }) : null,
     hasEvidence: step.screenshotPath !== null,
     usedFallback: step.usedFallback,
   };

@@ -38,6 +38,7 @@ describe('stepSchema', () => {
       { id: uuid(18), type: 'drag', source: button, target: button },
       { id: uuid(19), type: 'waitFor', condition: { kind: 'delay', ms: 500 } },
       { id: uuid(20), type: 'switchTab', to: 'new' },
+      { id: uuid(21), type: 'assert', check: { kind: 'url', contains: '/done' } },
     ];
     expect(steps.map((step) => stepSchema.parse(step).type).sort()).toEqual(
       Object.values(StepType).sort(),
@@ -153,6 +154,23 @@ describe('frames and tabs', () => {
 
   it('accepts switchTab to the new or the previous tab only', () => {
     expect(stepSchema.safeParse({ id: uuid(6), type: 'switchTab', to: 'new' }).success).toBe(true);
+    const target = { strategy: 'text', value: 'Done' };
+    const assertion = (check: unknown) =>
+      stepSchema.safeParse({ id: uuid(7), type: 'assert', check }).success;
+    expect(assertion({ kind: 'visible', target })).toBe(true);
+    expect(
+      assertion({
+        kind: 'text',
+        target,
+        match: 'equals',
+        expected: { kind: 'variable', name: 'NAME' },
+      }),
+    ).toBe(true);
+    expect(assertion({ kind: 'count', target, comparison: 'atLeast', n: 2 })).toBe(true);
+    expect(assertion({ kind: 'count', target, comparison: 'atLeast', n: -1 })).toBe(false);
+    expect(assertion({ kind: 'url', contains: '' })).toBe(false);
+    expect(assertion({ kind: 'title', contains: 'Home', extra: 1 })).toBe(false);
+    expect(assertion({ kind: 'script', code: 'x' })).toBe(false);
     expect(stepSchema.safeParse({ id: uuid(6), type: 'switchTab', to: 'previous' }).success).toBe(
       true,
     );

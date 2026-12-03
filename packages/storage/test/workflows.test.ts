@@ -124,6 +124,7 @@ describe('workflow storage', () => {
       position: 0,
       status: RunStepStatus.Passed,
       errorKey: null,
+      detail: null,
       screenshotPath: null,
       usedFallback: false,
     });
@@ -133,6 +134,7 @@ describe('workflow storage', () => {
       position: 1,
       status: RunStepStatus.Failed,
       errorKey: 'errors.run.locator_not_found',
+      detail: null,
       screenshotPath: 'screenshots/run/step-2.png',
       usedFallback: true,
     });
@@ -175,6 +177,7 @@ describe('workflow storage', () => {
       position: 0,
       status: RunStepStatus.Passed,
       errorKey: null,
+      detail: null,
       screenshotPath: null,
       usedFallback: false,
     });

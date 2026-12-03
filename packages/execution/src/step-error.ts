@@ -5,6 +5,8 @@ export class StepError extends Error {
   constructor(
     readonly key: RunErrorKey,
     message: string,
+    /** What an assertion expected and found; shown in the run history. */
+    readonly detail?: { expected: string; actual: string },
   ) {
     super(message);
     this.name = 'StepError';

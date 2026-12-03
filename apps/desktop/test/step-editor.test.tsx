@@ -55,3 +55,62 @@ describe('step editor', () => {
     expect(screen.getByLabelText('Drag to reorder step 1')).toBeTruthy();
   });
 });
+
+describe('assertions in the step editor', () => {
+  it('adds a check that reuses the locator of the step it follows and edits its expected text', () => {
+    const onChange = vi.fn();
+    render(<StepEditor steps={[click]} variables={[]} onChange={onChange} />);
+
+    fireEvent.change(screen.getByLabelText('Kind of check'), { target: { value: 'text' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add check' }));
+
+    const [, added] = onChange.mock.calls[0]?.[0] as Step[];
+    expect(added).toMatchObject({
+      type: 'assert',
+      check: { kind: 'text', match: 'contains', target: { value: 'form > button' } },
+    });
+  });
+
+  it('offers only address and title checks after a step without an element', () => {
+    const navigate = { id: 'n1', type: StepType.Navigate, enabled: true, url: '/' } as Step;
+    render(<StepEditor steps={[navigate]} variables={[]} onChange={() => undefined} />);
+    const options = Array.from(
+      (screen.getByLabelText('Kind of check') as HTMLSelectElement).options,
+    ).map(({ value }) => value);
+    expect(options).toEqual(['url', 'title']);
+  });
+
+  it('shows the expected and found values of a failed check', async () => {
+    const { StepList } = await import('../src/components/StepList.tsx');
+    const assertion = {
+      id: 'a1',
+      type: StepType.Assert,
+      enabled: true,
+      check: { kind: 'url', contains: '/done' },
+    } as Step;
+    render(
+      <StepList
+        steps={[assertion]}
+        results={
+          new Map([
+            [
+              'a1',
+              {
+                stepId: 'a1',
+                position: 0,
+                status: 'failed',
+                errorKey: 'errors.run.assertion_failed',
+                detail: { expected: 'URL contains /done', actual: 'http://x/' },
+                hasEvidence: false,
+                usedFallback: false,
+              },
+            ],
+          ]) as never
+        }
+      />,
+    );
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Expected URL contains /done; found http://x/.',
+    );
+  });
+});

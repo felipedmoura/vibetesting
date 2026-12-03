@@ -73,6 +73,8 @@ export interface WorkflowRunStep {
   position: number;
   status: RunStepStatus;
   errorKey: string | null;
+  /** JSON `{ expected, actual }` of a failed assertion. */
+  detail: string | null;
   screenshotPath: string | null;
   /** The preferred locator no longer matched and a fallback was used. */
   usedFallback: boolean;

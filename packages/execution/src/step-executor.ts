@@ -2,6 +2,7 @@ import type { Page } from 'playwright-core';
 import { RunErrorKey } from '@vibetesting/contracts';
 import { StepType, type Step } from '@vibetesting/workflow-schema';
 import type { TabTracker } from './tab-tracker.ts';
+import { runAssertion } from './assertion.ts';
 import { resolveLocator, scopeOf, toPlaywrightLocator } from './locator-resolver.ts';
 import { StepError, toStepError } from './step-error.ts';
 
@@ -111,6 +112,10 @@ export async function executeStep(step: Step, context: StepContext): Promise<Ste
       case StepType.SwitchTab:
         if (!context.tabs) throw new StepError(RunErrorKey.TabNotFound, 'Tabs are not tracked');
         await context.tabs.switchTo(step.to, timeoutMs);
+        break;
+
+      case StepType.Assert:
+        await runAssertion(step.check, context);
         break;
 
       case StepType.WaitFor: {

@@ -10,6 +10,8 @@ export interface StepResult {
   position: number;
   status: RunStepStatus;
   errorKey: RunErrorKey | null;
+  /** Expected and actual value of a failed assertion. */
+  detail: { expected: string; actual: string } | null;
   /** Path returned by `RunHooks.onStepFailed`, e.g. a screenshot. */
   evidencePath: string | null;
   usedFallback: boolean;
@@ -80,6 +82,7 @@ export async function runWorkflow(
       position,
       status: RunStepStatus.Skipped,
       errorKey: null,
+      detail: null,
       evidencePath: null,
       usedFallback: false,
       durationMs: 0,
@@ -103,6 +106,7 @@ export async function runWorkflow(
         position,
         status: RunStepStatus.Passed,
         errorKey: null,
+        detail: null,
         evidencePath: null,
         usedFallback,
         durationMs: Date.now() - startedAt,
@@ -122,11 +126,13 @@ export async function runWorkflow(
         .onStepFailed?.(step, position, tabs.active)
         .catch(() => null);
       stopped = RunStatus.Failed;
+      const failure = toStepError(error);
       record({
         stepId: step.id,
         position,
         status: RunStepStatus.Failed,
-        errorKey: toStepError(error).key,
+        errorKey: failure.key,
+        detail: failure.detail ?? null,
         evidencePath: evidencePath ?? null,
         usedFallback: false,
         durationMs: Date.now() - startedAt,

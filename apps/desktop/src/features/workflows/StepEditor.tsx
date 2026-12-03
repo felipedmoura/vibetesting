@@ -8,12 +8,14 @@ import {
   locatorSlots,
   moveStep,
   moveStepTo,
+  newAssertStep,
   newWaitStep,
   preferCandidate,
   applyVariable,
   removeStep,
   replaceStep,
   withLocator,
+  type AssertKind,
   type WaitKind,
 } from '../../lib/step-editing.ts';
 import {
@@ -247,6 +249,10 @@ export function StepEditor({
               />
             ) : null}
             <AddWait after={step} onAdd={(wait) => onChange(insertStepAfter(steps, index, wait))} />
+            <AddAssert
+              after={step}
+              onAdd={(check) => onChange(insertStepAfter(steps, index, check))}
+            />
           </div>
         </li>
       ))}
@@ -292,6 +298,46 @@ function AddWait({ after, onAdd }: { after: Step; onAdd: (step: Step) => void })
         }}
       >
         {t('steps.edit.addWait')}
+      </button>
+    </div>
+  );
+}
+
+function AddAssert({ after, onAdd }: { after: Step; onAdd: (step: Step) => void }) {
+  const { t } = useTranslation();
+  const [kind, setKind] = useState<AssertKind>('url');
+  const hasTarget = locatorSlots(after).length > 0;
+  const kinds: AssertKind[] = hasTarget
+    ? ['visible', 'hidden', 'text', 'count', 'url', 'title']
+    : ['url', 'title'];
+
+  return (
+    <div className="row step-add-wait">
+      <select
+        className="input"
+        value={kinds.includes(kind) ? kind : 'url'}
+        aria-label={t('steps.edit.assertKind')}
+        onChange={(event) => setKind(event.target.value as AssertKind)}
+      >
+        {kinds.map((option) => (
+          <option key={option} value={option}>
+            {t(`steps.edit.assert.${option}`)}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        className="button button-small"
+        onClick={() => {
+          const assertion = newAssertStep(
+            kinds.includes(kind) ? kind : 'url',
+            after,
+            crypto.randomUUID(),
+          );
+          if (assertion) onAdd(assertion);
+        }}
+      >
+        {t('steps.edit.addAssert')}
       </button>
     </div>
   );
@@ -454,6 +500,10 @@ function StepParams({ step, variables, onChange }: StepParamsProps) {
         </Field>
       ) : null}
 
+      {step.type === StepType.Assert ? (
+        <AssertParams step={step} variables={variables} onChange={onChange} />
+      ) : null}
+
       {step.type === StepType.WaitFor && step.condition.kind === 'url' ? (
         <TextParam
           label={t('steps.edit.urlContains')}
@@ -509,6 +559,144 @@ function TextParam({
       )}
     </Field>
   );
+}
+
+/** Edits what an assertion expects: text, a variable, a count or a fragment of the URL/title. */
+function AssertParams({
+  step,
+  variables,
+  onChange,
+}: StepParamsProps & { step: Extract<Step, { type: 'assert' }> }) {
+  const { t } = useTranslation();
+  const { check } = step;
+  const set = (next: typeof check) => onChange({ ...step, check: next });
+
+  if (check.kind === 'url' || check.kind === 'title') {
+    return (
+      <TextParam
+        label={t(check.kind === 'url' ? 'steps.edit.urlContains' : 'steps.edit.titleContains')}
+        value={check.contains}
+        onChange={(contains) => set({ ...check, contains })}
+      />
+    );
+  }
+  if (check.kind === 'count') {
+    return (
+      <div className="row">
+        <Field label={t('steps.edit.comparison')}>
+          {({ id }) => (
+            <select
+              id={id}
+              className="input"
+              value={check.comparison}
+              onChange={(event) =>
+                set({ ...check, comparison: event.target.value as typeof check.comparison })
+              }
+            >
+              <option value="atLeast">{t('steps.edit.atLeast')}</option>
+              <option value="equals">{t('steps.edit.exactly')}</option>
+            </select>
+          )}
+        </Field>
+        <Field label={t('steps.edit.count')}>
+          {({ id }) => (
+            <input
+              id={id}
+              className="input"
+              type="number"
+              min={0}
+              max={1000}
+              value={check.n}
+              onChange={(event) =>
+                set({
+                  ...check,
+                  n: Math.min(1000, Math.max(0, Math.round(Number(event.target.value)))),
+                })
+              }
+            />
+          )}
+        </Field>
+      </div>
+    );
+  }
+  if (check.kind === 'text' || check.kind === 'value') {
+    const { expected } = check;
+    const known =
+      expected.kind === 'variable' && variables.some(({ name }) => name === expected.name);
+    return (
+      <div className="stack">
+        {check.kind === 'text' ? (
+          <Field label={t('steps.edit.match')}>
+            {({ id }) => (
+              <select
+                id={id}
+                className="input"
+                value={check.match}
+                onChange={(event) =>
+                  set({ ...check, match: event.target.value as typeof check.match })
+                }
+              >
+                <option value="contains">{t('steps.edit.matchContains')}</option>
+                <option value="equals">{t('steps.edit.matchEquals')}</option>
+              </select>
+            )}
+          </Field>
+        ) : null}
+        <Field label={t('steps.edit.valueKind')}>
+          {({ id }) => (
+            <select
+              id={id}
+              className="input"
+              value={expected.kind}
+              onChange={(event) =>
+                set({
+                  ...check,
+                  expected:
+                    event.target.value === 'variable'
+                      ? { kind: 'variable', name: variables[0]?.name ?? 'VALUE' }
+                      : { kind: 'text', text: '' },
+                })
+              }
+            >
+              <option value="text">{t('steps.edit.valueText')}</option>
+              <option value="variable">{t('steps.edit.valueVariable')}</option>
+            </select>
+          )}
+        </Field>
+        {expected.kind === 'text' ? (
+          <TextParam
+            label={t('steps.edit.expectedText')}
+            value={expected.text}
+            onChange={(text) => set({ ...check, expected: { kind: 'text', text } })}
+          />
+        ) : (
+          <Field
+            label={t('steps.edit.variable')}
+            hint={known ? undefined : t('steps.edit.variableMissing', { name: expected.name })}
+          >
+            {({ id }) => (
+              <select
+                id={id}
+                className="input"
+                value={expected.name}
+                onChange={(event) =>
+                  set({ ...check, expected: { kind: 'variable', name: event.target.value } })
+                }
+              >
+                {known ? null : <option value={expected.name}>{expected.name}</option>}
+                {variables.map(({ name }) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        )}
+      </div>
+    );
+  }
+  return null;
 }
 
 /** Literal text or a variable (secrets are only reachable as variables). */

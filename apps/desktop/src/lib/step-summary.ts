@@ -1,9 +1,11 @@
 import {
   StepType,
+  type AssertCheck,
   isFragileLocator,
   type Locator,
   type LocatorCandidate,
   type Step,
+  type ValueSource,
 } from '@vibetesting/workflow-schema';
 
 /** The subset of i18next's `t` the summaries need (keeps this module easy to test). */
@@ -30,6 +32,45 @@ export function describeLocator(t: Translate, locator: LocatorCandidate): string
       return t('steps.locator.testId', { value: shorten(locator.value) });
     case 'css':
       return t('steps.locator.css', { value: shorten(locator.value) });
+  }
+}
+
+/** Text to show for an expected value: the text itself or `$NAME` for a variable. */
+function describeExpected(source: ValueSource): string {
+  return source.kind === 'variable' ? `$${source.name}` : `“${shorten(source.text)}”`;
+}
+
+/** One-line description of what an assertion verifies. */
+function describeAssertion(t: Translate, check: AssertCheck): string {
+  const where = (locator: Locator) => describeLocator(t, locator);
+  switch (check.kind) {
+    case 'visible':
+      return t('steps.summary.assertVisible', { target: where(check.target) });
+    case 'hidden':
+      return t('steps.summary.assertHidden', { target: where(check.target) });
+    case 'text':
+      return t(
+        check.match === 'equals'
+          ? 'steps.summary.assertTextEquals'
+          : 'steps.summary.assertTextContains',
+        { target: where(check.target), text: describeExpected(check.expected) },
+      );
+    case 'value':
+      return t('steps.summary.assertValue', {
+        target: where(check.target),
+        text: describeExpected(check.expected),
+      });
+    case 'count':
+      return t(
+        check.comparison === 'equals'
+          ? 'steps.summary.assertCountEquals'
+          : 'steps.summary.assertCountAtLeast',
+        { target: where(check.target), count: check.n },
+      );
+    case 'url':
+      return t('steps.summary.assertUrl', { text: shorten(check.contains) });
+    case 'title':
+      return t('steps.summary.assertTitle', { text: shorten(check.contains) });
   }
 }
 
@@ -80,6 +121,8 @@ export function describeStep(t: Translate, step: Step): string {
       return t(
         step.to === 'new' ? 'steps.summary.switchTabNew' : 'steps.summary.switchTabPrevious',
       );
+    case StepType.Assert:
+      return describeAssertion(t, step.check);
     case StepType.WaitFor: {
       const { condition } = step;
       switch (condition.kind) {
@@ -112,6 +155,8 @@ export function locatorsOf(step: Step): Locator[] {
       return [step.source, step.target];
     case StepType.WaitFor:
       return 'target' in step.condition ? [step.condition.target] : [];
+    case StepType.Assert:
+      return 'target' in step.check ? [step.check.target] : [];
     case StepType.Navigate:
     case StepType.SwitchTab:
       return [];

@@ -278,4 +278,121 @@ describe.skipIf(!chromiumInstalled)('workflow runner (real Chromium)', () => {
     expect(outcome.steps.map(({ status }) => status)).toEqual(Array(6).fill(RunStepStatus.Passed));
     expect(page.url()).toContain('/done');
   });
+
+  describe('assertions', () => {
+    const run = (check: unknown, extra: unknown[] = []) =>
+      runWorkflow(
+        workflow([{ type: 'navigate', url: '/' }, ...extra, { type: 'assert', check }]),
+        context({ timeoutMs: 500 }),
+      );
+    const last = (outcome: Awaited<ReturnType<typeof run>>) => outcome.steps.at(-1);
+
+    it('passes every kind of check against the page', async () => {
+      const heading = { strategy: 'role', value: 'heading', name: 'Welcome', fallbacks: [] };
+      for (const check of [
+        { kind: 'visible', target: heading },
+        { kind: 'hidden', target: { strategy: 'text', value: 'Nowhere', fallbacks: [] } },
+        {
+          kind: 'text',
+          target: heading,
+          match: 'equals',
+          expected: { kind: 'text', text: 'Welcome' },
+        },
+        {
+          kind: 'text',
+          target: heading,
+          match: 'contains',
+          expected: { kind: 'text', text: 'elco' },
+        },
+        { kind: 'count', target: role('button', 'Delete'), comparison: 'equals', n: 2 },
+        { kind: 'count', target: role('button', 'Delete'), comparison: 'atLeast', n: 1 },
+        { kind: 'url', contains: '127.0.0.1' },
+        { kind: 'title', contains: 'Fixture' },
+      ]) {
+        const outcome = await run(check);
+        expect(last(outcome)?.status, JSON.stringify(check)).toBe(RunStepStatus.Passed);
+      }
+    });
+
+    it('checks a field value, with the expected text coming from a variable', async () => {
+      const email = { strategy: 'label', value: 'Email', fallbacks: [] };
+      const outcome = await run(
+        { kind: 'value', target: email, expected: { kind: 'variable', name: 'PASSWORD' } },
+        [{ type: 'fill', target: email, value: { kind: 'variable', name: 'PASSWORD' } }],
+      );
+      expect(last(outcome)?.status).toBe(RunStepStatus.Passed);
+    });
+
+    it('waits for the page to change before deciding', async () => {
+      const outcome = await runWorkflow(
+        workflow([
+          { type: 'navigate', url: '/' },
+          { type: 'click', target: role('button', 'Slow') },
+          { type: 'assert', check: { kind: 'title', contains: 'clicked' } },
+        ]),
+        context(),
+      );
+      expect(outcome.status).toBe(RunStatus.Passed);
+    });
+
+    it('fails with what was expected and what was found', async () => {
+      const heading = { strategy: 'role', value: 'heading', name: 'Welcome', fallbacks: [] };
+      const outcome = await run({
+        kind: 'text',
+        target: heading,
+        match: 'equals',
+        expected: { kind: 'text', text: 'Goodbye' },
+      });
+      expect(outcome.status).toBe(RunStatus.Failed);
+      expect(last(outcome)).toMatchObject({
+        status: RunStepStatus.Failed,
+        errorKey: RunErrorKey.AssertionFailed,
+        detail: { expected: 'equals "Goodbye"', actual: '"Welcome"' },
+      });
+    });
+
+    it('reports missing elements and counts without guessing', async () => {
+      const missing = { strategy: 'text', value: 'Nowhere', fallbacks: [] };
+      expect(last(await run({ kind: 'visible', target: missing }))?.detail).toEqual({
+        expected: 'visible',
+        actual: 'not visible or missing',
+      });
+      expect(
+        last(
+          await run({
+            kind: 'count',
+            target: role('button', 'Delete'),
+            comparison: 'equals',
+            n: 3,
+          }),
+        )?.detail,
+      ).toEqual({ expected: 'exactly 3', actual: '2' });
+    });
+
+    it('never writes a variable value into the failure detail', async () => {
+      const email = { strategy: 'label', value: 'Email', fallbacks: [] };
+      const outcome = await run(
+        {
+          kind: 'text',
+          target: role('heading', 'Welcome'),
+          match: 'contains',
+          expected: { kind: 'variable', name: 'PASSWORD' },
+        },
+        [{ type: 'fill', target: email, value: { kind: 'text', text: 'x' } }],
+      );
+      const detail = JSON.stringify(last(outcome)?.detail);
+      expect(detail).toContain('$PASSWORD');
+      expect(detail).not.toContain('hunter2');
+    });
+
+    it('fails with a missing-variable error when the expected variable is unset', async () => {
+      const outcome = await run({
+        kind: 'text',
+        target: role('heading', 'Welcome'),
+        match: 'contains',
+        expected: { kind: 'variable', name: 'NOPE' },
+      });
+      expect(last(outcome)?.errorKey).toBe(RunErrorKey.VariableMissing);
+    });
+  });
 });

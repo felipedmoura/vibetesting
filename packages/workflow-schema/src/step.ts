@@ -14,6 +14,7 @@ export const StepType = {
   Drag: 'drag',
   WaitFor: 'waitFor',
   SwitchTab: 'switchTab',
+  Assert: 'assert',
 } as const;
 
 export type StepType = (typeof StepType)[keyof typeof StepType];
@@ -59,6 +60,35 @@ const waitConditionSchema = z.discriminatedUnion('kind', [
   }),
   z.strictObject({ kind: z.literal('delay'), ms: z.number().int().min(1).max(30_000) }),
 ]);
+
+/** What an `assert` step verifies. Assertions retry until the step timeout and never act on the page. */
+export const assertCheckSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('visible'), target: locatorSchema }),
+  z.strictObject({ kind: z.literal('hidden'), target: locatorSchema }),
+  z.strictObject({
+    kind: z.literal('text'),
+    target: locatorSchema,
+    match: z.enum(['contains', 'equals']),
+    expected: valueSourceSchema,
+  }),
+  z.strictObject({ kind: z.literal('value'), target: locatorSchema, expected: valueSourceSchema }),
+  z.strictObject({
+    kind: z.literal('count'),
+    target: locatorSchema,
+    comparison: z.enum(['equals', 'atLeast']),
+    n: z.number().int().min(0).max(1000),
+  }),
+  z.strictObject({
+    kind: z.literal('url'),
+    contains: z.string(Key.Required).min(1, Key.Required).max(2000, Key.TooLong),
+  }),
+  z.strictObject({
+    kind: z.literal('title'),
+    contains: z.string(Key.Required).min(1, Key.Required).max(500, Key.TooLong),
+  }),
+]);
+
+export type AssertCheck = z.infer<typeof assertCheckSchema>;
 
 /** Which tab a `switchTab` step moves to. */
 export const TabTarget = { New: 'new', Previous: 'previous' } as const;
@@ -129,6 +159,7 @@ export const stepSchema = z.discriminatedUnion('type', [
     /** `new`: the tab opened by the previous steps; `previous`: back to the tab before it. */
     to: z.enum([TabTarget.New, TabTarget.Previous]),
   }),
+  z.strictObject({ ...stepBase, type: z.literal(StepType.Assert), check: assertCheckSchema }),
 ]);
 
 export type Step = z.infer<typeof stepSchema>;

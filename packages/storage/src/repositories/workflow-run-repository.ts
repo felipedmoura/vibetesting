@@ -17,6 +17,7 @@ interface RunStepRow extends Record<string, unknown> {
   position: number;
   status: string;
   error_key: string | null;
+  detail: string | null;
   screenshot_path: string | null;
   used_fallback: number;
 }
@@ -39,6 +40,7 @@ function toRunStep(row: RunStepRow): WorkflowRunStep {
     position: row.position,
     status: row.status as RunStepStatus,
     errorKey: row.error_key,
+    detail: row.detail,
     screenshotPath: row.screenshot_path,
     usedFallback: row.used_fallback === 1,
   };
@@ -83,8 +85,8 @@ export class WorkflowRunRepository {
 
   insertStep(step: WorkflowRunStep): void {
     this.database.run(
-      `INSERT INTO workflow_run_steps (run_id, step_id, position, status, error_key, screenshot_path, used_fallback)
-       VALUES (:runId, :stepId, :position, :status, :errorKey, :screenshotPath, :usedFallback)`,
+      `INSERT INTO workflow_run_steps (run_id, step_id, position, status, error_key, detail, screenshot_path, used_fallback)
+       VALUES (:runId, :stepId, :position, :status, :errorKey, :detail, :screenshotPath, :usedFallback)`,
       { ...step, usedFallback: step.usedFallback ? 1 : 0 },
     );
   }

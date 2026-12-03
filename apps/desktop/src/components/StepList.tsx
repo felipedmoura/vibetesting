@@ -80,6 +80,12 @@ export function StepList({ steps, results, onShowEvidence, pageFields, shots }: 
               {result?.status === RunStepStatus.Failed && result.errorKey ? (
                 <span className="step-error" role="alert">
                   {t(result.errorKey, { defaultValue: t('errors.run.step_failed') })}
+                  {result.detail
+                    ? ` ${t('runs.assertionDetail', {
+                        expected: result.detail.expected,
+                        actual: result.detail.actual,
+                      })}`
+                    : ''}
                 </span>
               ) : null}
               {result?.status === RunStepStatus.Passed && result.usedFallback ? (

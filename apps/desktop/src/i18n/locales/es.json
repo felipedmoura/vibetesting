@@ -67,7 +67,8 @@
       "step_failed": "El paso falló.",
       "variable_missing": "Una variable usada en este paso no tiene valor.",
       "navigation_blocked": "El paso intentó salir de los dominios permitidos.",
-      "tab_not_found": "La pestaña esperada no se abrió o ya está cerrada."
+      "tab_not_found": "La pestaña esperada no se abrió o ya está cerrada.",
+      "assertion_failed": "La página no cumplió la condición esperada."
     },
     "browser": {
       "not_installed": "Instala primero el navegador (Ajustes → Navegador).",
@@ -323,7 +324,8 @@
       "passed": "Superado",
       "failed": "Fallido",
       "skipped": "Omitido"
-    }
+    },
+    "assertionDetail": "Esperado {{expected}}; encontrado {{actual}}."
   },
   "steps": {
     "fragile": "frágil",
@@ -361,7 +363,16 @@
       "waitUrl": "Esperar a que la dirección contenga «{{text}}»",
       "waitDelay": "Esperar {{seconds}} s",
       "switchTabNew": "Cambiar a la pestaña que se abrió",
-      "switchTabPrevious": "Volver a la pestaña anterior"
+      "switchTabPrevious": "Volver a la pestaña anterior",
+      "assertVisible": "Comprobar que {{target}} es visible",
+      "assertHidden": "Comprobar que {{target}} no es visible",
+      "assertTextContains": "Comprobar que {{target}} contiene {{text}}",
+      "assertTextEquals": "Comprobar que {{target}} muestra {{text}}",
+      "assertValue": "Comprobar que {{target}} tiene el valor {{text}}",
+      "assertCountAtLeast": "Comprobar que hay al menos {{count}} de {{target}}",
+      "assertCountEquals": "Comprobar que hay exactamente {{count}} de {{target}}",
+      "assertUrl": "Comprobar que la dirección contiene {{text}}",
+      "assertTitle": "Comprobar que el título de la página contiene {{text}}"
     },
     "edit": {
       "moveUp": "Subir el paso {{index}}",
@@ -426,7 +437,26 @@
       },
       "tab": "Pestaña",
       "tabNew": "La pestaña que se abrió",
-      "tabPrevious": "Volver a la pestaña anterior"
+      "tabPrevious": "Volver a la pestaña anterior",
+      "assertKind": "Tipo de comprobación",
+      "addAssert": "Añadir comprobación",
+      "assert": {
+        "visible": "El elemento es visible",
+        "hidden": "El elemento no es visible",
+        "text": "Texto del elemento",
+        "count": "Número de elementos",
+        "url": "La dirección contiene",
+        "title": "El título de la página contiene"
+      },
+      "titleContains": "El título contiene",
+      "comparison": "Comparación",
+      "atLeast": "Al menos",
+      "exactly": "Exactamente",
+      "count": "Número",
+      "match": "El texto",
+      "matchContains": "contiene",
+      "matchEquals": "es exactamente",
+      "expectedText": "Texto esperado"
     },
     "inFrame": "en un marco (iframe)",
     "shot": {

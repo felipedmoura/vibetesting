@@ -158,6 +158,14 @@ const migrations: readonly Migration[] = [
       );
     `,
   },
+  {
+    version: 6,
+    name: 'run_step_detail',
+    sql: `
+      -- JSON { expected, actual } of a failed assertion. Never contains secret values.
+      ALTER TABLE workflow_run_steps ADD COLUMN detail TEXT;
+    `,
+  },
 ];
 
 export const schemaVersion = migrations.at(-1)?.version ?? 0;
