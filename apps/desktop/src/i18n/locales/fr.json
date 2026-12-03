@@ -14,7 +14,9 @@
     "reports": "Rapports",
     "settings": "Paramètres",
     "phase": "P{{phase}}",
-    "comingSoon": "Arrive à la phase {{phase}} du développement"
+    "comingSoon": "Arrive à la phase {{phase}} du développement",
+    "collapse": "Réduire le menu",
+    "expand": "Développer le menu"
   },
   "common": {
     "cancel": "Annuler",
@@ -23,7 +25,18 @@
     "delete": "Supprimer",
     "edit": "Modifier",
     "loading": "Chargement…",
-    "optional": "facultatif"
+    "optional": "facultatif",
+    "moreInfo": "Plus d’informations",
+    "moreInfoAbout": "Plus d’informations sur {{name}}",
+    "search": "Rechercher",
+    "clearSearch": "Effacer la recherche",
+    "filters": "Filtres",
+    "clearFilters": "Effacer les filtres",
+    "showArchived": "Afficher les archivés",
+    "archived": "Archivé",
+    "archive": "Archiver",
+    "restore": "Restaurer",
+    "noMatches": "Rien ne correspond à la recherche ou aux filtres."
   },
   "engine": {
     "online": "Moteur actif",
@@ -138,7 +151,8 @@
     "useVariable": "Utiliser {{name}}",
     "useAllVariables": "Tout utiliser",
     "missingTitle": "Variables à créer",
-    "missingHint": "Ces étapes utilisent des variables que l’environnement n’a pas encore. L’exécution échoue tant qu’elles n’existent pas. Les mots de passe sont conservés dans le trousseau du système."
+    "missingHint": "Ces étapes utilisent des variables que l’environnement n’a pas encore. L’exécution échoue tant qu’elles n’existent pas. Les mots de passe sont conservés dans le trousseau du système.",
+    "startTip": "Ouvre le navigateur géré : ce que vous cliquez et saisissez devient les étapes d’un nouvel enregistrement."
   },
   "browser": {
     "status": {
@@ -193,7 +207,8 @@
     "deleteBody": "« {{name}} » ainsi que tous ses environnements et variables seront définitivement supprimés. Les secrets enregistrés sont retirés du trousseau du système.",
     "deleteWorkflows_one": "{{count}} enregistrement sera aussi supprimé.",
     "deleteWorkflows_other": "{{count}} enregistrements seront aussi supprimés.",
-    "deleteWorkflows_many": "{{count}} enregistrements seront aussi supprimés."
+    "deleteWorkflows_many": "{{count}} enregistrements seront aussi supprimés.",
+    "search": "Rechercher un projet…"
   },
   "environments": {
     "title": "Environnements",
@@ -227,7 +242,8 @@
     "restrictNavigation": "Autoriser uniquement les adresses ci-dessous",
     "restrictNavigationHint": "Garde le navigateur de test sur votre application : les pages de tout autre hôte sont bloquées, un test ne peut donc pas partir vers des sites inattendus. Désactivez pour autoriser n’importe quelle adresse.",
     "allowedDomainsUnused": "Non utilisé tant que la restriction est désactivée.",
-    "navigationUnrestricted": "La navigation n’est pas restreinte."
+    "navigationUnrestricted": "La navigation n’est pas restreinte.",
+    "search": "Rechercher un environnement…"
   },
   "variables": {
     "title": "Variables",
@@ -308,7 +324,18 @@
     "discardEdits": "Abandonner les modifications",
     "stepIssue": "Étape {{index}} : {{message}}",
     "export": "Exporter le test Playwright",
-    "exportHint": "Un fichier @playwright/test autonome. Les secrets ne sont pas inclus : il les lit dans des variables d’environnement."
+    "exportHint": "Un fichier @playwright/test autonome. Les secrets ne sont pas inclus : il les lit dans des variables d’environnement.",
+    "search": "Rechercher un enregistrement…",
+    "allEnvironments": "Tous les environnements",
+    "buildWithAi": "Créer avec l’IA",
+    "projectTip": "Les enregistrements et les environnements appartiennent à un projet. Choisissez le projet que vous testez.",
+    "environmentTip": "Le site et les réglages sur lesquels l’enregistrement s’exécute (par exemple, préproduction). L’enregistrement et l’exécution utilisent cet environnement.",
+    "tabs": {
+      "steps": "Étapes",
+      "data": "Données de test",
+      "runs": "Exécutions"
+    },
+    "archivedCannotRun": "Archivé : restaurez l’enregistrement pour l’exécuter."
   },
   "runs": {
     "start": "Exécuter",
@@ -631,5 +658,9 @@
     "errors": {
       "ragged": "Chaque ligne doit avoir autant de valeurs que la première ligne a de noms."
     }
+  },
+  "breadcrumbs": {
+    "label": "Vous êtes ici",
+    "home": "Accueil"
   }
 }

@@ -14,7 +14,9 @@
     "reports": "Informes",
     "settings": "Ajustes",
     "phase": "F{{phase}}",
-    "comingSoon": "Llega en la fase {{phase}} del desarrollo"
+    "comingSoon": "Llega en la fase {{phase}} del desarrollo",
+    "collapse": "Contraer menú",
+    "expand": "Expandir menú"
   },
   "common": {
     "cancel": "Cancelar",
@@ -23,7 +25,18 @@
     "delete": "Eliminar",
     "edit": "Editar",
     "loading": "Cargando…",
-    "optional": "opcional"
+    "optional": "opcional",
+    "moreInfo": "Más información",
+    "moreInfoAbout": "Más información sobre {{name}}",
+    "search": "Buscar",
+    "clearSearch": "Borrar búsqueda",
+    "filters": "Filtros",
+    "clearFilters": "Borrar filtros",
+    "showArchived": "Mostrar archivados",
+    "archived": "Archivado",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "noMatches": "Nada coincide con la búsqueda o los filtros."
   },
   "engine": {
     "online": "Motor activo",
@@ -138,7 +151,8 @@
     "useVariable": "Usar {{name}}",
     "useAllVariables": "Usar todas",
     "missingTitle": "Variables por crear",
-    "missingHint": "Estos pasos usan variables que el entorno aún no tiene. La ejecución falla hasta que existan. Las contraseñas se guardan en el llavero del sistema."
+    "missingHint": "Estos pasos usan variables que el entorno aún no tiene. La ejecución falla hasta que existan. Las contraseñas se guardan en el llavero del sistema.",
+    "startTip": "Abre el navegador gestionado: lo que haga clic y escriba allí se convierte en los pasos de una nueva grabación."
   },
   "browser": {
     "status": {
@@ -191,7 +205,8 @@
     "deleteTitle": "¿Eliminar proyecto?",
     "deleteBody": "«{{name}}» y todos sus entornos y variables se eliminarán de forma permanente. Los secretos guardados se borran del llavero del sistema.",
     "deleteWorkflows_one": "También se eliminará {{count}} grabación.",
-    "deleteWorkflows_other": "También se eliminarán {{count}} grabaciones."
+    "deleteWorkflows_other": "También se eliminarán {{count}} grabaciones.",
+    "search": "Buscar proyectos…"
   },
   "environments": {
     "title": "Entornos",
@@ -224,7 +239,8 @@
     "restrictNavigation": "Permitir solo las direcciones de abajo",
     "restrictNavigationHint": "Mantiene el navegador de prueba en tu aplicación: las páginas de cualquier otro host se bloquean, así una prueba no se va a sitios que no esperabas. Desactívalo para permitir cualquier dirección.",
     "allowedDomainsUnused": "No se usa mientras la restricción está desactivada.",
-    "navigationUnrestricted": "La navegación no está restringida."
+    "navigationUnrestricted": "La navegación no está restringida.",
+    "search": "Buscar entornos…"
   },
   "variables": {
     "title": "Variables",
@@ -304,7 +320,18 @@
     "discardEdits": "Descartar cambios",
     "stepIssue": "Paso {{index}}: {{message}}",
     "export": "Exportar prueba de Playwright",
-    "exportHint": "Un archivo @playwright/test independiente. Los secretos no se incluyen: los lee de variables de entorno."
+    "exportHint": "Un archivo @playwright/test independiente. Los secretos no se incluyen: los lee de variables de entorno.",
+    "search": "Buscar grabaciones…",
+    "allEnvironments": "Todos los entornos",
+    "buildWithAi": "Crear con IA",
+    "projectTip": "Las grabaciones y los entornos pertenecen a un proyecto. Elija el proyecto que está probando.",
+    "environmentTip": "El sitio y la configuración contra los que se ejecuta la grabación (por ejemplo, staging). Grabar y ejecutar usan este entorno.",
+    "tabs": {
+      "steps": "Pasos",
+      "data": "Datos de prueba",
+      "runs": "Ejecuciones"
+    },
+    "archivedCannotRun": "Archivada: restaure la grabación para ejecutarla."
   },
   "runs": {
     "start": "Ejecutar",
@@ -624,5 +651,9 @@
     "errors": {
       "ragged": "Cada línea necesita tantos valores como nombres tiene la primera línea."
     }
+  },
+  "breadcrumbs": {
+    "label": "Usted está aquí",
+    "home": "Inicio"
   }
 }

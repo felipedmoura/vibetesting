@@ -15,9 +15,7 @@ function useSectionShortcuts(onNavigate: (section: Section) => void): void {
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
-      const item = navigationItems.find(
-        ({ shortcut, phase }) => phase === null && shortcut === event.key,
-      );
+      const item = navigationItems.find(({ shortcut }) => shortcut === event.key);
       if (item) {
         event.preventDefault();
         onNavigate(item.section);
@@ -44,6 +42,7 @@ function Shell() {
   const { engineRunning, editRequest, clearEditRequest } = useRuntime();
   const [section, setSection] = useState<Section>(Section.Dashboard);
   const [creatingProject, setCreatingProject] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('rail') === 'collapsed');
   const modifier = navigator.platform.toLowerCase().includes('mac') ? '⌘' : 'Ctrl';
 
   // A request to edit an environment opens it on the Projects screen, whatever was shown.
@@ -57,7 +56,7 @@ function Shell() {
   useStoredLocale(engineRunning);
 
   return (
-    <div className="shell">
+    <div className="shell" data-collapsed={collapsed || undefined}>
       <aside className="rail">
         <div className="brand">
           <img src="/logo.svg" alt="" />
@@ -67,25 +66,43 @@ function Shell() {
           </div>
         </div>
         <nav className="nav" aria-label={t('nav.label')}>
-          {navigationItems.map(({ section: item, phase, shortcut }) => (
+          {navigationItems.map(({ section: item, shortcut, icon }) => (
             <button
               key={item}
               type="button"
               className="nav-item"
-              disabled={phase !== null}
               aria-current={current === item ? 'page' : undefined}
-              title={phase !== null ? t('nav.comingSoon', { phase }) : undefined}
+              aria-label={collapsed ? t(`nav.${item}`) : undefined}
+              title={collapsed ? `${t(`nav.${item}`)} (${modifier}+${shortcut})` : undefined}
               onClick={() => navigate(item)}
             >
-              {t(`nav.${item}`)}
-              {phase !== null ? (
-                <span className="phase">{t('nav.phase', { phase })}</span>
-              ) : shortcut ? (
-                <kbd>{`${modifier}+${shortcut}`}</kbd>
-              ) : null}
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path
+                  d={icon}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="nav-label">{t(`nav.${item}`)}</span>
+              <kbd>{`${modifier}+${shortcut}`}</kbd>
             </button>
           ))}
         </nav>
+        <button
+          type="button"
+          className="button button-ghost button-small rail-toggle"
+          aria-label={collapsed ? t('nav.expand') : t('nav.collapse')}
+          title={collapsed ? t('nav.expand') : t('nav.collapse')}
+          onClick={() => {
+            localStorage.setItem('rail', collapsed ? 'expanded' : 'collapsed');
+            setCollapsed(!collapsed);
+          }}
+        >
+          {collapsed ? '»' : '«'}
+        </button>
         <div className="rail-footer">
           <span className="status" data-tone={engineRunning ? 'ok' : 'bad'}>
             {engineRunning ? t('engine.online') : t('engine.offline')}
@@ -118,9 +135,10 @@ function Shell() {
             key={`${creatingProject}:${editRequest?.environmentId ?? ''}`}
             startCreating={creatingProject}
             focusProjectId={editRequest?.projectId}
+            onNavigate={navigate}
           />
         ) : null}
-        {current === Section.Recordings ? <WorkflowsPage /> : null}
+        {current === Section.Recordings ? <WorkflowsPage onNavigate={navigate} /> : null}
         {current === Section.Settings ? <SettingsPage /> : null}
       </main>
     </div>

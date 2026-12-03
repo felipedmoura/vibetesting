@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ArchivableKind,
   EnvironmentKind,
   RpcMethod,
   RunStatus,
@@ -53,7 +54,7 @@ export function WorkflowDetail({
   const [editedSteps, setEditedSteps] = useState<Step[]>();
   const [saveError, setSaveError] = useState<EngineRequestError>();
   const [savingSteps, setSavingSteps] = useState(false);
-  const [editingData, setEditingData] = useState(false);
+  const [tab, setTab] = useState<'steps' | 'data' | 'runs'>('steps');
   const [datasetUsed, setDatasetUsed] = useState(false);
 
   const full = useAsync(
@@ -110,9 +111,28 @@ export function WorkflowDetail({
     }
   }
 
+  /** Starts a run and shows it: the Runs tab is where progress and results are. */
+  function begin(useDataset: boolean) {
+    setTab('runs');
+    void automation.startRun(workflow.id, headless, useDataset);
+  }
+
   function run() {
     setConfirmingProduction(false);
-    void automation.startRun(workflow.id, headless, datasetUsed);
+    begin(datasetUsed);
+  }
+
+  async function setArchived(archived: boolean) {
+    try {
+      await engineRequest(RpcMethod.ArchiveSet, {
+        kind: ArchivableKind.Workflow,
+        id: workflow.id,
+        archived,
+      });
+      onChanged();
+    } catch (caught) {
+      setError(toEngineRequestError(caught));
+    }
   }
 
   async function rename(event: FormEvent) {
@@ -191,7 +211,12 @@ export function WorkflowDetail({
               </button>
             </form>
           ) : (
-            <h2 style={{ fontSize: 24 }}>{workflow.name}</h2>
+            <h2 style={{ fontSize: 24 }}>
+              {workflow.name}
+              {workflow.archivedAt ? (
+                <span className="tag tag-archived">{t('common.archived')}</span>
+              ) : null}
+            </h2>
           )}
           <div className="row">
             <button
@@ -223,6 +248,13 @@ export function WorkflowDetail({
             </button>
             <button
               type="button"
+              className="button button-small"
+              onClick={() => void setArchived(workflow.archivedAt === null)}
+            >
+              {workflow.archivedAt === null ? t('common.archive') : t('common.restore')}
+            </button>
+            <button
+              type="button"
               className="button button-danger button-small"
               onClick={() => setConfirmingDelete(true)}
             >
@@ -242,11 +274,17 @@ export function WorkflowDetail({
             <button
               type="button"
               className="button button-primary"
-              disabled={running || steps.length === 0 || editedSteps !== undefined}
+              disabled={
+                running ||
+                steps.length === 0 ||
+                editedSteps !== undefined ||
+                workflow.archivedAt !== null
+              }
+              title={workflow.archivedAt ? t('workflows.archivedCannotRun') : undefined}
               onClick={() => {
                 setDatasetUsed(false);
                 if (isProduction) setConfirmingProduction(true);
-                else void automation.startRun(workflow.id, headless, false);
+                else begin(false);
               }}
             >
               {t('runs.start')}
@@ -259,7 +297,7 @@ export function WorkflowDetail({
                 onClick={() => {
                   setDatasetUsed(true);
                   if (isProduction) setConfirmingProduction(true);
-                  else void automation.startRun(workflow.id, headless, true);
+                  else begin(true);
                 }}
               >
                 {t('dataset.run', { count: datasetRows })}
@@ -277,7 +315,21 @@ export function WorkflowDetail({
               <span className="faint">{t('runs.otherInProgress')}</span>
             ) : null}
           </div>
-          {editedSteps ? (
+          <div className="tabs" role="tablist" aria-label={workflow.name}>
+            {(['steps', 'data', 'runs'] as const).map((name) => (
+              <button
+                key={name}
+                type="button"
+                role="tab"
+                className="tab"
+                aria-selected={tab === name}
+                onClick={() => setTab(name)}
+              >
+                {t(`workflows.tabs.${name}`)}
+              </button>
+            ))}
+          </div>
+          {tab !== 'steps' ? null : editedSteps ? (
             <div className="stack">
               <StepEditor
                 steps={editedSteps}
@@ -324,7 +376,7 @@ export function WorkflowDetail({
                 </button>
               </div>
             </div>
-          ) : steps.length > 0 && !current ? (
+          ) : steps.length > 0 ? (
             <StepList
               steps={steps}
               {...(shots ? { shots } : {})}
@@ -346,32 +398,26 @@ export function WorkflowDetail({
         </div>
       </section>
 
-      <section className="panel">
-        <div className="panel-head">
-          <h2>{t('dataset.title')}</h2>
-          <button
-            type="button"
-            className="button button-small"
-            aria-expanded={editingData}
-            onClick={() => setEditingData(!editingData)}
-          >
-            {editingData ? t('dataset.hide') : t('dataset.show')}
-          </button>
-        </div>
-        {editingData && dataset.data ? (
-          <div className="panel-body">
-            <DatasetPanel
-              key={`${workflow.id}:${JSON.stringify(dataset.data)}`}
-              workflowId={workflow.id}
-              dataset={dataset.data}
-              disabled={running}
-              onSaved={() => dataset.reload()}
-            />
+      {tab === 'data' ? (
+        <section className="panel">
+          <div className="panel-head">
+            <h2>{t('dataset.title')}</h2>
           </div>
-        ) : null}
-      </section>
+          {dataset.data ? (
+            <div className="panel-body">
+              <DatasetPanel
+                key={`${workflow.id}:${JSON.stringify(dataset.data)}`}
+                workflowId={workflow.id}
+                dataset={dataset.data}
+                disabled={running}
+                onSaved={() => dataset.reload()}
+              />
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
-      {current ? (
+      {tab === 'runs' && current ? (
         <RunView
           run={current}
           steps={steps}
@@ -381,45 +427,47 @@ export function WorkflowDetail({
         />
       ) : null}
 
-      <section className="panel">
-        <div className="panel-head">
-          <h2>{t('runs.history')}</h2>
-        </div>
-        <div className="panel-body stack">
-          <ErrorBanner error={history.error} />
-          {history.data && history.data.length === 0 ? (
-            <p className="faint" style={{ margin: 0 }}>
-              {t('runs.empty')}
-            </p>
-          ) : null}
-          <ul className="run-history">
-            {history.data?.map((summary) => (
-              <li key={summary.id}>
-                <button
-                  type="button"
-                  className="button button-ghost button-small"
-                  aria-current={summary.id === current?.id}
-                  onClick={() =>
-                    void engineRequest(RpcMethod.RunsGet, { id: summary.id }).then(
-                      automation.showRun,
-                      (caught: unknown) => setError(toEngineRequestError(caught)),
-                    )
-                  }
-                >
-                  <span className="status" data-tone={runTones[summary.status]}>
-                    {t(runStatusLabel(summary.status))}
-                  </span>
-                  <span>{formatDateTime(summary.startedAt, i18n.language)}</span>
-                  <span className="faint">{t('runs.version', { version: summary.version })}</span>
-                  {summary.datasetRow === null ? null : (
-                    <span className="faint">{t('runs.row', { row: summary.datasetRow })}</span>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {tab === 'runs' ? (
+        <section className="panel">
+          <div className="panel-head">
+            <h2>{t('runs.history')}</h2>
+          </div>
+          <div className="panel-body stack">
+            <ErrorBanner error={history.error} />
+            {history.data && history.data.length === 0 ? (
+              <p className="faint" style={{ margin: 0 }}>
+                {t('runs.empty')}
+              </p>
+            ) : null}
+            <ul className="run-history">
+              {history.data?.map((summary) => (
+                <li key={summary.id}>
+                  <button
+                    type="button"
+                    className="button button-ghost button-small"
+                    aria-current={summary.id === current?.id}
+                    onClick={() =>
+                      void engineRequest(RpcMethod.RunsGet, { id: summary.id }).then(
+                        automation.showRun,
+                        (caught: unknown) => setError(toEngineRequestError(caught)),
+                      )
+                    }
+                  >
+                    <span className="status" data-tone={runTones[summary.status]}>
+                      {t(runStatusLabel(summary.status))}
+                    </span>
+                    <span>{formatDateTime(summary.startedAt, i18n.language)}</span>
+                    <span className="faint">{t('runs.version', { version: summary.version })}</span>
+                    {summary.datasetRow === null ? null : (
+                      <span className="faint">{t('runs.row', { row: summary.datasetRow })}</span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       <ConfirmDialog
         open={confirmingDelete}

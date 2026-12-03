@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RpcMethod, type ProjectResource } from '@vibetesting/contracts';
+import { ArchivableKind, RpcMethod, type ProjectResource } from '@vibetesting/contracts';
+import { Section } from '../../app/navigation.ts';
+import { FilterMenu } from '../../components/FilterMenu.tsx';
+import { SearchBox } from '../../components/SearchBox.tsx';
+import { matchesQuery } from '../../lib/search.ts';
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
@@ -21,9 +25,15 @@ interface ProjectsPageProps {
   startCreating?: boolean;
   /** Select this project first (e.g. to edit one of its environments). */
   focusProjectId?: string | undefined;
+  /** Used by the breadcrumbs to go back to another section. */
+  onNavigate?: (section: Section) => void;
 }
 
-export function ProjectsPage({ startCreating = false, focusProjectId }: ProjectsPageProps) {
+export function ProjectsPage({
+  startCreating = false,
+  focusProjectId,
+  onNavigate,
+}: ProjectsPageProps) {
   const { t, i18n } = useTranslation();
   const projects = useAsync(() => engineRequest(RpcMethod.ProjectsList), []);
   const [selectedId, setSelectedId] = useState<string | undefined>(focusProjectId);
@@ -31,10 +41,30 @@ export function ProjectsPage({ startCreating = false, focusProjectId }: Projects
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState<EngineRequestError>();
   const [workflowCount, setWorkflowCount] = useState(0);
+  const [query, setQuery] = useState('');
+  const [showArchived, setShowArchived] = useState(false);
 
-  const list = projects.data ?? [];
+  const all = projects.data ?? [];
+  const list = all.filter(
+    (project) =>
+      (showArchived || project.archivedAt === null || project.id === focusProjectId) &&
+      matchesQuery(query, project.name, project.description),
+  );
   const selected: ProjectResource | undefined =
     list.find((project) => project.id === selectedId) ?? list[0];
+
+  async function setArchived(project: ProjectResource, archived: boolean) {
+    try {
+      await engineRequest(RpcMethod.ArchiveSet, {
+        kind: ArchivableKind.Project,
+        id: project.id,
+        archived,
+      });
+      projects.reload();
+    } catch (caught) {
+      setError(toEngineRequestError(caught));
+    }
+  }
 
   async function saved(project: ProjectResource) {
     setMode({ kind: 'view' });
@@ -69,7 +99,13 @@ export function ProjectsPage({ startCreating = false, focusProjectId }: Projects
   return (
     <div className="page">
       <PageHeader
-        eyebrow={t('nav.projects')}
+        breadcrumbs={[
+          ...(onNavigate
+            ? [{ label: t('breadcrumbs.home'), onSelect: () => onNavigate(Section.Dashboard) }]
+            : []),
+          { label: t('nav.projects'), onSelect: () => setSelectedId(undefined) },
+          ...(selected ? [{ label: selected.name }] : []),
+        ]}
         title={t('projects.title')}
         description={t('projects.subtitle')}
         actions={
@@ -89,7 +125,7 @@ export function ProjectsPage({ startCreating = false, focusProjectId }: Projects
           onSaved={(project) => void saved(project)}
           onCancel={() => setMode({ kind: 'view' })}
         />
-      ) : list.length === 0 && !projects.loading ? (
+      ) : all.length === 0 && !projects.loading ? (
         <div className="empty">
           <h3>{t('projects.emptyTitle')}</h3>
           <p>{t('projects.emptyBody')}</p>
@@ -103,28 +139,48 @@ export function ProjectsPage({ startCreating = false, focusProjectId }: Projects
         </div>
       ) : (
         <div className="split">
-          <nav className="project-list" aria-label={t('projects.title')}>
-            {list.map((project) => (
-              <button
-                key={project.id}
-                type="button"
-                className="project-card"
-                aria-current={project.id === selected?.id}
-                onClick={() => {
-                  setSelectedId(project.id);
-                  setMode({ kind: 'view' });
-                }}
-              >
-                <strong>{project.name}</strong>
-                <span>
-                  {t('projects.environmentCount', { count: project.environmentCount })} ·{' '}
-                  {t('projects.updated', {
-                    date: formatDateTime(project.updatedAt, i18n.language),
-                  })}
-                </span>
-              </button>
-            ))}
-          </nav>
+          <div className="stack">
+            <div className="toolbar">
+              <SearchBox value={query} onChange={setQuery} placeholder={t('projects.search')} />
+              <FilterMenu activeCount={showArchived ? 1 : 0} onClear={() => setShowArchived(false)}>
+                <label className="row" style={{ gap: 8 }}>
+                  <input
+                    type="checkbox"
+                    checked={showArchived}
+                    onChange={(event) => setShowArchived(event.target.checked)}
+                  />
+                  <span>{t('common.showArchived')}</span>
+                </label>
+              </FilterMenu>
+            </div>
+            <nav className="project-list" aria-label={t('projects.title')}>
+              {list.length === 0 ? <p className="faint">{t('common.noMatches')}</p> : null}
+              {list.map((project) => (
+                <button
+                  key={project.id}
+                  type="button"
+                  className="project-card"
+                  data-archived={project.archivedAt !== null}
+                  aria-current={project.id === selected?.id}
+                  onClick={() => {
+                    setSelectedId(project.id);
+                    setMode({ kind: 'view' });
+                  }}
+                >
+                  <strong>{project.name}</strong>
+                  {project.archivedAt ? (
+                    <span className="tag tag-archived">{t('common.archived')}</span>
+                  ) : null}
+                  <span>
+                    {t('projects.environmentCount', { count: project.environmentCount })} ·{' '}
+                    {t('projects.updated', {
+                      date: formatDateTime(project.updatedAt, i18n.language),
+                    })}
+                  </span>
+                </button>
+              ))}
+            </nav>
+          </div>
 
           {selected ? (
             <div className="stack" key={selected.id}>
@@ -145,6 +201,13 @@ export function ProjectsPage({ startCreating = false, focusProjectId }: Projects
                         onClick={() => setMode({ kind: 'edit' })}
                       >
                         {t('common.edit')}
+                      </button>
+                      <button
+                        type="button"
+                        className="button button-small"
+                        onClick={() => void setArchived(selected, selected.archivedAt === null)}
+                      >
+                        {selected.archivedAt === null ? t('common.archive') : t('common.restore')}
                       </button>
                       <button
                         type="button"

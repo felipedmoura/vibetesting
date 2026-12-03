@@ -14,7 +14,9 @@
     "reports": "Reports",
     "settings": "Settings",
     "phase": "P{{phase}}",
-    "comingSoon": "Arrives in development phase {{phase}}"
+    "comingSoon": "Arrives in development phase {{phase}}",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu"
   },
   "common": {
     "cancel": "Cancel",
@@ -23,7 +25,18 @@
     "delete": "Delete",
     "edit": "Edit",
     "loading": "Loading…",
-    "optional": "optional"
+    "optional": "optional",
+    "moreInfo": "More information",
+    "moreInfoAbout": "More information about {{name}}",
+    "search": "Search",
+    "clearSearch": "Clear search",
+    "filters": "Filters",
+    "clearFilters": "Clear filters",
+    "showArchived": "Show archived",
+    "archived": "Archived",
+    "archive": "Archive",
+    "restore": "Restore",
+    "noMatches": "Nothing matches your search or filters."
   },
   "engine": {
     "online": "Engine online",
@@ -138,7 +151,8 @@
     "useVariable": "Use {{name}}",
     "useAllVariables": "Use all",
     "missingTitle": "Variables to create",
-    "missingHint": "These steps use variables the environment does not have yet. A run fails until they exist. Passwords are kept in the system keychain."
+    "missingHint": "These steps use variables the environment does not have yet. A run fails until they exist. Passwords are kept in the system keychain.",
+    "startTip": "Opens the managed browser: what you click and type there becomes the steps of a new recording."
   },
   "browser": {
     "status": {
@@ -191,7 +205,8 @@
     "deleteTitle": "Delete project?",
     "deleteBody": "“{{name}}” and all of its environments and variables will be permanently deleted. Stored secrets are removed from the keychain.",
     "deleteWorkflows_one": "{{count}} recording will be deleted too.",
-    "deleteWorkflows_other": "{{count}} recordings will be deleted too."
+    "deleteWorkflows_other": "{{count}} recordings will be deleted too.",
+    "search": "Search projects…"
   },
   "environments": {
     "title": "Environments",
@@ -224,7 +239,8 @@
     "restrictNavigation": "Only allow the addresses below",
     "restrictNavigationHint": "Keeps the test browser on your application: pages on any other host are blocked, so a test cannot wander off to sites you did not expect. Turn it off to let the browser open any address.",
     "allowedDomainsUnused": "Not used while the restriction is off.",
-    "navigationUnrestricted": "Navigation is not restricted."
+    "navigationUnrestricted": "Navigation is not restricted.",
+    "search": "Search environments…"
   },
   "variables": {
     "title": "Variables",
@@ -304,7 +320,18 @@
     "discardEdits": "Discard changes",
     "stepIssue": "Step {{index}}: {{message}}",
     "export": "Export Playwright test",
-    "exportHint": "A standalone @playwright/test file. Secrets are not included: it reads them from environment variables."
+    "exportHint": "A standalone @playwright/test file. Secrets are not included: it reads them from environment variables.",
+    "search": "Search recordings…",
+    "allEnvironments": "All environments",
+    "buildWithAi": "Build with AI",
+    "projectTip": "Recordings and environments belong to a project. Pick the project you are testing.",
+    "environmentTip": "The site and settings the recording runs against (for example staging). Recording and running use this environment.",
+    "tabs": {
+      "steps": "Steps",
+      "data": "Test data",
+      "runs": "Runs"
+    },
+    "archivedCannotRun": "Archived: restore this recording to run it."
   },
   "runs": {
     "start": "Run",
@@ -624,5 +651,9 @@
     "errors": {
       "ragged": "Every line needs as many values as the first line has names."
     }
+  },
+  "breadcrumbs": {
+    "label": "You are here",
+    "home": "Home"
   }
 }

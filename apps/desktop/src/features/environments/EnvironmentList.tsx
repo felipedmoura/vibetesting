@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RpcMethod, type EnvironmentResource } from '@vibetesting/contracts';
+import { FilterMenu } from '../../components/FilterMenu.tsx';
+import { SearchBox } from '../../components/SearchBox.tsx';
+import { matchesQuery } from '../../lib/search.ts';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { engineRequest } from '../../lib/engine-client.ts';
 import { useAsync } from '../../lib/use-async.ts';
@@ -17,6 +20,8 @@ interface EnvironmentListProps {
 export function EnvironmentList({ projectId, onCountChange }: EnvironmentListProps) {
   const { t } = useTranslation();
   const [creating, setCreating] = useState(false);
+  const [query, setQuery] = useState('');
+  const [showArchived, setShowArchived] = useState(false);
   const { environmentsVersion } = useRuntime();
   const { data, error, reload } = useAsync(
     () => engineRequest(RpcMethod.EnvironmentsList, { projectId }),
@@ -24,6 +29,11 @@ export function EnvironmentList({ projectId, onCountChange }: EnvironmentListPro
   );
 
   const replace = (_updated: EnvironmentResource) => reload();
+  const shown = (data ?? []).filter(
+    (environment) =>
+      (showArchived || environment.archivedAt === null) &&
+      matchesQuery(query, environment.name, environment.baseUrl, environment.kind),
+  );
 
   return (
     <section className="panel">
@@ -37,6 +47,21 @@ export function EnvironmentList({ projectId, onCountChange }: EnvironmentListPro
       </div>
       <div className="panel-body stack">
         <ErrorBanner error={error} />
+        {data && data.length > 1 ? (
+          <div className="toolbar">
+            <SearchBox value={query} onChange={setQuery} placeholder={t('environments.search')} />
+            <FilterMenu activeCount={showArchived ? 1 : 0} onClear={() => setShowArchived(false)}>
+              <label className="row" style={{ gap: 8 }}>
+                <input
+                  type="checkbox"
+                  checked={showArchived}
+                  onChange={(event) => setShowArchived(event.target.checked)}
+                />
+                <span>{t('common.showArchived')}</span>
+              </label>
+            </FilterMenu>
+          </div>
+        ) : null}
         {creating ? (
           <div className="env-card env-details">
             <EnvironmentForm
@@ -56,7 +81,7 @@ export function EnvironmentList({ projectId, onCountChange }: EnvironmentListPro
           </p>
         ) : null}
         <div>
-          {data?.map((environment) => (
+          {shown.map((environment) => (
             <EnvironmentCard
               key={environment.id}
               environment={environment}

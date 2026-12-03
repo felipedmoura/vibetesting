@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ArchivableKind,
   BrowserStatus,
   RpcMethod,
   environmentKindLabel,
@@ -52,6 +53,19 @@ export function EnvironmentCard({ environment, onChange, onDeleted }: Environmen
     setConfirming(true);
   }
 
+  async function setArchived(archived: boolean) {
+    try {
+      await engineRequest(RpcMethod.ArchiveSet, {
+        kind: ArchivableKind.Environment,
+        id: environment.id,
+        archived,
+      });
+      onChange({ ...environment, archivedAt: archived ? new Date().toISOString() : null });
+    } catch (caught) {
+      setError(toEngineRequestError(caught));
+    }
+  }
+
   async function remove() {
     try {
       await engineRequest(RpcMethod.EnvironmentsDelete, { id: environment.id });
@@ -72,6 +86,9 @@ export function EnvironmentCard({ environment, onChange, onDeleted }: Environmen
             <span className="tag" data-kind={environment.kind}>
               {t(environmentKindLabel(environment.kind))}
             </span>
+            {environment.archivedAt ? (
+              <span className="tag tag-archived">{t('common.archived')}</span>
+            ) : null}
           </h3>
           <span className="env-url mono">{environment.baseUrl}</span>
         </div>
@@ -131,6 +148,13 @@ export function EnvironmentCard({ environment, onChange, onDeleted }: Environmen
                   onClick={() => setEditing(true)}
                 >
                   {t('common.edit')}
+                </button>
+                <button
+                  type="button"
+                  className="button button-small"
+                  onClick={() => void setArchived(environment.archivedAt === null)}
+                >
+                  {environment.archivedAt === null ? t('common.archive') : t('common.restore')}
                 </button>
                 <button
                   type="button"
