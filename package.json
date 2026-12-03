@@ -32,17 +32,20 @@
   },
   "scripts": {
     "dev": "pnpm --filter @vibetesting/desktop tauri dev",
+    "build": "pnpm --filter @vibetesting/desktop bundle",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "cli": "pnpm --filter @vibetesting/engine cli:run",
     "engine:browser-install": "pnpm --filter @vibetesting/engine browser:install"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
