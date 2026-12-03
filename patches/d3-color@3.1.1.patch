@@ -1,0 +1,28 @@
+diff --git a/dist/d3-color.js b/dist/d3-color.js
+index 016b9617622fb679c9f76405482677e3d9b7ee4e..a18425a3f2ae4ba9d04d81d3c344346df084a813 100644
+--- a/dist/d3-color.js
++++ b/dist/d3-color.js
+@@ -7,7 +7,8 @@ typeof define === 'function' && define.amd ? define(['exports'], factory) :
+ 
+ function define(constructor, factory, prototype) {
+   constructor.prototype = factory.prototype = prototype;
+-  prototype.constructor = constructor;
++  // Defined rather than assigned, so that it also works when Object.prototype is frozen.
++  Object.defineProperty(prototype, "constructor", {value: constructor, writable: true, enumerable: true, configurable: true});
+ }
+ 
+ function extend(parent, definition) {
+diff --git a/dist/d3-color.mjs b/dist/d3-color.mjs
+index d522a086e2ac2c23eb097b166f43f37f4db99eee..3ed6016d82a8aeef4831521c22cb085c7fb39d73 100644
+--- a/dist/d3-color.mjs
++++ b/dist/d3-color.mjs
+@@ -1,7 +1,8 @@
+ // https://d3js.org/d3-color/ v3.1.1 Copyright 2010-2026 Mike Bostock
+ function define(constructor, factory, prototype) {
+   constructor.prototype = factory.prototype = prototype;
+-  prototype.constructor = constructor;
++  // Defined rather than assigned, so that it also works when Object.prototype is frozen.
++  Object.defineProperty(prototype, "constructor", {value: constructor, writable: true, enumerable: true, configurable: true});
+ }
+ 
+ function extend(parent, definition) {

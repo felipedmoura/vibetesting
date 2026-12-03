@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  d3-color@3.1.1:
+    hash: b7e07a7382ce47e2e034a53f01e545a577d7667fe6bee501295f3eefde4e5c9a
+    path: patches/d3-color@3.1.1.patch
+
 importers:
 
   .:
@@ -2379,7 +2384,7 @@ snapshots:
 
   csstype@3.2.4: {}
 
-  d3-color@3.1.1: {}
+  d3-color@3.1.1(patch_hash=b7e07a7382ce47e2e034a53f01e545a577d7667fe6bee501295f3eefde4e5c9a): {}
 
   d3-dispatch@3.0.2: {}
 
@@ -2392,7 +2397,7 @@ snapshots:
 
   d3-interpolate@3.0.2:
     dependencies:
-      d3-color: 3.1.1
+      d3-color: 3.1.1(patch_hash=b7e07a7382ce47e2e034a53f01e545a577d7667fe6bee501295f3eefde4e5c9a)
 
   d3-selection@3.0.1: {}
 
@@ -2400,7 +2405,7 @@ snapshots:
 
   d3-transition@3.0.2(d3-selection@3.0.1):
     dependencies:
-      d3-color: 3.1.1
+      d3-color: 3.1.1(patch_hash=b7e07a7382ce47e2e034a53f01e545a577d7667fe6bee501295f3eefde4e5c9a)
       d3-dispatch: 3.0.2
       d3-ease: 3.0.2
       d3-interpolate: 3.0.2
