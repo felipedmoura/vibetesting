@@ -9,6 +9,8 @@ interface RunRow extends Record<string, unknown> {
   status: string;
   started_at: string;
   finished_at: string | null;
+  batch_id: string | null;
+  dataset_row: number | null;
 }
 
 interface RunStepRow extends Record<string, unknown> {
@@ -30,6 +32,8 @@ function toRun(row: RunRow): WorkflowRun {
     status: row.status as RunStatus,
     startedAt: row.started_at,
     finishedAt: row.finished_at,
+    batchId: row.batch_id,
+    datasetRow: row.dataset_row,
   };
 }
 
@@ -81,8 +85,8 @@ export class WorkflowRunRepository {
 
   insert(run: WorkflowRun): void {
     this.database.run(
-      `INSERT INTO workflow_runs (id, workflow_id, version, status, started_at, finished_at)
-       VALUES (:id, :workflowId, :version, :status, :startedAt, :finishedAt)`,
+      `INSERT INTO workflow_runs (id, workflow_id, version, status, started_at, finished_at, batch_id, dataset_row)
+       VALUES (:id, :workflowId, :version, :status, :startedAt, :finishedAt, :batchId, :datasetRow)`,
       { ...run },
     );
   }

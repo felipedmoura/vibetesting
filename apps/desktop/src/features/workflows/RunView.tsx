@@ -187,6 +187,7 @@ export function RunView({
           <span className="faint">
             {t('runs.startedAt', { date: formatDateTime(run.startedAt, i18n.language) })} ·{' '}
             {t('runs.version', { version: run.version })}
+            {run.datasetRow === null ? '' : ` · ${t('runs.row', { row: run.datasetRow })}`}
           </span>
           {run.status !== RunStatus.Running ? (
             <button

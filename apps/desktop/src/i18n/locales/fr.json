@@ -93,6 +93,9 @@
       "bad_reply": "Le fournisseur a envoyé une réponse illisible.",
       "invalid_draft": "L’IA n’a pas produit de test valide après plusieurs essais. Essayez de reformuler la demande.",
       "cancelled": "La requête a été annulée."
+    },
+    "dataset": {
+      "empty": "Ajoutez d’abord au moins une ligne de données."
     }
   },
   "validation": {
@@ -340,7 +343,8 @@
       "status": "Statut",
       "time": "Durée",
       "noResponse": "sans réponse"
-    }
+    },
+    "row": "ligne de données {{row}}"
   },
   "steps": {
     "fragile": "fragile",
@@ -608,5 +612,20 @@
     "privacy": "Les captures et adresses peuvent montrer des données de la page ; partagez ce fichier avec précaution.",
     "save": "Enregistrer le rapport",
     "saving": "Préparation…"
+  },
+  "dataset": {
+    "title": "Données de test",
+    "show": "Modifier les données de test",
+    "hide": "Masquer les données de test",
+    "hint": "La première ligne nomme les variables ; chaque ligne suivante est une exécution. Les valeurs remplacent les variables d’environnement du même nom. N’y mettez ni mots de passe ni autres secrets.",
+    "label": "Données en CSV",
+    "save": "Enregistrer les données",
+    "summary_one": "{{count}} ligne enregistrée",
+    "summary_other": "{{count}} lignes enregistrées",
+    "run_one": "Exécuter avec les données ({{count}} ligne)",
+    "run_other": "Exécuter avec les données ({{count}} lignes)",
+    "errors": {
+      "ragged": "Chaque ligne doit avoir autant de valeurs que la première ligne a de noms."
+    }
   }
 }

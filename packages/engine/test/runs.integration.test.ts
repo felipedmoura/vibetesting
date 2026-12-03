@@ -552,6 +552,143 @@ describe.skipIf(!chromiumInstalled)('workflow runs (real Chromium)', () => {
     expect(run.status).toBe(RunStatus.Cancelled);
   });
 
+  describe('datasets', () => {
+    const setDataset = (id: string, columns: string[], rows: string[][]) =>
+      test.call(RpcMethod.WorkflowsDatasetSet, { id, columns, rows });
+
+    const dataSteps = () => [
+      step({ type: 'navigate', url: '/' }),
+      step({
+        type: 'fill',
+        target: role('textbox', 'Email'),
+        value: { kind: 'variable', name: 'EMAIL' },
+      }),
+      step({ type: 'click', target: role('button', 'Sign in') }),
+      step({ type: 'waitFor', condition: { kind: 'url', contains: '/done' } }),
+    ];
+
+    const runsOf = async (workflowId: string) =>
+      resultOf<RunSummaryResource[]>(await test.call(RpcMethod.RunsList, { workflowId }));
+
+    it('stores a dataset, rejects a malformed one and audits only its shape', async () => {
+      const workflow = await createWorkflow(dataSteps());
+      expect(
+        resultOf<{ columns: string[]; rows: string[][] }>(
+          await test.call(RpcMethod.WorkflowsDatasetGet, { id: workflow.id }),
+        ),
+      ).toEqual({ columns: [], rows: [] });
+
+      expect(errorOf(await setDataset(workflow.id, ['A', 'A'], [])).data.key).toBe(
+        ErrorCode.Validation,
+      );
+      expect(errorOf(await setDataset(workflow.id, ['A', 'B'], [['only-one']])).data.key).toBe(
+        ErrorCode.Validation,
+      );
+      expect(errorOf(await setDataset(workflow.id, ['not valid'], [])).data.key).toBe(
+        ErrorCode.Validation,
+      );
+
+      const saved = resultOf<{ columns: string[]; rows: string[][] }>(
+        await setDataset(workflow.id, ['EMAIL'], [['a@example.com'], ['b@example.com']]),
+      );
+      expect(saved.rows).toHaveLength(2);
+
+      const logs = test.audit
+        .listByEntity('workflow', workflow.id)
+        .filter(({ action }) => action === LogAction.WorkflowDatasetUpdated);
+      expect(logs).toHaveLength(1);
+      expect(JSON.stringify(logs[0]?.newValue ?? null)).not.toContain('example.com');
+
+      // No columns removes the dataset.
+      await setDataset(workflow.id, [], []);
+      expect(
+        resultOf<{ columns: string[] }>(
+          await test.call(RpcMethod.WorkflowsDatasetGet, { id: workflow.id }),
+        ).columns,
+      ).toEqual([]);
+    });
+
+    it('refuses a dataset run without rows', async () => {
+      const workflow = await createWorkflow(dataSteps());
+      expect(
+        errorOf(await test.call(RpcMethod.RunsStart, { workflowId: workflow.id, useDataset: true }))
+          .data.key,
+      ).toBe(ErrorCode.DatasetEmpty);
+    });
+
+    it('runs once per row, a failing row does not stop the batch, values override variables', async () => {
+      await test.call(RpcMethod.EnvironmentVariablesSet, {
+        environmentId: environment.id,
+        name: 'EMAIL',
+        isSecret: false,
+        value: 'from-environment@example.com',
+      });
+      const workflow = await createWorkflow([
+        ...dataSteps().slice(0, 3),
+        step({ type: 'waitFor', condition: { kind: 'url', contains: '/done' } }),
+        step({
+          type: 'assert',
+          check: { kind: 'url', contains: 'email=ok' },
+        }),
+      ]);
+      await setDataset(workflow.id, ['EMAIL'], [['ok'], ['bad'], ['ok']]);
+
+      const first = resultOf<RunResource>(
+        await test.call(RpcMethod.RunsStart, { workflowId: workflow.id, useDataset: true }),
+      );
+      expect(first.datasetRow).toBe(1);
+      expect(first.batchId).not.toBeNull();
+
+      await expect
+        .poll(
+          async () => {
+            const runs = await runsOf(workflow.id);
+            return runs.length === 3 && runs.every(({ status }) => status !== RunStatus.Running);
+          },
+          { timeout: 60_000 },
+        )
+        .toBe(true);
+
+      const runs = (await runsOf(workflow.id)).sort(
+        (a, b) => (a.datasetRow ?? 0) - (b.datasetRow ?? 0),
+      );
+      expect(runs.map(({ datasetRow }) => datasetRow)).toEqual([1, 2, 3]);
+      expect(new Set(runs.map(({ batchId }) => batchId)).size).toBe(1);
+      expect(runs.map(({ status }) => status)).toEqual([
+        RunStatus.Passed,
+        RunStatus.Failed,
+        RunStatus.Passed,
+      ]);
+      // The dataset value, not the environment variable, reached the page.
+      expect(requested.some((url) => url.includes('from-environment'))).toBe(false);
+    }, 90_000);
+
+    it('cancelling a batch run skips the rows that did not start', async () => {
+      const workflow = await createWorkflow([
+        step({ type: 'navigate', url: '/' }),
+        step({ type: 'waitFor', condition: { kind: 'delay', ms: 20_000 } }),
+      ]);
+      await setDataset(workflow.id, ['EMAIL'], [['a'], ['b'], ['c']]);
+      const started = resultOf<RunResource>(
+        await test.call(RpcMethod.RunsStart, { workflowId: workflow.id, useDataset: true }),
+      );
+      await test.call(RpcMethod.RunsCancel, { id: started.id });
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const runs = await runsOf(workflow.id);
+      expect(runs).toHaveLength(1);
+      expect(runs[0]?.status).toBe(RunStatus.Cancelled);
+    });
+
+    it('deletes the dataset with its workflow', async () => {
+      const workflow = await createWorkflow(dataSteps());
+      await setDataset(workflow.id, ['EMAIL'], [['a']]);
+      await test.call(RpcMethod.WorkflowsDelete, { id: workflow.id });
+      expect(
+        errorOf(await test.call(RpcMethod.WorkflowsDatasetGet, { id: workflow.id })).data.key,
+      ).toBe(ErrorCode.WorkflowNotFound);
+    });
+  });
+
   it('reports unknown runs and workflows', async () => {
     expect(errorOf(await test.call(RpcMethod.RunsGet, { id: randomUUID() })).data.key).toBe(
       ErrorCode.RunNotFound,

@@ -10,3 +10,4 @@ export * from './repositories/settings-repository.ts';
 export * from './repositories/workflow-repository.ts';
 export * from './repositories/workflow-run-repository.ts';
 export * from './repositories/workflow-version-repository.ts';
+export * from './repositories/workflow-dataset-repository.ts';

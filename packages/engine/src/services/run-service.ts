@@ -23,6 +23,7 @@ import type { Notifier } from '../rpc/notifier.ts';
 import type { ShellClient } from '../rpc/shell-client.ts';
 import type { BrowserService } from './browser-service.ts';
 import type { EnvironmentService, EnvironmentWithVariables } from './environment-service.ts';
+import type { DatasetService } from './dataset-service.ts';
 import type { PageInspectorService } from './page-inspector-service.ts';
 import type { WorkflowDetails, WorkflowService } from './workflow-service.ts';
 
@@ -36,7 +37,20 @@ export interface RunServiceOptions {
 /** Largest evidence image `runs.evidence` returns (base64 must fit one protocol message). */
 const MAX_EVIDENCE_BYTES = 700 * 1024;
 
+/** The rows of a dataset still to be run after the current one. */
+interface Batch {
+  id: string;
+  workflowId: string;
+  headless: boolean;
+  columns: string[];
+  rows: string[][];
+  /** 0-based index of the row the current run uses. */
+  index: number;
+  cancelled: boolean;
+}
+
 interface ActiveRun {
+  batch?: Batch;
   run: WorkflowRun;
   controller: AbortController;
   /** Settles when the run is persisted as finished and the browser is closed. */
@@ -62,6 +76,7 @@ export class RunService {
     private readonly runs: WorkflowRunRepository,
     private readonly browser: BrowserService,
     private readonly pages: PageInspectorService,
+    private readonly datasets: DatasetService,
     private readonly shell: ShellClient,
     private readonly events: EventBus,
     private readonly notifier: Notifier,
@@ -110,12 +125,38 @@ export class RunService {
     return toRunResource(this.find(id), this.runs.listSteps(id));
   }
 
-  async start(workflowId: string, headless: boolean): Promise<RunResource> {
+  /**
+   * Starts a run. With a dataset, one run per row is started one after another
+   * (a failing row does not stop the rest); the first run is returned and the
+   * others are announced by `run.state_changed`.
+   */
+  async start(workflowId: string, headless: boolean, useDataset = false): Promise<RunResource> {
     if (this.current || this.starting) {
       throw new EngineError(ErrorCode.RunBusy, 'A run is already in progress');
     }
     this.starting = true;
     try {
+      let batch: Batch | undefined;
+      if (useDataset) {
+        const { columns, rows } = this.datasets.get(workflowId);
+        if (columns.length === 0 || rows.length === 0) {
+          throw new EngineError(ErrorCode.DatasetEmpty, 'The dataset has no rows');
+        }
+        batch = { id: newId(), workflowId, headless, columns, rows, index: 0, cancelled: false };
+      }
+      return await this.launch(workflowId, headless, batch);
+    } finally {
+      this.starting = false;
+    }
+  }
+
+  /** Opens the browser and begins one run; the caller holds the `starting` guard. */
+  private async launch(
+    workflowId: string,
+    headless: boolean,
+    batch: Batch | undefined,
+  ): Promise<RunResource> {
+    {
       const details = this.workflows.get(workflowId);
       const environment = this.environments.getWithVariables(details.record.environmentId);
 
@@ -137,6 +178,8 @@ export class RunService {
         status: RunStatus.Running,
         startedAt: this.clock.now(),
         finishedAt: null,
+        batchId: batch?.id ?? null,
+        datasetRow: batch ? batch.index + 1 : null,
       };
       this.database.transaction(() => {
         this.runs.insert(run);
@@ -149,13 +192,12 @@ export class RunService {
         controller,
         runnerDone: false,
         finished: Promise.resolve(),
+        ...(batch ? { batch } : {}),
       };
       this.current = active;
       active.finished = this.execute(active, details, environment, page);
       this.notifier.notify(RpcNotification.RunStateChanged, toRunSummaryResource(run));
       return toRunResource(run, []);
-    } finally {
-      this.starting = false;
     }
   }
 
@@ -165,6 +207,8 @@ export class RunService {
     if (!active || active.run.id !== id) {
       throw new EngineError(ErrorCode.RunNotRunning, 'That run is not in progress');
     }
+    // Cancelling one run of a batch also cancels the rows that did not start yet.
+    if (active.batch) active.batch.cancelled = true;
     active.controller.abort();
     await active.finished;
     return this.get(id);
@@ -212,6 +256,7 @@ export class RunService {
   async shutdown(): Promise<void> {
     const active = this.current;
     if (!active) return;
+    if (active.batch) active.batch.cancelled = true;
     active.controller.abort();
     await active.finished.catch(() => undefined);
   }
@@ -231,7 +276,12 @@ export class RunService {
     const releaseSecrets: (() => void)[] = [];
     let status: RunStatus = RunStatus.Failed;
     try {
-      const variables = await this.resolveVariables(details.workflow, environment, releaseSecrets);
+      const variables = await this.resolveVariables(
+        details.workflow,
+        environment,
+        releaseSecrets,
+        this.rowValues(active.batch),
+      );
       const outcome = await runWorkflow(
         details.workflow,
         {
@@ -277,6 +327,7 @@ export class RunService {
     workflow: Workflow,
     environment: EnvironmentWithVariables,
     releaseSecrets: (() => void)[],
+    overrides: ReadonlyMap<string, string>,
   ): Promise<Map<string, string>> {
     const used = new Set<string>();
     for (const step of workflow.steps) {
@@ -287,13 +338,16 @@ export class RunService {
     const values = new Map<string, string>();
     const secretNamesByRef = new Map<string, string>();
     for (const variable of environment.variables) {
-      if (!used.has(variable.name)) continue;
+      // A dataset value replaces the environment variable of the same name, secret or not.
+      if (!used.has(variable.name) || overrides.has(variable.name)) continue;
       if (variable.isSecret && variable.secretRef) {
         secretNamesByRef.set(variable.secretRef, variable.name);
       } else if (variable.value !== null) {
         values.set(variable.name, variable.value);
       }
     }
+
+    for (const [name, value] of overrides) if (used.has(name)) values.set(name, value);
 
     if (secretNamesByRef.size > 0) {
       try {
@@ -313,6 +367,27 @@ export class RunService {
       }
     }
     return values;
+  }
+
+  /** The current row of a batch as variable values. */
+  private rowValues(batch: Batch | undefined): Map<string, string> {
+    const values = new Map<string, string>();
+    const row = batch?.rows[batch.index];
+    batch?.columns.forEach((name, position) => values.set(name, row?.[position] ?? ''));
+    return values;
+  }
+
+  /** Starts the next row of a batch once the browser is free; stops quietly if it cannot. */
+  private async continueBatch(batch: Batch): Promise<void> {
+    this.starting = true;
+    try {
+      batch.index += 1;
+      await this.launch(batch.workflowId, batch.headless, batch);
+    } catch (error) {
+      this.logger.error('Could not start the next row of a dataset run', { error });
+    } finally {
+      this.starting = false;
+    }
   }
 
   private recordStep(run: WorkflowRun, result: StepResult): void {
@@ -376,5 +451,14 @@ export class RunService {
       this.logger.error('Could not record the end of a run', { error, runId: finished.id });
     }
     this.current = null;
+    const { batch } = active;
+    if (
+      batch &&
+      !batch.cancelled &&
+      status !== RunStatus.Cancelled &&
+      batch.index + 1 < batch.rows.length
+    ) {
+      void this.continueBatch(batch);
+    }
   }
 }

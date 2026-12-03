@@ -93,6 +93,9 @@
       "bad_reply": "El proveedor envió una respuesta que no se pudo leer.",
       "invalid_draft": "La IA no generó una prueba válida tras varios intentos. Prueba a reformular la petición.",
       "cancelled": "La solicitud se canceló."
+    },
+    "dataset": {
+      "empty": "Añade al menos una fila de datos primero."
     }
   },
   "validation": {
@@ -336,7 +339,8 @@
       "status": "Estado",
       "time": "Tiempo",
       "noResponse": "sin respuesta"
-    }
+    },
+    "row": "fila de datos {{row}}"
   },
   "steps": {
     "fragile": "frágil",
@@ -601,5 +605,20 @@
     "privacy": "Las capturas y direcciones pueden mostrar datos de la página; comparte este archivo con cuidado.",
     "save": "Guardar informe",
     "saving": "Preparando…"
+  },
+  "dataset": {
+    "title": "Datos de prueba",
+    "show": "Editar datos de prueba",
+    "hide": "Ocultar datos de prueba",
+    "hint": "La primera línea nombra las variables; cada línea siguiente es una ejecución. Los valores reemplazan variables de entorno con el mismo nombre. No pongas contraseñas ni otros secretos aquí.",
+    "label": "Datos en CSV",
+    "save": "Guardar datos",
+    "summary_one": "{{count}} fila guardada",
+    "summary_other": "{{count}} filas guardadas",
+    "run_one": "Ejecutar con datos ({{count}} fila)",
+    "run_other": "Ejecutar con datos ({{count}} filas)",
+    "errors": {
+      "ragged": "Cada línea necesita tantos valores como nombres tiene la primera línea."
+    }
   }
 }

@@ -95,7 +95,7 @@ export function buildRunReport(input: RunReportInput): string {
 <h1>${e(input.workflowName)}</h1>
 <p class="meta"><span class="badge ${e(run.status)}">${e(t(runStatusLabel(run.status)))}</span>
  · ${e(t('report.environment', { name: input.environmentName }))}
- · ${e(t('runs.version', { version: run.version }))}
+ · ${e(t('runs.version', { version: run.version }))}${run.datasetRow === null ? '' : ` · ${e(t('runs.row', { row: run.datasetRow }))}`}
  · ${e(t('runs.startedAt', { date: date(run.startedAt) }))}</p>
 <h2>${e(t('report.steps'))}</h2>
 <table><thead><tr><th>#</th><th>${e(t('report.step'))}</th><th>${e(t('report.result'))}</th></tr></thead><tbody>${stepRows}</tbody></table>

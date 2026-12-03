@@ -13,6 +13,7 @@ import type { StepShotSource } from '../../components/StepShot.tsx';
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
+import { DatasetPanel } from './DatasetPanel.tsx';
 import { StepEditor } from './StepEditor.tsx';
 import { StepList } from '../../components/StepList.tsx';
 import {
@@ -52,10 +53,16 @@ export function WorkflowDetail({
   const [editedSteps, setEditedSteps] = useState<Step[]>();
   const [saveError, setSaveError] = useState<EngineRequestError>();
   const [savingSteps, setSavingSteps] = useState(false);
+  const [editingData, setEditingData] = useState(false);
+  const [datasetUsed, setDatasetUsed] = useState(false);
 
   const full = useAsync(
     () => engineRequest(RpcMethod.WorkflowsGet, { id: workflow.id }),
     [workflow.id, workflow.latestVersion],
+  );
+  const dataset = useAsync(
+    () => engineRequest(RpcMethod.WorkflowsDatasetGet, { id: workflow.id }),
+    [workflow.id],
   );
   const history = useAsync(
     () => engineRequest(RpcMethod.RunsList, { workflowId: workflow.id }),
@@ -77,6 +84,15 @@ export function WorkflowDetail({
         : undefined,
     [stepShots, workflow.id],
   );
+  const datasetRows = dataset.data?.rows.length ?? 0;
+  // Dataset columns are variables too, so the editor and its checks accept them.
+  const variableOptions = useMemo(() => {
+    const own = environment?.variables ?? [];
+    const extra = (dataset.data?.columns ?? [])
+      .filter((column) => !own.some(({ name }) => name === column))
+      .map((name) => ({ name, isSecret: false }));
+    return [...own, ...extra];
+  }, [environment, dataset.data]);
   const isProduction = environment?.kind === EnvironmentKind.Production;
 
   async function saveSteps() {
@@ -96,7 +112,7 @@ export function WorkflowDetail({
 
   function run() {
     setConfirmingProduction(false);
-    void automation.startRun(workflow.id, headless);
+    void automation.startRun(workflow.id, headless, datasetUsed);
   }
 
   async function rename(event: FormEvent) {
@@ -199,10 +215,28 @@ export function WorkflowDetail({
               type="button"
               className="button button-primary"
               disabled={running || steps.length === 0 || editedSteps !== undefined}
-              onClick={() => (isProduction ? setConfirmingProduction(true) : run())}
+              onClick={() => {
+                setDatasetUsed(false);
+                if (isProduction) setConfirmingProduction(true);
+                else void automation.startRun(workflow.id, headless, false);
+              }}
             >
               {t('runs.start')}
             </button>
+            {datasetRows > 0 ? (
+              <button
+                type="button"
+                className="button"
+                disabled={running || steps.length === 0 || editedSteps !== undefined}
+                onClick={() => {
+                  setDatasetUsed(true);
+                  if (isProduction) setConfirmingProduction(true);
+                  else void automation.startRun(workflow.id, headless, true);
+                }}
+              >
+                {t('dataset.run', { count: datasetRows })}
+              </button>
+            ) : null}
             <label className="row" style={{ gap: 8 }}>
               <input
                 type="checkbox"
@@ -219,7 +253,7 @@ export function WorkflowDetail({
             <div className="stack">
               <StepEditor
                 steps={editedSteps}
-                variables={environment?.variables ?? []}
+                variables={variableOptions}
                 environment={environment}
                 shots={shots}
                 onEnvironmentChanged={onEnvironmentChanged}
@@ -284,6 +318,31 @@ export function WorkflowDetail({
         </div>
       </section>
 
+      <section className="panel">
+        <div className="panel-head">
+          <h2>{t('dataset.title')}</h2>
+          <button
+            type="button"
+            className="button button-small"
+            aria-expanded={editingData}
+            onClick={() => setEditingData(!editingData)}
+          >
+            {editingData ? t('dataset.hide') : t('dataset.show')}
+          </button>
+        </div>
+        {editingData && dataset.data ? (
+          <div className="panel-body">
+            <DatasetPanel
+              key={`${workflow.id}:${JSON.stringify(dataset.data)}`}
+              workflowId={workflow.id}
+              dataset={dataset.data}
+              disabled={running}
+              onSaved={() => dataset.reload()}
+            />
+          </div>
+        ) : null}
+      </section>
+
       {current ? (
         <RunView
           run={current}
@@ -324,6 +383,9 @@ export function WorkflowDetail({
                   </span>
                   <span>{formatDateTime(summary.startedAt, i18n.language)}</span>
                   <span className="faint">{t('runs.version', { version: summary.version })}</span>
+                  {summary.datasetRow === null ? null : (
+                    <span className="faint">{t('runs.row', { row: summary.datasetRow })}</span>
+                  )}
                 </button>
               </li>
             ))}

@@ -186,6 +186,22 @@ const migrations: readonly Migration[] = [
       ALTER TABLE workflow_runs ADD COLUMN dropped_requests INTEGER NOT NULL DEFAULT 0;
     `,
   },
+  {
+    version: 8,
+    name: 'workflow_datasets',
+    sql: `
+      -- One table of values per workflow; each row feeds one run. Plain text, never secrets.
+      CREATE TABLE workflow_datasets (
+        workflow_id TEXT PRIMARY KEY REFERENCES workflows(id) ON DELETE CASCADE,
+        columns TEXT NOT NULL,
+        rows TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      -- Runs started together for the rows of a dataset share a batch id.
+      ALTER TABLE workflow_runs ADD COLUMN batch_id TEXT;
+      ALTER TABLE workflow_runs ADD COLUMN dataset_row INTEGER;
+    `,
+  },
 ];
 
 export const schemaVersion = migrations.at(-1)?.version ?? 0;

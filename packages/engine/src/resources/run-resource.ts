@@ -7,6 +7,8 @@ export function toRunSummaryResource(run: WorkflowRun): RunSummaryResource {
     workflowId: run.workflowId,
     version: run.version,
     status: run.status,
+    batchId: run.batchId,
+    datasetRow: run.datasetRow,
     startedAt: run.startedAt,
     finishedAt: run.finishedAt,
   };

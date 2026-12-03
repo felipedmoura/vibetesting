@@ -8,6 +8,8 @@ export const startRunDataSchema = z.strictObject({
   workflowId: idSchema,
   /** Runs show the browser by default so the user can watch; headless is opt-in. */
   headless: z.boolean().default(false),
+  /** Run once per row of the workflow's dataset instead of a single time. */
+  useDataset: z.boolean().default(false),
 });
 
 export const runEvidenceDataSchema = z.strictObject({ runId: idSchema, stepId: idSchema });
@@ -58,6 +60,10 @@ export interface RunSummaryResource {
   /** Workflow version that was executed. */
   version: number;
   status: RunStatus;
+  /** Shared by the runs started for the rows of one dataset; null for an ordinary run. */
+  batchId: string | null;
+  /** 1-based dataset row this run used; null for an ordinary run. */
+  datasetRow: number | null;
   startedAt: string;
   finishedAt: string | null;
 }

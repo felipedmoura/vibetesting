@@ -117,6 +117,8 @@ describe('workflow storage', () => {
       status: RunStatus.Running,
       startedAt: now,
       finishedAt: null,
+      batchId: null,
+      datasetRow: null,
     });
     runs.insertStep({
       runId,
@@ -170,6 +172,8 @@ describe('workflow storage', () => {
       status: RunStatus.Passed,
       startedAt: now,
       finishedAt: now,
+      batchId: null,
+      datasetRow: null,
     });
     runs.insertStep({
       runId,

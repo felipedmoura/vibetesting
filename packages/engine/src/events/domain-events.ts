@@ -59,6 +59,12 @@ export type DomainEvent =
   | { type: 'WorkflowNameUpdated'; workflow: WorkflowRecord; oldValue: string; newValue: string }
   | { type: 'WorkflowVersionSaved'; workflow: WorkflowRecord; version: number; stepCount: number }
   | { type: 'WorkflowDeleted'; workflow: WorkflowRecord }
+  | {
+      type: 'WorkflowDatasetUpdated';
+      workflow: WorkflowRecord;
+      columns: string[];
+      rowCount: number;
+    }
   | { type: 'RunStarted'; run: WorkflowRun; workflow: WorkflowRecord }
   | { type: 'RunFinished'; run: WorkflowRun }
   | { type: 'RecordingStarted'; environmentId: string }

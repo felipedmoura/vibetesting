@@ -3,6 +3,7 @@ import {
   type Database,
   EnvironmentRepository,
   EnvironmentVariableRepository,
+  WorkflowDatasetRepository,
   PageSnapshotRepository,
   ProjectRepository,
   SettingsRepository,
@@ -15,6 +16,7 @@ import { systemClock, type Clock } from './clock.ts';
 import { EventBus } from './events/event-bus.ts';
 import { createAiHandlers } from './handlers/ai-handlers.ts';
 import { createBrowserHandlers } from './handlers/browser-handlers.ts';
+import { createDatasetHandlers } from './handlers/dataset-handlers.ts';
 import { createEnvironmentHandlers } from './handlers/environment-handlers.ts';
 import { createPageHandlers } from './handlers/page-handlers.ts';
 import { createRecorderHandlers } from './handlers/recorder-handlers.ts';
@@ -33,6 +35,7 @@ import {
 } from './services/ai-builder-service.ts';
 import { AiSettingsService } from './services/ai-settings-service.ts';
 import { BrowserService, type BrowserServiceOptions } from './services/browser-service.ts';
+import { DatasetService } from './services/dataset-service.ts';
 import { EnvironmentService } from './services/environment-service.ts';
 import { PageInspectorService } from './services/page-inspector-service.ts';
 import { StepShotStore } from './services/step-shot-store.ts';
@@ -158,6 +161,14 @@ export function createEngine({
     logger,
   );
 
+  const datasets = new DatasetService(
+    database,
+    workflows,
+    new WorkflowDatasetRepository(database),
+    events,
+    clock,
+  );
+
   const runs = new RunService(
     { dataDir, stepTimeoutMs },
     database,
@@ -166,6 +177,7 @@ export function createEngine({
     new WorkflowRunRepository(database),
     browser,
     pages,
+    datasets,
     shell,
     events,
     notifier,
@@ -191,6 +203,7 @@ export function createEngine({
       ...createProjectHandlers(projects),
       ...createEnvironmentHandlers(environments),
       ...createWorkflowHandlers(workflows, shots),
+      ...createDatasetHandlers(datasets),
       ...createRunHandlers(runs),
       ...createPageHandlers(pages),
       ...createRecorderHandlers(recorder, shots),

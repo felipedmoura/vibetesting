@@ -93,6 +93,9 @@
       "bad_reply": "The provider sent an answer that could not be read.",
       "invalid_draft": "The AI did not produce a valid test after several attempts. Try rewording the request.",
       "cancelled": "The request was cancelled."
+    },
+    "dataset": {
+      "empty": "Add at least one row of data first."
     }
   },
   "validation": {
@@ -336,7 +339,8 @@
       "status": "Status",
       "time": "Time",
       "noResponse": "no response"
-    }
+    },
+    "row": "data row {{row}}"
   },
   "steps": {
     "fragile": "fragile",
@@ -601,5 +605,20 @@
     "privacy": "Screenshots and addresses may show data the page displayed; share this file with care.",
     "save": "Save report",
     "saving": "Preparing…"
+  },
+  "dataset": {
+    "title": "Test data",
+    "show": "Edit test data",
+    "hide": "Hide test data",
+    "hint": "The first line names the variables, each following line is one run. Values replace environment variables of the same name. Do not put passwords or other secrets here.",
+    "label": "Data as CSV",
+    "save": "Save data",
+    "summary_one": "{{count}} row saved",
+    "summary_other": "{{count}} rows saved",
+    "run_one": "Run with data ({{count}} row)",
+    "run_other": "Run with data ({{count}} rows)",
+    "errors": {
+      "ragged": "Every line needs as many values as the first line has names."
+    }
   }
 }

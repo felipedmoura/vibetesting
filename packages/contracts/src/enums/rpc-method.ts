@@ -23,6 +23,8 @@ export const RpcMethod = {
   WorkflowsUpdate: 'workflows.update',
   WorkflowsDelete: 'workflows.delete',
   WorkflowsStepShot: 'workflows.step_shot',
+  WorkflowsDatasetGet: 'workflows.dataset.get',
+  WorkflowsDatasetSet: 'workflows.dataset.set',
   RunsList: 'runs.list',
   RunsGet: 'runs.get',
   RunsStart: 'runs.start',

@@ -49,7 +49,7 @@ interface AutomationValue {
   run: RunResource | undefined;
   /** Increments whenever a run ends, so history lists can reload. */
   runsVersion: number;
-  startRun: (workflowId: string, headless: boolean) => Promise<void>;
+  startRun: (workflowId: string, headless: boolean, useDataset?: boolean) => Promise<void>;
   cancelRun: () => Promise<void>;
   /** Shows a past run (from the history) in the run view. */
   showRun: (run: RunResource) => void;
@@ -171,11 +171,12 @@ export function AutomationProvider({ children }: { children: ReactNode }) {
 
       run: summary ? { ...summary, steps: runSteps } : undefined,
       runsVersion,
-      startRun: (workflowId, headless) =>
+      startRun: (workflowId, headless, useDataset = false) =>
         guard(async () => {
           const { steps, ...started } = await engineRequest(RpcMethod.RunsStart, {
             workflowId,
             headless,
+            useDataset,
           });
           // Step notifications may already have arrived; never overwrite them with the empty list.
           watch(started, watchedRun.current === started.id ? undefined : steps);

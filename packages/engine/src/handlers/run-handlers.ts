@@ -21,8 +21,8 @@ export function createRunHandlers(runs: RunService): RunHandlers {
     [RpcMethod.RunsGet]: ({ id }) => ({ result: runs.get(id) }),
 
     /** @rpc runs.start */
-    [RpcMethod.RunsStart]: async ({ workflowId, headless }) => ({
-      result: await runs.start(workflowId, headless),
+    [RpcMethod.RunsStart]: async ({ workflowId, headless, useDataset }) => ({
+      result: await runs.start(workflowId, headless, useDataset),
     }),
 
     /** @rpc runs.cancel */

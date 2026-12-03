@@ -64,6 +64,18 @@ export interface WorkflowRun {
   status: RunStatus;
   startedAt: string;
   finishedAt: string | null;
+  /** Shared by the runs started for the rows of one dataset; null for an ordinary run. */
+  batchId: string | null;
+  /** 1-based row of the dataset this run used; null for an ordinary run. */
+  datasetRow: number | null;
+}
+
+/** Values a workflow is run with, one run per row. */
+export interface WorkflowDataset {
+  workflowId: string;
+  columns: string[];
+  rows: string[][];
+  updatedAt: string;
 }
 
 /** A network request made during a run. */

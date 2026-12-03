@@ -89,6 +89,16 @@ replaying the latest version of the workflow in the background and returns the r
 stops it; closing the browser window mid-run is also a cancel. One run at a time
 (`errors.run.busy`); the replay closes its browser session when done, before reporting the end.
 
+**Datasets.** `workflows.dataset.get { id }` / `workflows.dataset.set { id, columns, rows }` read and
+replace the table of values of a workflow (1–20 unique variable names, up to 200 rows, cells up to
+1000 characters; no columns removes it; it is deleted with the workflow). `runs.start` with
+`useDataset: true` runs the workflow once per row, one after another: it returns the first run and
+the others are announced by `run.state_changed`. A failing row does not stop the batch; cancelling
+a run of the batch also cancels the rows not started. Dataset values replace environment variables
+of the same name (secrets are never read from a dataset). Run summaries carry `batchId` and
+`datasetRow` (1-based), both null for an ordinary run. Without rows, `errors.dataset.empty`.
+The audit log (`workflow.dataset_updated`) records column names and row count, never cells.
+
 A failing step ends the run: that step is `failed` with an `errors.run.*` key and a JPEG
 screenshot (`runs.evidence { runId, stepId }`, base64, at most 700 KB), the remaining steps are
 `skipped`. `usedFallback: true` on a passed step means the preferred locator no longer matched and

@@ -157,6 +157,14 @@ const auditMappers: { [T in DomainEventType]: (event: DomainEventOf<T>) => Audit
     entityId: workflow.id,
     newValue: { version, stepCount },
   }),
+  // Only the shape is audited: the cells are data the user may not want copied around.
+  WorkflowDatasetUpdated: ({ workflow, columns, rowCount }) => ({
+    action: LogAction.WorkflowDatasetUpdated,
+    entityType: EntityType.Workflow,
+    entityId: workflow.id,
+    newValue: { columns, rowCount },
+    context: { projectId: workflow.projectId },
+  }),
   WorkflowDeleted: ({ workflow }) => ({
     action: LogAction.WorkflowDeleted,
     entityType: EntityType.Workflow,
