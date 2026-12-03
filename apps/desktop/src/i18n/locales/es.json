@@ -13,8 +13,6 @@
     "network": "Red",
     "reports": "Informes",
     "settings": "Ajustes",
-    "phase": "F{{phase}}",
-    "comingSoon": "Llega en la fase {{phase}} del desarrollo",
     "collapse": "Contraer menú",
     "expand": "Expandir menú"
   },

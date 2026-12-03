@@ -13,8 +13,6 @@
     "network": "Réseau",
     "reports": "Rapports",
     "settings": "Paramètres",
-    "phase": "P{{phase}}",
-    "comingSoon": "Arrive à la phase {{phase}} du développement",
     "collapse": "Réduire le menu",
     "expand": "Développer le menu"
   },

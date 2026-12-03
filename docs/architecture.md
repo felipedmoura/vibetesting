@@ -1,7 +1,7 @@
 # Architecture
 
-VibeTesting follows the layer rules in a layered design, adapted to a
-local desktop application. This document describes how they map onto the codebase.
+VibeTesting is a layered design adapted to a local desktop application. This document describes how
+the layers map onto the codebase.
 
 ## Processes
 
@@ -18,12 +18,12 @@ local desktop application. This document describes how they map onto the codebas
 - **Rust shell** is deliberately thin: it starts, supervises and restarts the engine, relays
   allowlisted methods, forwards notifications as Tauri events and owns the OS keychain. It opens
   no network port.
-- **Engine** owns the domain: services, persistence, audit, browser lifecycle and, in later
-  phases, recorder, runner and AI.
+- **Engine** owns the domain: services, persistence, audit, browser lifecycle, recorder, runner and
+  AI.
 
 ## Engine layers
 
-| Concept               | Implementation                                                              |
+| Layer                 | Implementation                                                              |
 | --------------------- | --------------------------------------------------------------------------- |
 | Models                | `packages/storage/src/entities.ts` + repositories                           |
 | Controllers           | `packages/engine/src/handlers/*`: validated params → service → resource     |
@@ -82,7 +82,7 @@ introduced in `packages/contracts`.
   off. The environment is read on every navigation, so edits apply to the open session.
   Sub-resources (CDNs, APIs) are not restricted, so the application keeps working.
 - Closing the last window ends the session; the engine also closes the browser on shutdown.
-- Phase 1 allows one session at a time.
+- Only one browser session can be open at a time.
 
 ## Recorder and runs
 

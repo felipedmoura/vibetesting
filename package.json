@@ -4,6 +4,27 @@
   "description": "Open source visual E2E testing and AI-powered browser automation.",
   "license": "Apache-2.0",
   "homepage": "https://vibetesting.com.br",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/felipedmoura/vibetesting.git"
+  },
+  "bugs": {
+    "url": "https://github.com/felipedmoura/vibetesting/issues"
+  },
+  "author": {
+    "name": "felipedmoura",
+    "url": "https://github.com/felipedmoura"
+  },
+  "keywords": [
+    "e2e",
+    "testing",
+    "playwright",
+    "tauri",
+    "browser-automation",
+    "ai",
+    "test-recorder",
+    "local-first"
+  ],
   "type": "module",
   "packageManager": "pnpm@10.34.9",
   "engines": {
@@ -16,7 +37,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "run": "pnpm --filter @vibetesting/engine cli:run",
+    "cli": "pnpm --filter @vibetesting/engine cli:run",
     "engine:browser-install": "pnpm --filter @vibetesting/engine browser:install"
   },
   "devDependencies": {

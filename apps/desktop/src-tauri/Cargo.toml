@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "VibeTesting desktop shell"
 license = "Apache-2.0"
 homepage = "https://vibetesting.com.br"
+repository = "https://github.com/felipedmoura/vibetesting"
+authors = ["felipedmoura"]
 edition = "2021"
 rust-version = "1.80"
 

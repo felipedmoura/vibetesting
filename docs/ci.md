@@ -4,7 +4,7 @@ The runner uses the same engine as the desktop app, on the same data directory, 
 runs to the same history.
 
 ```text
-pnpm run run --data-dir <dir> [--project <name|id>] [--workflow <name|id>]... [--dataset] [--headed]
+pnpm cli --data-dir <dir> [--project <name|id>] [--workflow <name|id>]... [--dataset] [--headed]
 ```
 
 - `--data-dir` is required: the folder that holds `vibetesting.sqlite` (the app's data folder, or a
@@ -40,7 +40,7 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm engine:browser-install
-      - run: pnpm run run --data-dir ./e2e-data --browsers-dir ~/.cache/ms-playwright --project App
+      - run: pnpm cli --data-dir ./e2e-data --browsers-dir ~/.cache/ms-playwright --project App
         env:
           VIBETESTING_SECRET_PASSWORD: ${{ secrets.E2E_PASSWORD }}
 ```
