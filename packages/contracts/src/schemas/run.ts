@@ -16,6 +16,23 @@ export type ListRunsData = z.infer<typeof listRunsDataSchema>;
 export type StartRunData = z.infer<typeof startRunDataSchema>;
 export type RunEvidenceData = z.infer<typeof runEvidenceDataSchema>;
 
+/** One network request of a run (no headers or bodies; credentials in the address are hidden). */
+export interface RunRequestResource {
+  method: string;
+  url: string;
+  resourceType: string;
+  status: number | null;
+  durationMs: number | null;
+  /** The request errored or answered with status 400 or above. */
+  failed: boolean;
+}
+
+export interface RunRequestsResource {
+  requests: RunRequestResource[];
+  /** Requests left out because the per-run limit was reached. */
+  dropped: number;
+}
+
 export interface RunStepDetailResource {
   expected: string;
   actual: string;

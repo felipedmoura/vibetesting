@@ -66,6 +66,18 @@ export interface WorkflowRun {
   finishedAt: string | null;
 }
 
+/** A network request made during a run. */
+export interface RunRequest {
+  runId: string;
+  position: number;
+  method: string;
+  url: string;
+  resourceType: string;
+  status: number | null;
+  durationMs: number | null;
+  failed: boolean;
+}
+
 /** Result of one step in a run. `screenshotPath` is relative to the app data directory. */
 export interface WorkflowRunStep {
   runId: string;

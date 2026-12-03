@@ -20,6 +20,7 @@ import {
   type PageInspectionResource,
   type ProjectResource,
   type RunEvidenceResource,
+  type RunRequestsResource,
   type RunResource,
   type RunSummaryResource,
   type WorkflowResource,
@@ -86,14 +87,21 @@ describe.skipIf(!chromiumInstalled)('workflow runs (real Chromium)', () => {
       requested.push(request.url ?? '');
       response.setHeader('content-type', 'text/html');
       const path = (request.url ?? '/').split('?')[0];
+      if (path?.startsWith('/api/')) {
+        response.statusCode = path === '/api/fail' ? 500 : 200;
+        response.end('{}');
+        return;
+      }
       response.end(
         path === '/'
           ? fixtureHtml
           : path === '/frame'
             ? '<title>Widget</title><label>Code <input name="code"></label><button>Send</button>'
-            : path === '/popup'
-              ? '<title>Popup</title><label>Note <input name="note"></label><button onclick="window.close()">Close me</button>'
-              : `<title>${path}</title><h1>${path}</h1>`,
+            : path === '/net'
+              ? "<title>Net</title><h1>Net</h1><script>fetch('/api/fail?token=abc123&x=1');fetch('/api/ok')</script>"
+              : path === '/popup'
+                ? '<title>Popup</title><label>Note <input name="note"></label><button onclick="window.close()">Close me</button>'
+                : `<title>${path}</title><h1>${path}</h1>`,
       );
     });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -278,6 +286,80 @@ describe.skipIf(!chromiumInstalled)('workflow runs (real Chromium)', () => {
     expect(requested.some((url) => url.includes('pw=hunter2-s3cret'))).toBe(true);
     expect(test.logs.join('')).not.toContain('hunter2-s3cret');
     expect(JSON.stringify(await getRun(run.id))).not.toContain('hunter2-s3cret');
+  });
+
+  it('fetches secrets used by assertions and keeps them out of the failure detail', async () => {
+    const created = resultOf<EnvironmentResource>(
+      await test.call(RpcMethod.EnvironmentVariablesSet, {
+        environmentId: environment.id,
+        name: 'EXPECTED',
+        isSecret: true,
+        value: null,
+      }),
+    );
+    const ref = created.variables.find(({ name }) => name === 'EXPECTED')!.secretRef!;
+    secretValues = { [ref]: 'Welcome' };
+    const workflow = await createWorkflow([
+      step({ type: 'navigate', url: '/' }),
+      step({
+        type: 'assert',
+        check: {
+          kind: 'text',
+          target: role('heading', 'Welcome'),
+          match: 'equals',
+          expected: { kind: 'variable', name: 'EXPECTED' },
+        },
+      }),
+      step({
+        type: 'assert',
+        check: {
+          kind: 'text',
+          target: role('heading', 'Welcome'),
+          match: 'equals',
+          expected: { kind: 'variable', name: 'EXPECTED' },
+        },
+      }),
+    ]);
+    secretValues = { [ref]: 'Other' };
+    const run = await finished((await startRun(workflow.id)).id);
+
+    expect(shellCalls).toEqual([{ refs: [ref] }]);
+    expect(run.status).toBe(RunStatus.Failed);
+    expect(run.steps[1]).toMatchObject({ errorKey: RunErrorKey.AssertionFailed });
+    expect(run.steps[1]?.detail?.expected).toContain('$EXPECTED');
+    expect(JSON.stringify(run)).not.toContain('Other');
+  });
+
+  it('records the network of a run, flags failures and lets an assertion check them', async () => {
+    const workflow = await createWorkflow([
+      step({ type: 'navigate', url: '/net' }),
+      step({ type: 'assert', check: { kind: 'noFailedRequests', urlContains: '/api/ok' } }),
+      step({ type: 'assert', check: { kind: 'noFailedRequests', urlContains: '/api/fail' } }),
+    ]);
+    const run = await finished((await startRun(workflow.id)).id);
+
+    expect(run.status).toBe(RunStatus.Failed);
+    expect(run.steps.map(({ status }) => status)).toEqual(['passed', 'passed', 'failed']);
+    expect(run.steps[2]?.detail).toMatchObject({ expected: 'no failed requests' });
+    expect(run.steps[2]?.detail?.actual).toContain('500');
+
+    const { requests, dropped } = resultOf<RunRequestsResource>(
+      await test.call(RpcMethod.RunsRequests, { id: run.id }),
+    );
+    expect(dropped).toBe(0);
+    const failed = requests.filter((request) => request.failed);
+    expect(failed).toHaveLength(1);
+    expect(failed[0]).toMatchObject({ method: 'GET', status: 500, resourceType: 'fetch' });
+    // Credentials in the address are hidden before anything is stored.
+    expect(failed[0]?.url).toContain('token=***');
+    expect(failed[0]?.url).not.toContain('abc123');
+    expect(requests.find(({ url }) => url.endsWith('/api/ok'))).toMatchObject({ status: 200 });
+
+    expect(
+      errorOf(await test.call(RpcMethod.RunsRequests, { id: randomUUID() })).data,
+    ).toMatchObject({
+      key: ErrorCode.RunNotFound,
+    });
   });
 
   it('fails a step that needs a secret the shell cannot provide', async () => {

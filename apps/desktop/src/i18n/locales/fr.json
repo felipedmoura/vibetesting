@@ -329,7 +329,18 @@
       "failed": "Échouée",
       "skipped": "Ignorée"
     },
-    "assertionDetail": "Attendu {{expected}} ; trouvé {{actual}}."
+    "assertionDetail": "Attendu {{expected}} ; trouvé {{actual}}.",
+    "network": {
+      "show": "Afficher les requêtes réseau",
+      "hide": "Masquer les requêtes réseau",
+      "summary": "{{total}} requêtes, {{failed}} en échec.",
+      "dropped": "{{count}} de plus n’ont pas été enregistrées.",
+      "method": "Méthode",
+      "address": "Adresse",
+      "status": "Statut",
+      "time": "Durée",
+      "noResponse": "sans réponse"
+    }
   },
   "steps": {
     "fragile": "fragile",
@@ -378,7 +389,9 @@
       "assertCountAtLeast": "Vérifier qu’il y a au moins {{count}} de {{target}}",
       "assertCountEquals": "Vérifier qu’il y a exactement {{count}} de {{target}}",
       "assertUrl": "Vérifier que l’adresse contient {{text}}",
-      "assertTitle": "Vérifier que le titre de la page contient {{text}}"
+      "assertTitle": "Vérifier que le titre de la page contient {{text}}",
+      "assertNoFailedRequests": "Vérifier qu’aucune requête n’a échoué",
+      "assertNoFailedRequestsTo": "Vérifier qu’aucune requête vers {{text}} n’a échoué"
     },
     "edit": {
       "moveUp": "Monter l’étape {{index}}",
@@ -452,7 +465,8 @@
         "text": "Texte de l’élément",
         "count": "Nombre d’éléments",
         "url": "L’adresse contient",
-        "title": "Le titre de la page contient"
+        "title": "Le titre de la page contient",
+        "noFailedRequests": "Aucune requête en échec"
       },
       "titleContains": "Le titre contient",
       "comparison": "Comparaison",
@@ -462,7 +476,9 @@
       "match": "Le texte",
       "matchContains": "contient",
       "matchEquals": "est exactement",
-      "expectedText": "Texte attendu"
+      "expectedText": "Texte attendu",
+      "requestsContain": "Seulement les requêtes vers des adresses contenant",
+      "requestsContainHint": "Laissez vide pour vérifier toutes les requêtes de l’exécution jusqu’ici."
     },
     "inFrame": "dans un cadre (iframe)",
     "shot": {
@@ -580,5 +596,17 @@
     "discard": "Abandonner le brouillon",
     "shared": "Envoyé au fournisseur : {{pages}}",
     "warningStep": "Étape {{index}} : {{text}}"
+  },
+  "report": {
+    "title": "Rapport du test",
+    "environment": "environnement {{name}}",
+    "steps": "Étapes",
+    "step": "Étape",
+    "result": "Résultat",
+    "network": "Réseau",
+    "footer": "Généré par VibeTesting le {{date}}.",
+    "privacy": "Les captures et adresses peuvent montrer des données de la page ; partagez ce fichier avec précaution.",
+    "save": "Enregistrer le rapport",
+    "saving": "Préparation…"
   }
 }

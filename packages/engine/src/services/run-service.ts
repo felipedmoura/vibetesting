@@ -7,12 +7,13 @@ import {
   RunStatus,
   ShellMethod,
   type RunEvidenceResource,
+  type RunRequestsResource,
   type RunResource,
   type RunSummaryResource,
 } from '@vibetesting/contracts';
 import { runWorkflow, type StepResult } from '@vibetesting/execution';
 import type { Database, WorkflowRun, WorkflowRunRepository } from '@vibetesting/storage';
-import type { Step, Workflow } from '@vibetesting/workflow-schema';
+import { stepVariableNames, type Step, type Workflow } from '@vibetesting/workflow-schema';
 import { newId, type Clock } from '../clock.ts';
 import { EngineError } from '../errors.ts';
 import type { EventBus } from '../events/event-bus.ts';
@@ -169,6 +170,22 @@ export class RunService {
     return this.get(id);
   }
 
+  requests(id: string): RunRequestsResource {
+    this.find(id);
+    const { requests, dropped } = this.runs.listRequests(id);
+    return {
+      dropped,
+      requests: requests.map(({ method, url, resourceType, status, durationMs, failed }) => ({
+        method,
+        url,
+        resourceType,
+        status,
+        durationMs,
+        failed,
+      })),
+    };
+  }
+
   evidence(runId: string, stepId: string): RunEvidenceResource {
     this.find(runId);
     const step = this.runs.listSteps(runId).find((candidate) => candidate.stepId === stepId);
@@ -238,6 +255,14 @@ export class RunService {
         },
       );
       status = outcome.status;
+      this.runs.insertRequests(
+        outcome.requests.map((request, position) => ({
+          runId: active.run.id,
+          position,
+          ...request,
+        })),
+        outcome.droppedRequests,
+      );
     } catch (error) {
       this.logger.error('Run crashed', { error, runId: active.run.id });
     } finally {
@@ -255,9 +280,8 @@ export class RunService {
   ): Promise<Map<string, string>> {
     const used = new Set<string>();
     for (const step of workflow.steps) {
-      if (step.enabled && step.type === 'fill' && step.value.kind === 'variable') {
-        used.add(step.value.name);
-      }
+      if (!step.enabled) continue;
+      for (const name of stepVariableNames(step)) used.add(name);
     }
 
     const values = new Map<string, string>();

@@ -166,6 +166,26 @@ const migrations: readonly Migration[] = [
       ALTER TABLE workflow_run_steps ADD COLUMN detail TEXT;
     `,
   },
+  {
+    version: 7,
+    name: 'run_requests',
+    sql: `
+      -- Network requests seen during a run: no headers, no bodies, credentials in URLs hidden.
+      CREATE TABLE run_requests (
+        run_id TEXT NOT NULL REFERENCES workflow_runs(id) ON DELETE CASCADE,
+        position INTEGER NOT NULL CHECK (position >= 0),
+        method TEXT NOT NULL,
+        url TEXT NOT NULL,
+        resource_type TEXT NOT NULL,
+        status INTEGER,
+        duration_ms INTEGER,
+        failed INTEGER NOT NULL CHECK (failed IN (0, 1)),
+        PRIMARY KEY (run_id, position)
+      );
+      -- Requests dropped because the per-run limit was reached.
+      ALTER TABLE workflow_runs ADD COLUMN dropped_requests INTEGER NOT NULL DEFAULT 0;
+    `,
+  },
 ];
 
 export const schemaVersion = migrations.at(-1)?.version ?? 0;

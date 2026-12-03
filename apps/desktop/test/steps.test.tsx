@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { RunStepStatus, type RunStepResource } from '@vibetesting/contracts';
 import { StepType, type Step } from '@vibetesting/workflow-schema';
 import { StepList } from '../src/components/StepList.tsx';
@@ -81,5 +81,59 @@ describe('StepList', () => {
     );
     screen.getByRole('button', { name: 'Show screenshot' }).click();
     expect(shown).toEqual(['step-1']);
+  });
+});
+
+describe('network section of a run', () => {
+  it('lists failed requests first, only when asked', async () => {
+    const requests = [
+      {
+        method: 'GET',
+        url: 'http://x/ok',
+        resourceType: 'fetch',
+        status: 200,
+        durationMs: 5,
+        failed: false,
+      },
+      {
+        method: 'GET',
+        url: 'http://x/bad',
+        resourceType: 'fetch',
+        status: 500,
+        durationMs: 7,
+        failed: true,
+      },
+    ];
+    Object.defineProperty(window, '__TAURI_INTERNALS__', { value: {}, configurable: true });
+    vi.doMock('@tauri-apps/api/core', () => ({
+      invoke: () => Promise.resolve({ requests, dropped: 3 }),
+    }));
+    vi.resetModules();
+    const { RunView } = await import('../src/features/workflows/RunView.tsx');
+    render(
+      <RunView
+        run={
+          {
+            id: 'r1',
+            workflowId: 'w1',
+            version: 1,
+            status: 'failed',
+            startedAt: '2026-01-01T00:00:00.000Z',
+            finishedAt: null,
+            steps: [],
+          } as never
+        }
+        steps={[]}
+        onCancel={() => undefined}
+      />,
+    );
+    expect(screen.queryByRole('table')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show network requests' }));
+    expect(await screen.findByText('2 requests, 1 failed. 3 more were not recorded.')).toBeTruthy();
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows[0]?.textContent).toContain('/bad');
+    expect(rows[1]?.textContent).toContain('/ok');
+    Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
+    vi.doUnmock('@tauri-apps/api/core');
   });
 });

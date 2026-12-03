@@ -1,6 +1,6 @@
 import type { RunStatus, RunStepStatus } from '@vibetesting/contracts';
 import type { Database } from '../database.ts';
-import type { WorkflowRun, WorkflowRunStep } from '../entities.ts';
+import type { RunRequest, WorkflowRun, WorkflowRunStep } from '../entities.ts';
 
 interface RunRow extends Record<string, unknown> {
   id: string;
@@ -46,6 +46,17 @@ function toRunStep(row: RunStepRow): WorkflowRunStep {
   };
 }
 
+interface RequestRow extends Record<string, unknown> {
+  run_id: string;
+  position: number;
+  method: string;
+  url: string;
+  resource_type: string;
+  status: number | null;
+  duration_ms: number | null;
+  failed: number;
+}
+
 export class WorkflowRunRepository {
   constructor(private readonly database: Database) {}
 
@@ -89,6 +100,47 @@ export class WorkflowRunRepository {
        VALUES (:runId, :stepId, :position, :status, :errorKey, :detail, :screenshotPath, :usedFallback)`,
       { ...step, usedFallback: step.usedFallback ? 1 : 0 },
     );
+  }
+
+  /** Stores the requests of a run in order, and how many more were left out. */
+  insertRequests(requests: readonly RunRequest[], dropped: number): void {
+    for (const request of requests) {
+      this.database.run(
+        `INSERT INTO run_requests (run_id, position, method, url, resource_type, status, duration_ms, failed)
+         VALUES (:runId, :position, :method, :url, :resourceType, :status, :durationMs, :failed)`,
+        { ...request, failed: request.failed ? 1 : 0 },
+      );
+    }
+    const [first] = requests;
+    if (first) {
+      this.database.run('UPDATE workflow_runs SET dropped_requests = :dropped WHERE id = :runId', {
+        runId: first.runId,
+        dropped,
+      });
+    }
+  }
+
+  listRequests(runId: string): { requests: RunRequest[]; dropped: number } {
+    const requests = this.database
+      .all<RequestRow>('SELECT * FROM run_requests WHERE run_id = :runId ORDER BY position ASC', {
+        runId,
+      })
+      .map((row) => ({
+        runId: row.run_id,
+        position: row.position,
+        method: row.method,
+        url: row.url,
+        resourceType: row.resource_type,
+        status: row.status,
+        durationMs: row.duration_ms,
+        failed: row.failed === 1,
+      }));
+    const dropped =
+      this.database.get<{ dropped_requests: number }>(
+        'SELECT dropped_requests FROM workflow_runs WHERE id = :runId',
+        { runId },
+      )?.dropped_requests ?? 0;
+    return { requests, dropped };
   }
 
   listSteps(runId: string): WorkflowRunStep[] {

@@ -9,6 +9,7 @@ type RunHandlers = Pick<
   | typeof RpcMethod.RunsStart
   | typeof RpcMethod.RunsCancel
   | typeof RpcMethod.RunsEvidence
+  | typeof RpcMethod.RunsRequests
 >;
 
 export function createRunHandlers(runs: RunService): RunHandlers {
@@ -29,5 +30,8 @@ export function createRunHandlers(runs: RunService): RunHandlers {
 
     /** @rpc runs.evidence */
     [RpcMethod.RunsEvidence]: ({ runId, stepId }) => ({ result: runs.evidence(runId, stepId) }),
+
+    /** @rpc runs.requests */
+    [RpcMethod.RunsRequests]: ({ id }) => ({ result: runs.requests(id) }),
   };
 }

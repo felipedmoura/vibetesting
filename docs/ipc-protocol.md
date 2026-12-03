@@ -94,7 +94,14 @@ screenshot (`runs.evidence { runId, stepId }`, base64, at most 700 KB), the rema
 `skipped`. `usedFallback: true` on a passed step means the preferred locator no longer matched and
 a fallback did, so the workflow should be refreshed. A failed assertion also carries `detail`
 (`{ expected, actual }`, texts shorter than 200 characters, no secret values). Secret values used by `fill` steps are fetched
-through `secrets.get` at the start of the run and are never stored in the run history.
+through `secrets.get` at the start of the run and are never stored in the run history. The same goes
+for variables used as the expected text of an assertion.
+
+`runs.requests { id }` returns `{ requests, dropped }`: the network requests of a finished run
+(method, address, resource type, status, duration, `failed` for errors and status 400 or above), at
+most 500, in order. Headers and bodies are never recorded, the fragment is dropped and values of
+query parameters that look like credentials (token, key, secret, password, auth, session, sig,
+code) are replaced by `***` before anything is stored. `dropped` counts requests past the limit.
 
 ## Recorder
 

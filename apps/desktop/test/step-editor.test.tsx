@@ -71,13 +71,13 @@ describe('assertions in the step editor', () => {
     });
   });
 
-  it('offers only address and title checks after a step without an element', () => {
+  it('offers only page-level checks after a step without an element', () => {
     const navigate = { id: 'n1', type: StepType.Navigate, enabled: true, url: '/' } as Step;
     render(<StepEditor steps={[navigate]} variables={[]} onChange={() => undefined} />);
     const options = Array.from(
       (screen.getByLabelText('Kind of check') as HTMLSelectElement).options,
     ).map(({ value }) => value);
-    expect(options).toEqual(['url', 'title']);
+    expect(options).toEqual(['url', 'title', 'noFailedRequests']);
   });
 
   it('shows the expected and found values of a failed check', async () => {

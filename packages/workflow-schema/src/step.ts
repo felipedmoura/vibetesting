@@ -83,6 +83,11 @@ export const assertCheckSchema = z.discriminatedUnion('kind', [
     contains: z.string(Key.Required).min(1, Key.Required).max(2000, Key.TooLong),
   }),
   z.strictObject({
+    kind: z.literal('noFailedRequests'),
+    /** Only requests whose address contains this text count; absent = every request. */
+    urlContains: z.string().min(1, Key.Required).max(500, Key.TooLong).optional(),
+  }),
+  z.strictObject({
     kind: z.literal('title'),
     contains: z.string(Key.Required).min(1, Key.Required).max(500, Key.TooLong),
   }),
@@ -163,4 +168,16 @@ export const stepSchema = z.discriminatedUnion('type', [
 ]);
 
 export type Step = z.infer<typeof stepSchema>;
+
+/** Names of the environment variables a step reads when it runs. */
+export function stepVariableNames(step: Step): string[] {
+  if (step.type === StepType.Fill && step.value.kind === 'variable') return [step.value.name];
+  if (step.type === StepType.Assert) {
+    const { check } = step;
+    if ((check.kind === 'text' || check.kind === 'value') && check.expected.kind === 'variable') {
+      return [check.expected.name];
+    }
+  }
+  return [];
+}
 export type ValueSource = z.infer<typeof valueSourceSchema>;

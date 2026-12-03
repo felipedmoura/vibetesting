@@ -2,6 +2,7 @@ import type { Locator, Page } from 'playwright-core';
 import { RunErrorKey } from '@vibetesting/contracts';
 import type { AssertCheck, Locator as Target, ValueSource } from '@vibetesting/workflow-schema';
 import { candidatesOf, scopeOf, toPlaywrightLocator } from './locator-resolver.ts';
+import type { NetworkRecorder } from './network-recorder.ts';
 import { StepError } from './step-error.ts';
 
 const POLL_INTERVAL_MS = 100;
@@ -20,6 +21,7 @@ export interface AssertContext {
   page: Page;
   timeoutMs: number;
   resolveVariable(name: string): Promise<string | undefined>;
+  network?: NetworkRecorder | undefined;
 }
 
 interface Expected {
@@ -43,7 +45,7 @@ export async function runAssertion(check: AssertCheck, context: AssertContext): 
   const deadline = Date.now() + context.timeoutMs;
   let last: Probe;
   for (;;) {
-    last = await probe(check, context.page, expected?.value);
+    last = await probe(check, context, expected?.value);
     if (last.ok) return;
     if (Date.now() >= deadline) break;
     await sleep(POLL_INTERVAL_MS);
@@ -94,8 +96,27 @@ async function isVisible(page: Page, target: Target): Promise<boolean> {
   return (await present(page, target)).isVisible({ timeout: PROBE_TIMEOUT_MS }).catch(() => false);
 }
 
-async function probe(check: AssertCheck, page: Page, wanted: string | undefined): Promise<Probe> {
+async function probe(
+  check: AssertCheck,
+  context: AssertContext,
+  wanted: string | undefined,
+): Promise<Probe> {
+  const { page } = context;
   switch (check.kind) {
+    case 'noFailedRequests': {
+      const failures = context.network?.failures(check.urlContains) ?? [];
+      const shown = failures
+        .slice(0, 3)
+        .map((entry) => `${entry.method} ${entry.url} (${entry.status ?? 'no response'})`);
+      return {
+        ok: failures.length === 0,
+        expected: 'no failed requests',
+        actual:
+          failures.length === 0
+            ? 'none'
+            : `${failures.length} failed: ${shown.join('; ')}${failures.length > 3 ? '; ...' : ''}`,
+      };
+    }
     case 'visible': {
       const visible = await isVisible(page, check.target);
       return {

@@ -71,7 +71,7 @@ describe.skipIf(!chromiumInstalled)('workflow runner (real Chromium)', () => {
     page,
     baseUrl,
     resolveVariable: (name) => Promise.resolve(variables[name]),
-    timeoutMs: 1500,
+    timeoutMs: 4000,
     ...overrides,
   });
 

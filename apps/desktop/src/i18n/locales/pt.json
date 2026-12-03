@@ -325,7 +325,18 @@
       "failed": "Falhou",
       "skipped": "Ignorado"
     },
-    "assertionDetail": "Esperado {{expected}}; encontrado {{actual}}."
+    "assertionDetail": "Esperado {{expected}}; encontrado {{actual}}.",
+    "network": {
+      "show": "Mostrar requisições de rede",
+      "hide": "Ocultar requisições de rede",
+      "summary": "{{total}} requisições, {{failed}} com falha.",
+      "dropped": "Mais {{count}} não foram registradas.",
+      "method": "Método",
+      "address": "Endereço",
+      "status": "Status",
+      "time": "Tempo",
+      "noResponse": "sem resposta"
+    }
   },
   "steps": {
     "fragile": "frágil",
@@ -372,7 +383,9 @@
       "assertCountAtLeast": "Verificar que há pelo menos {{count}} de {{target}}",
       "assertCountEquals": "Verificar que há exatamente {{count}} de {{target}}",
       "assertUrl": "Verificar que o endereço contém {{text}}",
-      "assertTitle": "Verificar que o título da página contém {{text}}"
+      "assertTitle": "Verificar que o título da página contém {{text}}",
+      "assertNoFailedRequests": "Verificar que nenhuma requisição falhou",
+      "assertNoFailedRequestsTo": "Verificar que nenhuma requisição para {{text}} falhou"
     },
     "edit": {
       "moveUp": "Mover o passo {{index}} para cima",
@@ -446,7 +459,8 @@
         "text": "Texto do elemento",
         "count": "Quantidade de elementos",
         "url": "Endereço contém",
-        "title": "Título da página contém"
+        "title": "Título da página contém",
+        "noFailedRequests": "Nenhuma requisição falhou"
       },
       "titleContains": "O título contém",
       "comparison": "Comparação",
@@ -456,7 +470,9 @@
       "match": "O texto",
       "matchContains": "contém",
       "matchEquals": "é exatamente",
-      "expectedText": "Texto esperado"
+      "expectedText": "Texto esperado",
+      "requestsContain": "Só requisições para endereços que contêm",
+      "requestsContainHint": "Deixe vazio para verificar todas as requisições da execução até aqui."
     },
     "inFrame": "em um quadro (iframe)",
     "shot": {
@@ -573,5 +589,17 @@
     "discard": "Descartar rascunho",
     "shared": "Enviado ao provedor: {{pages}}",
     "warningStep": "Passo {{index}}: {{text}}"
+  },
+  "report": {
+    "title": "Relatório do teste",
+    "environment": "ambiente {{name}}",
+    "steps": "Passos",
+    "step": "Passo",
+    "result": "Resultado",
+    "network": "Rede",
+    "footer": "Gerado pelo VibeTesting em {{date}}.",
+    "privacy": "Capturas de tela e endereços podem mostrar dados exibidos pela página; compartilhe este arquivo com cuidado.",
+    "save": "Salvar relatório",
+    "saving": "Preparando…"
   }
 }

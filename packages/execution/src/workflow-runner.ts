@@ -2,6 +2,7 @@ import { RunStatus, RunStepStatus, type RunErrorKey } from '@vibetesting/contrac
 import type { Step, Workflow } from '@vibetesting/workflow-schema';
 import type { Page } from 'playwright-core';
 import { executeStep, type StepContext } from './step-executor.ts';
+import { NetworkRecorder, type RecordedRequest } from './network-recorder.ts';
 import { TabTracker } from './tab-tracker.ts';
 import { toStepError } from './step-error.ts';
 
@@ -43,6 +44,10 @@ export interface RunHooks {
 export interface RunOutcome {
   status: RunStatus;
   steps: StepResult[];
+  /** Requests the browser made during the run. */
+  requests: RecordedRequest[];
+  /** Requests not recorded because the limit was reached. */
+  droppedRequests: number;
 }
 
 /** Settles as soon as `signal` aborts, even if the underlying work is still running. */
@@ -68,6 +73,7 @@ export async function runWorkflow(
   hooks: RunHooks = {},
 ): Promise<RunOutcome> {
   const tabs = new TabTracker(context.page);
+  const network = new NetworkRecorder(context.page.context());
   const results: StepResult[] = [];
   let stopped: RunStatus | null = null;
 
@@ -98,7 +104,7 @@ export async function runWorkflow(
     const startedAt = Date.now();
     try {
       const { usedFallback } = await raceAbort(
-        executeStep(step, { ...context, page: tabs.active, tabs }),
+        executeStep(step, { ...context, page: tabs.active, tabs, network }),
         hooks.signal,
       );
       record({
@@ -141,5 +147,11 @@ export async function runWorkflow(
   }
 
   tabs.dispose();
-  return { status: stopped ?? RunStatus.Passed, steps: results };
+  network.dispose();
+  return {
+    status: stopped ?? RunStatus.Passed,
+    steps: results,
+    requests: [...network.entries()],
+    droppedRequests: network.droppedCount,
+  };
 }

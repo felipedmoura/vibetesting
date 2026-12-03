@@ -71,6 +71,10 @@ function describeAssertion(t: Translate, check: AssertCheck): string {
       return t('steps.summary.assertUrl', { text: shorten(check.contains) });
     case 'title':
       return t('steps.summary.assertTitle', { text: shorten(check.contains) });
+    case 'noFailedRequests':
+      return check.urlContains === undefined
+        ? t('steps.summary.assertNoFailedRequests')
+        : t('steps.summary.assertNoFailedRequestsTo', { text: shorten(check.urlContains) });
   }
 }
 

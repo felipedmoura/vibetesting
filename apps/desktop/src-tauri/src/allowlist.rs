@@ -28,6 +28,7 @@ pub const ALLOWED_METHODS: &[&str] = &[
     "runs.start",
     "runs.cancel",
     "runs.evidence",
+    "runs.requests",
     "pages.inspect",
     "pages.snapshot",
     "pages.list",

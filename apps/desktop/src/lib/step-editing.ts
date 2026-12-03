@@ -3,6 +3,7 @@ import {
   locatorCandidateSchema,
   locatorCandidates,
   locatorFrom,
+  stepVariableNames,
   type Locator,
   type LocatorCandidate,
   type Step,
@@ -155,7 +156,8 @@ export function newWaitStep(kind: WaitKind, after: Step | undefined, id: string)
   }
 }
 
-export type AssertKind = 'visible' | 'hidden' | 'text' | 'count' | 'url' | 'title';
+export type AssertKind =
+  'visible' | 'hidden' | 'text' | 'count' | 'url' | 'title' | 'noFailedRequests';
 
 /** A fresh assertion. Kinds about an element reuse the locator of the step they follow. */
 export function newAssertStep(
@@ -165,6 +167,7 @@ export function newAssertStep(
 ): Step | undefined {
   const base = { id, enabled: true, type: StepType.Assert } as const;
   if (kind === 'url') return { ...base, check: { kind: 'url', contains: '/' } };
+  if (kind === 'noFailedRequests') return { ...base, check: { kind: 'noFailedRequests' } };
   if (kind === 'title') return { ...base, check: { kind: 'title', contains: 'Title' } };
   const target = after ? locatorSlots(after).at(-1)?.locator : undefined;
   if (!target) return undefined;
@@ -230,8 +233,9 @@ export function missingVariables(
   const known = new Set(variables.map(({ name }) => name));
   const missing = new Set<string>();
   for (const step of steps) {
-    if (step.type === StepType.Fill && step.value.kind === 'variable' && step.enabled) {
-      if (!known.has(step.value.name)) missing.add(step.value.name);
+    if (!step.enabled) continue;
+    for (const name of stepVariableNames(step)) {
+      if (!known.has(name)) missing.add(name);
     }
   }
   return [...missing];

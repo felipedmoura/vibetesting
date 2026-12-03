@@ -308,8 +308,8 @@ function AddAssert({ after, onAdd }: { after: Step; onAdd: (step: Step) => void 
   const [kind, setKind] = useState<AssertKind>('url');
   const hasTarget = locatorSlots(after).length > 0;
   const kinds: AssertKind[] = hasTarget
-    ? ['visible', 'hidden', 'text', 'count', 'url', 'title']
-    : ['url', 'title'];
+    ? ['visible', 'hidden', 'text', 'count', 'url', 'title', 'noFailedRequests']
+    : ['url', 'title', 'noFailedRequests'];
 
   return (
     <div className="row step-add-wait">
@@ -578,6 +578,27 @@ function AssertParams({
         value={check.contains}
         onChange={(contains) => set({ ...check, contains })}
       />
+    );
+  }
+  if (check.kind === 'noFailedRequests') {
+    return (
+      <Field label={t('steps.edit.requestsContain')} hint={t('steps.edit.requestsContainHint')}>
+        {({ id, describedBy }) => (
+          <input
+            id={id}
+            className="input mono"
+            aria-describedby={describedBy}
+            value={check.urlContains ?? ''}
+            onChange={(event) =>
+              set(
+                event.target.value === ''
+                  ? { kind: 'noFailedRequests' }
+                  : { kind: 'noFailedRequests', urlContains: event.target.value },
+              )
+            }
+          />
+        )}
+      </Field>
     );
   }
   if (check.kind === 'count') {

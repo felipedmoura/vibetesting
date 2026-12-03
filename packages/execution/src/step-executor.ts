@@ -1,6 +1,7 @@
 import type { Page } from 'playwright-core';
 import { RunErrorKey } from '@vibetesting/contracts';
 import { StepType, type Step } from '@vibetesting/workflow-schema';
+import type { NetworkRecorder } from './network-recorder.ts';
 import type { TabTracker } from './tab-tracker.ts';
 import { runAssertion } from './assertion.ts';
 import { resolveLocator, scopeOf, toPlaywrightLocator } from './locator-resolver.ts';
@@ -16,6 +17,8 @@ export interface StepContext {
   timeoutMs: number;
   /** Needed by `switchTab` steps; `runWorkflow` provides it. */
   tabs?: TabTracker;
+  /** Needed by `noFailedRequests` assertions; `runWorkflow` provides it. */
+  network?: NetworkRecorder;
 }
 
 export interface StepExecution {

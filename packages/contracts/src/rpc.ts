@@ -20,6 +20,7 @@ import {
   type ProjectResource,
   type RecorderDraftResource,
   type RunEvidenceResource,
+  type RunRequestsResource,
   type RunResource,
   type RunStepFinishedResource,
   type RunSummaryResource,
@@ -148,6 +149,7 @@ export const rpcParamSchemas = {
   [RpcMethod.RunsStart]: startRunDataSchema,
   [RpcMethod.RunsCancel]: byIdSchema,
   [RpcMethod.RunsEvidence]: runEvidenceDataSchema,
+  [RpcMethod.RunsRequests]: byIdSchema,
   [RpcMethod.PagesInspect]: inspectPageDataSchema,
   [RpcMethod.PagesSnapshot]: inspectPageDataSchema,
   [RpcMethod.PagesList]: listPagesDataSchema,
@@ -196,6 +198,7 @@ export interface RpcResults {
   [RpcMethod.RunsStart]: RunResource;
   [RpcMethod.RunsCancel]: RunResource;
   [RpcMethod.RunsEvidence]: RunEvidenceResource;
+  [RpcMethod.RunsRequests]: RunRequestsResource;
   [RpcMethod.PagesInspect]: PageInspectionResource;
   /** The last reading kept for the page, or null when it was never read. */
   [RpcMethod.PagesSnapshot]: PageInspectionResource | null;

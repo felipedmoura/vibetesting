@@ -8,6 +8,7 @@ import {
   locatorFrom,
   parseWorkflow,
   stepSchema,
+  stepVariableNames,
 } from '../src/index.ts';
 
 const uuid = (n: number) => `0b6f1a52-3c2d-4e8f-9a1b-${String(n).padStart(12, '0')}`;
@@ -168,6 +169,9 @@ describe('frames and tabs', () => {
     ).toBe(true);
     expect(assertion({ kind: 'count', target, comparison: 'atLeast', n: 2 })).toBe(true);
     expect(assertion({ kind: 'count', target, comparison: 'atLeast', n: -1 })).toBe(false);
+    expect(assertion({ kind: 'noFailedRequests' })).toBe(true);
+    expect(assertion({ kind: 'noFailedRequests', urlContains: '/api' })).toBe(true);
+    expect(assertion({ kind: 'noFailedRequests', urlContains: '' })).toBe(false);
     expect(assertion({ kind: 'url', contains: '' })).toBe(false);
     expect(assertion({ kind: 'title', contains: 'Home', extra: 1 })).toBe(false);
     expect(assertion({ kind: 'script', code: 'x' })).toBe(false);
@@ -177,5 +181,29 @@ describe('frames and tabs', () => {
     expect(stepSchema.safeParse({ id: uuid(6), type: 'switchTab', to: 'other' }).success).toBe(
       false,
     );
+  });
+});
+
+describe('stepVariableNames', () => {
+  it('lists the variables a step reads, including those of assertions', () => {
+    const target = { strategy: 'text', value: 'x', fallbacks: [] };
+    const parse = (step: object) => stepSchema.parse({ id: uuid(9), ...step });
+    expect(
+      stepVariableNames(
+        parse({ type: 'fill', target, value: { kind: 'variable', name: 'PASSWORD' } }),
+      ),
+    ).toEqual(['PASSWORD']);
+    expect(
+      stepVariableNames(
+        parse({
+          type: 'assert',
+          check: { kind: 'value', target, expected: { kind: 'variable', name: 'EMAIL' } },
+        }),
+      ),
+    ).toEqual(['EMAIL']);
+    expect(stepVariableNames(parse({ type: 'navigate', url: '/' }))).toEqual([]);
+    expect(
+      stepVariableNames(parse({ type: 'assert', check: { kind: 'url', contains: '/' } })),
+    ).toEqual([]);
   });
 });

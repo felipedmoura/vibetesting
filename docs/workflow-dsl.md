@@ -68,15 +68,16 @@ Navigation obeys the environment allowlist: a step that leaves the allowed domai
 An `assert` step verifies the page and never changes it. It retries until the step timeout, so slow
 rendering does not fail it, and reports the last value seen.
 
-| `check.kind` | Fields                                                                     |
-| ------------ | -------------------------------------------------------------------------- |
-| `visible`    | `target`.                                                                  |
-| `hidden`     | `target`: absent or not visible.                                           |
-| `text`       | `target`, `match` (`contains` or `equals`), `expected` (text or variable). |
-| `value`      | `target` (an input), `expected` (text or variable).                        |
-| `count`      | `target`, `comparison` (`equals` or `atLeast`), `n` (0 to 1000).           |
-| `url`        | `contains`.                                                                |
-| `title`      | `contains`.                                                                |
+| `check.kind`       | Fields                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| `visible`          | `target`.                                                                                 |
+| `hidden`           | `target`: absent or not visible.                                                          |
+| `text`             | `target`, `match` (`contains` or `equals`), `expected` (text or variable).                |
+| `value`            | `target` (an input), `expected` (text or variable).                                       |
+| `count`            | `target`, `comparison` (`equals` or `atLeast`), `n` (0 to 1000).                          |
+| `url`              | `contains`.                                                                               |
+| `title`            | `contains`.                                                                               |
+| `noFailedRequests` | optional `urlContains`: no request so far in the run (to addresses containing it) failed. |
 
 A failed assertion has the key `errors.run.assertion_failed` and a `detail` with `expected` and
 `actual`. When the expected text is a variable, the detail shows `$NAME` and masks the value, so a

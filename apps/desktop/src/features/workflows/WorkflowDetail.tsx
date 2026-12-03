@@ -285,7 +285,13 @@ export function WorkflowDetail({
       </section>
 
       {current ? (
-        <RunView run={current} steps={steps} onCancel={() => void automation.cancelRun()} />
+        <RunView
+          run={current}
+          steps={steps}
+          workflowName={workflow.name}
+          environmentName={environment?.name ?? ''}
+          onCancel={() => void automation.cancelRun()}
+        />
       ) : null}
 
       <section className="panel">
