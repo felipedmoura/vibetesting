@@ -4,6 +4,7 @@ import { RpcMethod, type ProjectResource } from '@vibetesting/contracts';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
 import { NavigationRestrictionField } from '../../components/NavigationRestrictionField.tsx';
+import { Limits, cleanLine, cleanText, normalizeUrl } from '../../lib/input-filters.ts';
 import {
   engineRequest,
   toEngineRequestError,
@@ -73,13 +74,19 @@ export function ProjectForm({ project, onSaved, onCancel }: ProjectFormProps) {
         <h2>{project ? t('projects.editTitle') : t('projects.createTitle')}</h2>
       </div>
       <div className="panel-body stack">
-        <Field label={t('projects.name')} errorKey={error?.issueFor('name')}>
+        <Field
+          label={t('projects.name')}
+          tip={t('projects.nameTip')}
+          counter={{ value: name.length, max: Limits.name }}
+          errorKey={error?.issueFor('name')}
+        >
           {({ id, invalid, describedBy }) => (
             <input
               id={id}
               className="input"
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              maxLength={Limits.name}
+              onChange={(event) => setName(cleanLine(event.target.value))}
               aria-invalid={invalid}
               aria-describedby={describedBy}
               placeholder={t('projects.namePlaceholder')}
@@ -90,6 +97,7 @@ export function ProjectForm({ project, onSaved, onCancel }: ProjectFormProps) {
         <Field
           label={t('projects.description')}
           trailing={<span className="faint"> · {t('common.optional')}</span>}
+          counter={{ value: description.length, max: Limits.description }}
           errorKey={error?.issueFor('description')}
         >
           {({ id, invalid, describedBy }) => (
@@ -97,7 +105,9 @@ export function ProjectForm({ project, onSaved, onCancel }: ProjectFormProps) {
               id={id}
               className="textarea"
               value={description}
-              onChange={(event) => setDescription(event.target.value)}
+              maxLength={Limits.description}
+              placeholder={t('projects.descriptionPlaceholder')}
+              onChange={(event) => setDescription(cleanText(event.target.value))}
               aria-invalid={invalid}
               aria-describedby={describedBy}
             />
@@ -115,7 +125,9 @@ export function ProjectForm({ project, onSaved, onCancel }: ProjectFormProps) {
                     id={id}
                     className="input"
                     value={environmentName}
-                    onChange={(event) => setEnvironmentName(event.target.value)}
+                    maxLength={Limits.name}
+                    placeholder={t('environments.namePlaceholder')}
+                    onChange={(event) => setEnvironmentName(cleanLine(event.target.value))}
                     aria-invalid={invalid}
                     aria-describedby={describedBy}
                   />
@@ -123,6 +135,7 @@ export function ProjectForm({ project, onSaved, onCancel }: ProjectFormProps) {
               </Field>
               <Field
                 label={t('environments.baseUrl')}
+                tip={t('environments.baseUrlTip')}
                 hint={t('projects.initialEnvironmentHint')}
                 errorKey={error?.issueFor('initialEnvironment.baseUrl')}
               >
@@ -130,9 +143,13 @@ export function ProjectForm({ project, onSaved, onCancel }: ProjectFormProps) {
                   <input
                     id={id}
                     className="input mono"
-                    type="url"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    maxLength={Limits.url}
                     value={baseUrl}
-                    onChange={(event) => setBaseUrl(event.target.value)}
+                    onChange={(event) => setBaseUrl(event.target.value.replace(/\s/g, ''))}
+                    onBlur={() => setBaseUrl(normalizeUrl(baseUrl))}
                     aria-invalid={invalid}
                     aria-describedby={describedBy}
                     placeholder="https://staging.example.com"

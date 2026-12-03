@@ -36,7 +36,8 @@
     "archived": "Arquivado",
     "archive": "Arquivar",
     "restore": "Restaurar",
-    "noMatches": "Nada corresponde à busca ou aos filtros."
+    "noMatches": "Nada corresponde à busca ou aos filtros.",
+    "counter": "{{count}}/{{max}}"
   },
   "engine": {
     "online": "Motor ativo",
@@ -213,7 +214,9 @@
     "deleteBody": "“{{name}}” e todos os seus ambientes e variáveis serão excluídos permanentemente. Os segredos armazenados são removidos do cofre do sistema.",
     "deleteWorkflows_one": "{{count}} gravação também será excluída.",
     "deleteWorkflows_other": "{{count}} gravações também serão excluídas.",
-    "search": "Buscar projetos…"
+    "search": "Buscar projetos…",
+    "nameTip": "Um nome curto para a aplicação ou site que você está testando. Gravações e ambientes ficam agrupados nele.",
+    "descriptionPlaceholder": "O que este projeto cobre (opcional)"
   },
   "environments": {
     "title": "Ambientes",
@@ -247,7 +250,10 @@
     "restrictNavigationHint": "Mantém o navegador de teste na sua aplicação: páginas de qualquer outro host são bloqueadas, então um teste não sai para sites que você não esperava. Desligue para permitir qualquer endereço.",
     "allowedDomainsUnused": "Não é usado enquanto a restrição está desligada.",
     "navigationUnrestricted": "A navegação não é restrita.",
-    "search": "Buscar ambientes…"
+    "search": "Buscar ambientes…",
+    "namePlaceholder": "ex.: Homologação",
+    "baseUrlTip": "O endereço onde o site roda. O esquema é adicionado por você (https://, ou http:// para localhost). As gravações o usam para endereços relativos como /login.",
+    "domainsTip": "Hosts que o navegador pode abrir além do endereço base, um por linha. Use *.exemplo.com para todos os subdomínios. Os endereços são limpos ao sair do campo."
   },
   "variables": {
     "title": "Variáveis",
@@ -261,7 +267,11 @@
     "secretStored": "armazenada",
     "secretMissing": "valor ausente",
     "secretHint": "Salvo diretamente no cofre de senhas do sistema. O VibeTesting nunca o grava em disco nem o envia a lugar algum.",
-    "deleteLabel": "Excluir variável {{name}}"
+    "deleteLabel": "Excluir variável {{name}}",
+    "nameTip": "Letras, números e sublinhados; é escrito em maiúsculas para você. Os passos o chamam de $NOME.",
+    "valuePlaceholder": "ex.: ana@exemplo.com",
+    "secretPlaceholder": "Guardado no chaveiro do sistema",
+    "secretTip": "Valores secretos vão para o chaveiro do sistema operacional, nunca são mostrados de novo nem gravados em logs ou exportações."
   },
   "settings": {
     "title": "Configurações",
@@ -293,7 +303,9 @@
       "saved": "Salvo.",
       "test": "Testar conexão",
       "testing": "Testando…",
-      "testOk": "O provedor respondeu."
+      "testOk": "O provedor respondeu.",
+      "modelTip": "O nome exato do modelo no seu provedor, por exemplo o da documentação dele. Se estiver em dúvida, deixe o sugerido.",
+      "apiKeyTip": "Espaços e quebras de linha são removidos. A chave fica no chaveiro do sistema, não no banco do app."
     }
   },
   "languages": {
@@ -338,7 +350,8 @@
       "data": "Dados de teste",
       "runs": "Execuções"
     },
-    "archivedCannotRun": "Arquivada: restaure a gravação para executá-la."
+    "archivedCannotRun": "Arquivada: restaure a gravação para executá-la.",
+    "nameTip": "Os nomes devem ser únicos no projeto. Escolha algo que diga o que a gravação verifica."
   },
   "runs": {
     "start": "Executar",
@@ -361,6 +374,7 @@
       "failed": "Falhou",
       "cancelled": "Cancelada"
     },
+    "statusFilter": "Resultado",
     "step_status": {
       "passed": "Passou",
       "failed": "Falhou",
@@ -378,7 +392,9 @@
       "time": "Tempo",
       "noResponse": "sem resposta"
     },
-    "row": "linha de dados {{row}}"
+    "row": "linha de dados {{row}}",
+    "search": "Buscar execuções…",
+    "allStatuses": "Todos os resultados"
   },
   "steps": {
     "fragile": "frágil",
@@ -637,7 +653,8 @@
     "undo": "Desfazer última alteração",
     "discard": "Descartar rascunho",
     "shared": "Enviado ao provedor: {{pages}}",
-    "warningStep": "Passo {{index}}: {{text}}"
+    "warningStep": "Passo {{index}}: {{text}}",
+    "promptTip": "Descreva em linguagem simples o que testar: aonde ir, o que fazer e o que deve ser verdade no final. Não digite senhas aqui."
   },
   "report": {
     "title": "Relatório do teste",

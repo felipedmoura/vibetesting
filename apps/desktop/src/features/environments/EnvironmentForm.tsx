@@ -10,6 +10,7 @@ import {
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
 import { NavigationRestrictionField } from '../../components/NavigationRestrictionField.tsx';
+import { Limits, cleanLine, normalizeDomains, normalizeUrl } from '../../lib/input-filters.ts';
 import {
   engineRequest,
   toEngineRequestError,
@@ -92,13 +93,19 @@ export function EnvironmentForm({
   return (
     <form className="stack" onSubmit={(event) => void submit(event)} noValidate>
       <div className="grid-2">
-        <Field label={t('environments.name')} errorKey={error?.issueFor('name')}>
+        <Field
+          label={t('environments.name')}
+          counter={{ value: name.length, max: Limits.name }}
+          errorKey={error?.issueFor('name')}
+        >
           {({ id, invalid, describedBy }) => (
             <input
               id={id}
               className="input"
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              maxLength={Limits.name}
+              placeholder={t('environments.namePlaceholder')}
+              onChange={(event) => setName(cleanLine(event.target.value))}
               aria-invalid={invalid}
               aria-describedby={describedBy}
               autoFocus={!environment}
@@ -122,14 +129,22 @@ export function EnvironmentForm({
           )}
         </Field>
       </div>
-      <Field label={t('environments.baseUrl')} errorKey={error?.issueFor('baseUrl')}>
+      <Field
+        label={t('environments.baseUrl')}
+        tip={t('environments.baseUrlTip')}
+        errorKey={error?.issueFor('baseUrl')}
+      >
         {({ id, invalid, describedBy }) => (
           <input
             id={id}
             className="input mono"
-            type="url"
+            inputMode="url"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={Limits.url}
             value={baseUrl}
-            onChange={(event) => setBaseUrl(event.target.value)}
+            onChange={(event) => setBaseUrl(event.target.value.replace(/\s/g, ''))}
+            onBlur={() => setBaseUrl(normalizeUrl(baseUrl))}
             aria-invalid={invalid}
             aria-describedby={describedBy}
             placeholder="https://staging.example.com"
@@ -142,6 +157,7 @@ export function EnvironmentForm({
       />
       <Field
         label={t('environments.allowedDomains')}
+        tip={t('environments.domainsTip')}
         hint={
           restrictNavigation
             ? t('environments.allowedDomainsHint')
@@ -155,7 +171,10 @@ export function EnvironmentForm({
             className="textarea mono"
             disabled={!restrictNavigation}
             value={domains}
+            spellCheck={false}
+            autoCapitalize="none"
             onChange={(event) => setDomains(event.target.value)}
+            onBlur={() => setDomains(normalizeDomains(domains))}
             aria-invalid={invalid}
             aria-describedby={describedBy}
             placeholder={'auth.example.com\n*.example-cdn.com'}

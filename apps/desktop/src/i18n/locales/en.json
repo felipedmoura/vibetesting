@@ -36,7 +36,8 @@
     "archived": "Archived",
     "archive": "Archive",
     "restore": "Restore",
-    "noMatches": "Nothing matches your search or filters."
+    "noMatches": "Nothing matches your search or filters.",
+    "counter": "{{count}}/{{max}}"
   },
   "engine": {
     "online": "Engine online",
@@ -213,7 +214,9 @@
     "deleteBody": "“{{name}}” and all of its environments and variables will be permanently deleted. Stored secrets are removed from the keychain.",
     "deleteWorkflows_one": "{{count}} recording will be deleted too.",
     "deleteWorkflows_other": "{{count}} recordings will be deleted too.",
-    "search": "Search projects…"
+    "search": "Search projects…",
+    "nameTip": "A short name for the application or site you are testing. Recordings and environments are grouped under it.",
+    "descriptionPlaceholder": "What this project covers (optional)"
   },
   "environments": {
     "title": "Environments",
@@ -247,7 +250,10 @@
     "restrictNavigationHint": "Keeps the test browser on your application: pages on any other host are blocked, so a test cannot wander off to sites you did not expect. Turn it off to let the browser open any address.",
     "allowedDomainsUnused": "Not used while the restriction is off.",
     "navigationUnrestricted": "Navigation is not restricted.",
-    "search": "Search environments…"
+    "search": "Search environments…",
+    "namePlaceholder": "e.g. Staging",
+    "baseUrlTip": "The address where the site runs. The scheme is added for you (https://, or http:// for localhost). Recordings use it for relative addresses like /login.",
+    "domainsTip": "Hostnames the browser may open besides the base address, one per line. Use *.example.com for every subdomain. Addresses are cleaned up as you leave the field."
   },
   "variables": {
     "title": "Variables",
@@ -261,7 +267,11 @@
     "secretStored": "stored",
     "secretMissing": "value missing",
     "secretHint": "Saved directly to the system keychain. It is never written to disk by VibeTesting or sent anywhere.",
-    "deleteLabel": "Delete variable {{name}}"
+    "deleteLabel": "Delete variable {{name}}",
+    "nameTip": "Letters, numbers and underscores; it is written in capitals for you. Steps refer to it as $NAME.",
+    "valuePlaceholder": "e.g. ana@example.com",
+    "secretPlaceholder": "Stored in your system keychain",
+    "secretTip": "Secret values go to your operating system keychain, are never shown again and never written to logs or exports."
   },
   "settings": {
     "title": "Settings",
@@ -293,7 +303,9 @@
       "saved": "Saved.",
       "test": "Test connection",
       "testing": "Testing…",
-      "testOk": "The provider answered."
+      "testOk": "The provider answered.",
+      "modelTip": "The exact model name from your provider, for example the one in its documentation. Leave the suggested one if unsure.",
+      "apiKeyTip": "Spaces and line breaks are removed. The key is saved in your system keychain, not in the app database."
     }
   },
   "languages": {
@@ -338,7 +350,8 @@
       "data": "Test data",
       "runs": "Runs"
     },
-    "archivedCannotRun": "Archived: restore this recording to run it."
+    "archivedCannotRun": "Archived: restore this recording to run it.",
+    "nameTip": "Names must be unique in the project. Pick something that says what the recording checks."
   },
   "runs": {
     "start": "Run",
@@ -361,6 +374,7 @@
       "failed": "Failed",
       "cancelled": "Cancelled"
     },
+    "statusFilter": "Result",
     "step_status": {
       "passed": "Passed",
       "failed": "Failed",
@@ -378,7 +392,9 @@
       "time": "Time",
       "noResponse": "no response"
     },
-    "row": "data row {{row}}"
+    "row": "data row {{row}}",
+    "search": "Search runs…",
+    "allStatuses": "All results"
   },
   "steps": {
     "fragile": "fragile",
@@ -637,7 +653,8 @@
     "undo": "Undo last change",
     "discard": "Discard draft",
     "shared": "Sent to the provider: {{pages}}",
-    "warningStep": "Step {{index}}: {{text}}"
+    "warningStep": "Step {{index}}: {{text}}",
+    "promptTip": "Describe what to test in plain language: where to go, what to do and what should be true at the end. Do not type passwords here."
   },
   "report": {
     "title": "Test report",

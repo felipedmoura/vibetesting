@@ -7,6 +7,8 @@ interface FieldProps {
   hint?: string | undefined;
   /** Longer explanation shown in a "?" bubble next to the label. */
   tip?: string | undefined;
+  /** Shows "used/max" once the text gets close to its limit. */
+  counter?: { value: number; max: number } | undefined;
   /** Translation key of a validation error. */
   errorKey?: string | undefined;
   children: (props: { id: string; invalid: boolean; describedBy?: string }) => ReactElement;
@@ -14,18 +16,27 @@ interface FieldProps {
 }
 
 /** Label, control, hint and translated validation error, accessibly linked. */
-export function Field({ label, hint, tip, errorKey, children, trailing }: FieldProps) {
+export function Field({ label, hint, tip, counter, errorKey, children, trailing }: FieldProps) {
   const { t } = useTranslation();
   const id = useId();
   const messageId = `${id}-message`;
   const hasMessage = Boolean(errorKey ?? hint);
 
   return (
-    <label className="field" htmlFor={id}>
-      <span>
-        {label}
+    <div className="field">
+      <span className="field-label">
+        <label htmlFor={id}>{label}</label>
         {tip ? <InfoTip text={tip} label={t('common.moreInfoAbout', { name: label })} /> : null}
         {trailing}
+        {counter && counter.value >= counter.max * 0.8 ? (
+          <span
+            className="field-counter"
+            data-full={counter.value >= counter.max || undefined}
+            aria-live="polite"
+          >
+            {t('common.counter', { count: counter.value, max: counter.max })}
+          </span>
+        ) : null}
       </span>
       {children({
         id,
@@ -39,6 +50,6 @@ export function Field({ label, hint, tip, errorKey, children, trailing }: FieldP
       ) : hint ? (
         <small id={messageId}>{hint}</small>
       ) : null}
-    </label>
+    </div>
   );
 }

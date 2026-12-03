@@ -10,6 +10,8 @@ import {
   type RecorderDraftResource,
   type WorkflowResource,
 } from '@vibetesting/contracts';
+import { InfoTip } from '../../components/InfoTip.tsx';
+import { cleanText } from '../../lib/input-filters.ts';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import {
   engineRequest,
@@ -223,16 +225,26 @@ export function AiBuilderPanel({
         <p className="muted" style={{ margin: 0 }}>
           {t('builder.hint')}
         </p>
-        <label className="field">
-          <span className="field-label">{t('builder.prompt')}</span>
+        <div className="field">
+          <span className="field-label">
+            <label htmlFor="ai-instruction">{t('builder.prompt')}</label>
+            <InfoTip text={t('builder.promptTip')} />
+            {instruction.length >= 3200 ? (
+              <span className="field-counter" data-full={instruction.length >= 4000 || undefined}>
+                {t('common.counter', { count: instruction.length, max: 4000 })}
+              </span>
+            ) : null}
+          </span>
           <textarea
+            id="ai-instruction"
             className="input"
             rows={3}
+            maxLength={4000}
             value={instruction}
             placeholder={t('builder.placeholder')}
-            onChange={(event) => setInstruction(event.target.value)}
+            onChange={(event) => setInstruction(cleanText(event.target.value, 4000))}
           />
-        </label>
+        </div>
         {!sharingNever ? (
           <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
             <legend className="field-label">{t('builder.pages')}</legend>

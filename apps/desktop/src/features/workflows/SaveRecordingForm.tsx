@@ -21,6 +21,7 @@ import {
   toEngineRequestError,
   type EngineRequestError,
 } from '../../lib/engine-client.ts';
+import { Limits, cleanLine } from '../../lib/input-filters.ts';
 import { looksSecret } from '../../lib/variables.ts';
 import { Warnings } from './RecorderPanel.tsx';
 import { StepVariableForm } from './StepVariableForm.tsx';
@@ -198,6 +199,8 @@ export function SaveRecordingForm({
         ) : null}
         <Field
           label={t('workflows.name')}
+          tip={t('workflows.nameTip')}
+          counter={{ value: name.length, max: Limits.name }}
           errorKey={
             error?.issueFor('name') ??
             (error?.key === 'errors.workflow.name_taken' ? error.key : undefined)
@@ -208,7 +211,8 @@ export function SaveRecordingForm({
               id={id}
               className="input"
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              maxLength={Limits.name}
+              onChange={(event) => setName(cleanLine(event.target.value))}
               aria-invalid={invalid}
               aria-describedby={describedBy}
               placeholder={t('workflows.namePlaceholder')}

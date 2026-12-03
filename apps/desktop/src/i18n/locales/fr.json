@@ -36,7 +36,8 @@
     "archived": "Archivé",
     "archive": "Archiver",
     "restore": "Restaurer",
-    "noMatches": "Rien ne correspond à la recherche ou aux filtres."
+    "noMatches": "Rien ne correspond à la recherche ou aux filtres.",
+    "counter": "{{count}}/{{max}}"
   },
   "engine": {
     "online": "Moteur actif",
@@ -215,7 +216,9 @@
     "deleteWorkflows_one": "{{count}} enregistrement sera aussi supprimé.",
     "deleteWorkflows_other": "{{count}} enregistrements seront aussi supprimés.",
     "deleteWorkflows_many": "{{count}} enregistrements seront aussi supprimés.",
-    "search": "Rechercher un projet…"
+    "search": "Rechercher un projet…",
+    "nameTip": "Un nom court pour l’application ou le site testé. Les enregistrements et environnements y sont regroupés.",
+    "descriptionPlaceholder": "Ce que couvre ce projet (facultatif)"
   },
   "environments": {
     "title": "Environnements",
@@ -250,7 +253,10 @@
     "restrictNavigationHint": "Garde le navigateur de test sur votre application : les pages de tout autre hôte sont bloquées, un test ne peut donc pas partir vers des sites inattendus. Désactivez pour autoriser n’importe quelle adresse.",
     "allowedDomainsUnused": "Non utilisé tant que la restriction est désactivée.",
     "navigationUnrestricted": "La navigation n’est pas restreinte.",
-    "search": "Rechercher un environnement…"
+    "search": "Rechercher un environnement…",
+    "namePlaceholder": "ex. : Préproduction",
+    "baseUrlTip": "L’adresse où le site fonctionne. Le schéma est ajouté pour vous (https://, ou http:// pour localhost). Les enregistrements l’utilisent pour les adresses relatives comme /login.",
+    "domainsTip": "Hôtes que le navigateur peut ouvrir en plus de l’adresse de base, un par ligne. Utilisez *.exemple.com pour tous les sous-domaines. Les adresses sont nettoyées en quittant le champ."
   },
   "variables": {
     "title": "Variables",
@@ -264,7 +270,11 @@
     "secretStored": "enregistrée",
     "secretMissing": "valeur manquante",
     "secretHint": "Enregistrée directement dans le trousseau du système. VibeTesting ne l’écrit jamais sur le disque et ne l’envoie nulle part.",
-    "deleteLabel": "Supprimer la variable {{name}}"
+    "deleteLabel": "Supprimer la variable {{name}}",
+    "nameTip": "Lettres, chiffres et tirets bas ; le nom est mis en majuscules pour vous. Les étapes l’appellent $NOM.",
+    "valuePlaceholder": "ex. : ana@exemple.com",
+    "secretPlaceholder": "Stocké dans le trousseau du système",
+    "secretTip": "Les valeurs secrètes vont dans le trousseau du système, ne sont plus jamais affichées ni écrites dans les journaux ou exports."
   },
   "settings": {
     "title": "Paramètres",
@@ -296,7 +306,9 @@
       "saved": "Enregistré.",
       "test": "Tester la connexion",
       "testing": "Test en cours…",
-      "testOk": "Le fournisseur a répondu."
+      "testOk": "Le fournisseur a répondu.",
+      "modelTip": "Le nom exact du modèle chez votre fournisseur, par exemple celui de sa documentation. En cas de doute, gardez celui proposé.",
+      "apiKeyTip": "Les espaces et retours à la ligne sont supprimés. La clé est enregistrée dans le trousseau du système, pas dans la base de l’application."
     }
   },
   "languages": {
@@ -342,7 +354,8 @@
       "data": "Données de test",
       "runs": "Exécutions"
     },
-    "archivedCannotRun": "Archivé : restaurez l’enregistrement pour l’exécuter."
+    "archivedCannotRun": "Archivé : restaurez l’enregistrement pour l’exécuter.",
+    "nameTip": "Les noms doivent être uniques dans le projet. Choisissez ce qui dit ce que l’enregistrement vérifie."
   },
   "runs": {
     "start": "Exécuter",
@@ -365,6 +378,7 @@
       "failed": "Échouée",
       "cancelled": "Annulée"
     },
+    "statusFilter": "Résultat",
     "step_status": {
       "passed": "Réussie",
       "failed": "Échouée",
@@ -382,7 +396,9 @@
       "time": "Durée",
       "noResponse": "sans réponse"
     },
-    "row": "ligne de données {{row}}"
+    "row": "ligne de données {{row}}",
+    "search": "Rechercher une exécution…",
+    "allStatuses": "Tous les résultats"
   },
   "steps": {
     "fragile": "fragile",
@@ -644,7 +660,8 @@
     "undo": "Annuler la dernière modification",
     "discard": "Abandonner le brouillon",
     "shared": "Envoyé au fournisseur : {{pages}}",
-    "warningStep": "Étape {{index}} : {{text}}"
+    "warningStep": "Étape {{index}} : {{text}}",
+    "promptTip": "Décrivez simplement quoi tester : où aller, quoi faire et ce qui doit être vrai à la fin. Ne saisissez pas de mots de passe ici."
   },
   "report": {
     "title": "Rapport du test",

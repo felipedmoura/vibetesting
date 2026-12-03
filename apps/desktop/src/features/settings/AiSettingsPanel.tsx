@@ -10,6 +10,7 @@ import {
 } from '@vibetesting/contracts';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
+import { Limits, cleanLine, cleanSecret, normalizeUrl } from '../../lib/input-filters.ts';
 import {
   engineRequest,
   toEngineRequestError,
@@ -227,13 +228,16 @@ function ProviderFields({
         </p>
       ) : null}
       <div className="grid-2">
-        <Field label={t('settings.ai.model')}>
+        <Field label={t('settings.ai.model')} tip={t('settings.ai.modelTip')}>
           {({ id }) => (
             <input
               id={id}
               className="input"
               value={draft.model}
-              onChange={(event) => onChange({ model: event.target.value })}
+              maxLength={Limits.model}
+              spellCheck={false}
+              autoCapitalize="none"
+              onChange={(event) => onChange({ model: cleanLine(event.target.value, Limits.model) })}
             />
           )}
         </Field>
@@ -248,13 +252,18 @@ function ProviderFields({
               value={draft.baseUrl}
               aria-describedby={describedBy}
               placeholder={provider.defaultBaseUrl}
-              onChange={(event) => onChange({ baseUrl: event.target.value })}
+              maxLength={Limits.url}
+              inputMode="url"
+              spellCheck={false}
+              onChange={(event) => onChange({ baseUrl: event.target.value.replace(/\s/g, '') })}
+              onBlur={() => onChange({ baseUrl: normalizeUrl(draft.baseUrl) })}
             />
           )}
         </Field>
       </div>
       <Field
         label={t('settings.ai.apiKey')}
+        tip={t('settings.ai.apiKeyTip')}
         hint={keyStored ? t('settings.ai.apiKeyStored') : t('settings.ai.apiKeyMissing')}
       >
         {({ id, describedBy }) => (
@@ -266,7 +275,9 @@ function ProviderFields({
             value={draft.apiKey}
             aria-describedby={describedBy}
             placeholder={keyStored ? t('settings.ai.apiKeyPlaceholder') : ''}
-            onChange={(event) => onChange({ apiKey: event.target.value })}
+            spellCheck={false}
+            maxLength={Limits.apiKey}
+            onChange={(event) => onChange({ apiKey: cleanSecret(event.target.value) })}
           />
         )}
       </Field>

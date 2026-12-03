@@ -16,7 +16,11 @@ import { ConfirmDialog } from '../../components/ConfirmDialog.tsx';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
 import { DatasetPanel } from './DatasetPanel.tsx';
+import { FilterMenu } from '../../components/FilterMenu.tsx';
 import { InfoTip } from '../../components/InfoTip.tsx';
+import { SearchBox } from '../../components/SearchBox.tsx';
+import { matchesQuery } from '../../lib/search.ts';
+import { Limits, cleanLine } from '../../lib/input-filters.ts';
 import { folderOptions, folderPath } from '../../lib/folder-tree.ts';
 import { StepEditor } from './StepEditor.tsx';
 import { StepsView } from '../../components/StepsView.tsx';
@@ -60,6 +64,8 @@ export function WorkflowDetail({
   const [editedSteps, setEditedSteps] = useState<Step[]>();
   const [saveError, setSaveError] = useState<EngineRequestError>();
   const [savingSteps, setSavingSteps] = useState(false);
+  const [historyQuery, setHistoryQuery] = useState('');
+  const [historyStatus, setHistoryStatus] = useState('');
   const [tab, setTab] = useState<'steps' | 'data' | 'runs'>('steps');
   const [datasetUsed, setDatasetUsed] = useState(false);
 
@@ -90,6 +96,17 @@ export function WorkflowDetail({
           }
         : undefined,
     [stepShots, workflow.id],
+  );
+  const visibleRuns = (history.data ?? []).filter(
+    (summary) =>
+      (historyStatus === '' || summary.status === historyStatus) &&
+      matchesQuery(
+        historyQuery,
+        t(runStatusLabel(summary.status)),
+        formatDateTime(summary.startedAt, i18n.language),
+        t('runs.version', { version: summary.version }),
+        summary.datasetRow === null ? '' : t('runs.row', { row: summary.datasetRow }),
+      ),
   );
   const datasetRows = dataset.data?.rows.length ?? 0;
   // Dataset columns are variables too, so the editor and its checks accept them.
@@ -195,7 +212,8 @@ export function WorkflowDetail({
                     id={id}
                     className="input"
                     value={name}
-                    onChange={(event) => setName(event.target.value)}
+                    maxLength={Limits.name}
+                    onChange={(event) => setName(cleanLine(event.target.value))}
                     aria-invalid={invalid}
                     aria-describedby={describedBy}
                     autoFocus
@@ -467,13 +485,44 @@ export function WorkflowDetail({
           </div>
           <div className="panel-body stack">
             <ErrorBanner error={history.error} />
+            {history.data && history.data.length > 1 ? (
+              <div className="toolbar">
+                <SearchBox
+                  value={historyQuery}
+                  onChange={setHistoryQuery}
+                  placeholder={t('runs.search')}
+                />
+                <FilterMenu
+                  activeCount={historyStatus === '' ? 0 : 1}
+                  onClear={() => setHistoryStatus('')}
+                >
+                  <Field label={t('runs.statusFilter')}>
+                    {({ id }) => (
+                      <select
+                        id={id}
+                        className="input"
+                        value={historyStatus}
+                        onChange={(event) => setHistoryStatus(event.target.value)}
+                      >
+                        <option value="">{t('runs.allStatuses')}</option>
+                        {Object.values(RunStatus).map((status) => (
+                          <option key={status} value={status}>
+                            {t(runStatusLabel(status))}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </Field>
+                </FilterMenu>
+              </div>
+            ) : null}
             {history.data && history.data.length === 0 ? (
               <p className="faint" style={{ margin: 0 }}>
                 {t('runs.empty')}
               </p>
             ) : null}
             <ul className="run-history">
-              {history.data?.map((summary) => (
+              {visibleRuns.map((summary) => (
                 <li key={summary.id}>
                   <button
                     type="button"

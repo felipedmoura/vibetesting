@@ -1586,3 +1586,18 @@ span.crumb[aria-current='page'] {
   overflow-wrap: anywhere;
   line-height: 1.35;
 }
+
+.field-counter {
+  margin-left: auto;
+  color: var(--text-3);
+  font: 400 11px/1 var(--font-mono);
+}
+
+.field-counter[data-full] {
+  color: var(--coral);
+}
+
+.field > span:first-child {
+  display: flex;
+  align-items: center;
+}

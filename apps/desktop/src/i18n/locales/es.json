@@ -36,7 +36,8 @@
     "archived": "Archivado",
     "archive": "Archivar",
     "restore": "Restaurar",
-    "noMatches": "Nada coincide con la búsqueda o los filtros."
+    "noMatches": "Nada coincide con la búsqueda o los filtros.",
+    "counter": "{{count}}/{{max}}"
   },
   "engine": {
     "online": "Motor activo",
@@ -213,7 +214,9 @@
     "deleteBody": "«{{name}}» y todos sus entornos y variables se eliminarán de forma permanente. Los secretos guardados se borran del llavero del sistema.",
     "deleteWorkflows_one": "También se eliminará {{count}} grabación.",
     "deleteWorkflows_other": "También se eliminarán {{count}} grabaciones.",
-    "search": "Buscar proyectos…"
+    "search": "Buscar proyectos…",
+    "nameTip": "Un nombre corto para la aplicación o sitio que prueba. Las grabaciones y los entornos se agrupan en él.",
+    "descriptionPlaceholder": "Qué cubre este proyecto (opcional)"
   },
   "environments": {
     "title": "Entornos",
@@ -247,7 +250,10 @@
     "restrictNavigationHint": "Mantiene el navegador de prueba en tu aplicación: las páginas de cualquier otro host se bloquean, así una prueba no se va a sitios que no esperabas. Desactívalo para permitir cualquier dirección.",
     "allowedDomainsUnused": "No se usa mientras la restricción está desactivada.",
     "navigationUnrestricted": "La navegación no está restringida.",
-    "search": "Buscar entornos…"
+    "search": "Buscar entornos…",
+    "namePlaceholder": "p. ej.: Staging",
+    "baseUrlTip": "La dirección donde corre el sitio. El esquema se añade por usted (https://, o http:// para localhost). Las grabaciones la usan para direcciones relativas como /login.",
+    "domainsTip": "Hosts que el navegador puede abrir además de la dirección base, uno por línea. Use *.ejemplo.com para todos los subdominios. Las direcciones se limpian al salir del campo."
   },
   "variables": {
     "title": "Variables",
@@ -261,7 +267,11 @@
     "secretStored": "guardada",
     "secretMissing": "falta el valor",
     "secretHint": "Se guarda directamente en el llavero del sistema. VibeTesting nunca la escribe en disco ni la envía a ningún sitio.",
-    "deleteLabel": "Eliminar variable {{name}}"
+    "deleteLabel": "Eliminar variable {{name}}",
+    "nameTip": "Letras, números y guiones bajos; se escribe en mayúsculas por usted. Los pasos la llaman $NOMBRE.",
+    "valuePlaceholder": "p. ej.: ana@ejemplo.com",
+    "secretPlaceholder": "Guardado en el llavero del sistema",
+    "secretTip": "Los valores secretos van al llavero del sistema operativo, no se vuelven a mostrar y nunca se escriben en registros ni exportaciones."
   },
   "settings": {
     "title": "Ajustes",
@@ -293,7 +303,9 @@
       "saved": "Guardado.",
       "test": "Probar conexión",
       "testing": "Probando…",
-      "testOk": "El proveedor respondió."
+      "testOk": "El proveedor respondió.",
+      "modelTip": "El nombre exacto del modelo en su proveedor, por ejemplo el de su documentación. Si duda, deje el sugerido.",
+      "apiKeyTip": "Se eliminan espacios y saltos de línea. La clave se guarda en el llavero del sistema, no en la base de datos de la app."
     }
   },
   "languages": {
@@ -338,7 +350,8 @@
       "data": "Datos de prueba",
       "runs": "Ejecuciones"
     },
-    "archivedCannotRun": "Archivada: restaure la grabación para ejecutarla."
+    "archivedCannotRun": "Archivada: restaure la grabación para ejecutarla.",
+    "nameTip": "Los nombres deben ser únicos en el proyecto. Elija algo que diga qué comprueba la grabación."
   },
   "runs": {
     "start": "Ejecutar",
@@ -361,6 +374,7 @@
       "failed": "Fallida",
       "cancelled": "Cancelada"
     },
+    "statusFilter": "Resultado",
     "step_status": {
       "passed": "Superado",
       "failed": "Fallido",
@@ -378,7 +392,9 @@
       "time": "Tiempo",
       "noResponse": "sin respuesta"
     },
-    "row": "fila de datos {{row}}"
+    "row": "fila de datos {{row}}",
+    "search": "Buscar ejecuciones…",
+    "allStatuses": "Todos los resultados"
   },
   "steps": {
     "fragile": "frágil",
@@ -637,7 +653,8 @@
     "undo": "Deshacer el último cambio",
     "discard": "Descartar borrador",
     "shared": "Enviado al proveedor: {{pages}}",
-    "warningStep": "Paso {{index}}: {{text}}"
+    "warningStep": "Paso {{index}}: {{text}}",
+    "promptTip": "Describa en lenguaje sencillo qué probar: adónde ir, qué hacer y qué debe cumplirse al final. No escriba contraseñas aquí."
   },
   "report": {
     "title": "Informe de la prueba",

@@ -7,6 +7,7 @@ import {
 } from '@vibetesting/contracts';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
+import { Limits, cleanVariableName } from '../../lib/input-filters.ts';
 import {
   engineRequest,
   toEngineRequestError,
@@ -122,13 +123,20 @@ export function VariablesEditor({ environment, onChange }: VariablesEditorProps)
       )}
       <form className="stack" onSubmit={(event) => void submit(event)} noValidate>
         <div className="grid-2">
-          <Field label={t('variables.name')} errorKey={error?.issueFor('name')}>
+          <Field
+            label={t('variables.name')}
+            tip={t('variables.nameTip')}
+            errorKey={error?.issueFor('name')}
+          >
             {({ id, invalid, describedBy }) => (
               <input
                 id={id}
                 className="input mono"
                 value={name}
-                onChange={(event) => setName(event.target.value)}
+                maxLength={Limits.variableName}
+                autoCapitalize="characters"
+                spellCheck={false}
+                onChange={(event) => setName(cleanVariableName(event.target.value))}
                 aria-invalid={invalid}
                 aria-describedby={describedBy}
                 placeholder="USER_EMAIL"
@@ -137,6 +145,8 @@ export function VariablesEditor({ environment, onChange }: VariablesEditorProps)
           </Field>
           <Field
             label={t('variables.value')}
+            tip={isSecret ? t('variables.secretTip') : undefined}
+            counter={{ value: value.length, max: Limits.variableValue }}
             hint={isSecret ? t('variables.secretHint') : undefined}
             errorKey={error?.issueFor('value')}
           >
@@ -146,8 +156,13 @@ export function VariablesEditor({ environment, onChange }: VariablesEditorProps)
                 className="input mono"
                 type={isSecret ? 'password' : 'text'}
                 autoComplete="off"
+                spellCheck={false}
+                maxLength={Limits.variableValue}
+                placeholder={
+                  isSecret ? t('variables.secretPlaceholder') : t('variables.valuePlaceholder')
+                }
                 value={value}
-                onChange={(event) => setValue(event.target.value)}
+                onChange={(event) => setValue(event.target.value.replace(/[\r\n]/g, ''))}
                 aria-invalid={invalid}
                 aria-describedby={describedBy}
               />
