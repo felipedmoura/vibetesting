@@ -662,5 +662,28 @@
   "breadcrumbs": {
     "label": "Você está aqui",
     "home": "Início"
+  },
+  "folders": {
+    "newFolder": "Nova pasta",
+    "newSub": "Nova subpasta",
+    "newSubIn": "Nova subpasta em {{name}}",
+    "rename": "Renomear pasta",
+    "renameNamed": "Renomear a pasta {{name}}",
+    "deleteNamed": "Excluir a pasta {{name}}",
+    "expand": "Expandir {{name}}",
+    "collapse": "Recolher {{name}}",
+    "nameLabel": "Nome da pasta",
+    "namePlaceholder": "ex.: Checkout",
+    "createTitle": "Nova pasta",
+    "createIn": "Dentro de “{{name}}”.",
+    "renameTitle": "Renomear pasta",
+    "create": "Criar",
+    "deleteTitle": "Excluir pasta",
+    "deleteBody": "A pasta “{{name}}” será excluída. As gravações e subpastas dela são mantidas e sobem um nível.",
+    "root": "Sem pasta (nível principal)",
+    "moveTo": "Mover para a pasta",
+    "moveToTip": "As pastas só organizam as gravações; mover uma nunca muda o que ela faz. Você também pode arrastar uma gravação até uma pasta na lista.",
+    "dropHint": "Arraste gravações até uma pasta para movê-las.",
+    "path": "Em: {{path}}"
   }
 }

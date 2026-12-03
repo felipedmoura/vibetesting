@@ -662,5 +662,28 @@
   "breadcrumbs": {
     "label": "Usted está aquí",
     "home": "Inicio"
+  },
+  "folders": {
+    "newFolder": "Nueva carpeta",
+    "newSub": "Nueva subcarpeta",
+    "newSubIn": "Nueva subcarpeta en {{name}}",
+    "rename": "Renombrar carpeta",
+    "renameNamed": "Renombrar la carpeta {{name}}",
+    "deleteNamed": "Eliminar la carpeta {{name}}",
+    "expand": "Expandir {{name}}",
+    "collapse": "Contraer {{name}}",
+    "nameLabel": "Nombre de la carpeta",
+    "namePlaceholder": "p. ej.: Checkout",
+    "createTitle": "Nueva carpeta",
+    "createIn": "Dentro de “{{name}}”.",
+    "renameTitle": "Renombrar carpeta",
+    "create": "Crear",
+    "deleteTitle": "Eliminar carpeta",
+    "deleteBody": "Se eliminará la carpeta “{{name}}”. Sus grabaciones y subcarpetas se conservan y suben un nivel.",
+    "root": "Sin carpeta (nivel principal)",
+    "moveTo": "Mover a la carpeta",
+    "moveToTip": "Las carpetas solo organizan las grabaciones; moverla nunca cambia lo que hace. También puede arrastrar una grabación hasta una carpeta de la lista.",
+    "dropHint": "Arrastre grabaciones hasta una carpeta para moverlas.",
+    "path": "En: {{path}}"
   }
 }

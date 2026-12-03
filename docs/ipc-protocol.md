@@ -226,3 +226,19 @@ Design and decisions: [ADR 0006](decisions/0006-ai-provider-boundary.md).
 | `engine_status`  | `{ running }`                                           |
 | `secret_store`   | Store a secret value under a `vt-secret-<uuid>` ref     |
 | `secret_exists`  | Whether a value is stored (the value is never returned) |
+
+## Folders and archiving
+
+`folders.list { projectId }`, `folders.create { projectId, parentId, name }`,
+`folders.update { id, name?, parentId? }` (`parentId: null` moves to the root) and
+`folders.delete { id }` group the recordings of a project. Folders nest up to 5 levels
+(`errors.folder.too_deep`), names are unique among siblings (`errors.folder.name_taken`, ignoring
+case), a folder cannot move into itself or its own sub-folders (`errors.folder.cycle`), and both
+sides must be in the same project (`errors.folder.other_project`). Deleting a folder keeps its
+contents: sub-folders and recordings move up one level. `workflows.update { id, folderId }` moves a
+recording (`null` = the root); `WorkflowSummaryResource.folderId` tells where it is.
+
+`archive.set { kind: 'project' | 'environment' | 'workflow', id, archived }` archives or restores;
+resources carry `archivedAt`. An archived recording, or one whose environment or project is
+archived, cannot run (`errors.run.archived`); recording into an archived environment fails with
+`errors.environment.archived`.

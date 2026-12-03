@@ -669,5 +669,28 @@
   "breadcrumbs": {
     "label": "Vous êtes ici",
     "home": "Accueil"
+  },
+  "folders": {
+    "newFolder": "Nouveau dossier",
+    "newSub": "Nouveau sous-dossier",
+    "newSubIn": "Nouveau sous-dossier dans {{name}}",
+    "rename": "Renommer le dossier",
+    "renameNamed": "Renommer le dossier {{name}}",
+    "deleteNamed": "Supprimer le dossier {{name}}",
+    "expand": "Développer {{name}}",
+    "collapse": "Réduire {{name}}",
+    "nameLabel": "Nom du dossier",
+    "namePlaceholder": "ex. : Paiement",
+    "createTitle": "Nouveau dossier",
+    "createIn": "Dans « {{name}} ».",
+    "renameTitle": "Renommer le dossier",
+    "create": "Créer",
+    "deleteTitle": "Supprimer le dossier",
+    "deleteBody": "Le dossier « {{name}} » sera supprimé. Ses enregistrements et sous-dossiers sont conservés et remontent d’un niveau.",
+    "root": "Aucun dossier (niveau principal)",
+    "moveTo": "Déplacer vers le dossier",
+    "moveToTip": "Les dossiers ne servent qu’à organiser les enregistrements ; en déplacer un ne change jamais ce qu’il fait. Vous pouvez aussi faire glisser un enregistrement sur un dossier de la liste.",
+    "dropHint": "Faites glisser des enregistrements sur un dossier pour les déplacer.",
+    "path": "Dans : {{path}}"
   }
 }

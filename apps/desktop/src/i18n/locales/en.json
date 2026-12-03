@@ -662,5 +662,28 @@
   "breadcrumbs": {
     "label": "You are here",
     "home": "Home"
+  },
+  "folders": {
+    "newFolder": "New folder",
+    "newSub": "New subfolder",
+    "newSubIn": "New subfolder in {{name}}",
+    "rename": "Rename folder",
+    "renameNamed": "Rename folder {{name}}",
+    "deleteNamed": "Delete folder {{name}}",
+    "expand": "Expand {{name}}",
+    "collapse": "Collapse {{name}}",
+    "nameLabel": "Folder name",
+    "namePlaceholder": "e.g. Checkout",
+    "createTitle": "New folder",
+    "createIn": "Inside “{{name}}”.",
+    "renameTitle": "Rename folder",
+    "create": "Create",
+    "deleteTitle": "Delete folder",
+    "deleteBody": "The folder “{{name}}” will be deleted. Its recordings and subfolders are kept and move up one level.",
+    "root": "No folder (top level)",
+    "moveTo": "Move to folder",
+    "moveToTip": "Folders only organise recordings; moving one never changes what it does. You can also drag a recording onto a folder in the list.",
+    "dropHint": "Drag recordings onto a folder to move them.",
+    "path": "In: {{path}}"
   }
 }

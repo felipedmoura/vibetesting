@@ -5,16 +5,25 @@ import {
   RecorderStatus,
   RpcMethod,
   environmentKindLabel,
+  type FolderResource,
 } from '@vibetesting/contracts';
 import { Section } from '../../app/navigation.ts';
+import { ConfirmDialog } from '../../components/ConfirmDialog.tsx';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
+import { FolderTree } from '../../components/FolderTree.tsx';
+import { PromptDialog } from '../../components/PromptDialog.tsx';
+import { folderPath } from '../../lib/folder-tree.ts';
 import { FilterMenu } from '../../components/FilterMenu.tsx';
 import { InfoTip } from '../../components/InfoTip.tsx';
 import { SearchBox } from '../../components/SearchBox.tsx';
 import { matchesQuery } from '../../lib/search.ts';
 import { Field } from '../../components/Field.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
-import { engineRequest } from '../../lib/engine-client.ts';
+import {
+  engineRequest,
+  toEngineRequestError,
+  type EngineRequestError,
+} from '../../lib/engine-client.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { useAsync } from '../../lib/use-async.ts';
 import { useAutomation } from '../automation/AutomationContext.tsx';
@@ -41,6 +50,11 @@ export function WorkflowsPage({ onNavigate }: WorkflowsPageProps) {
   const [filterEnvironment, setFilterEnvironment] = useState('');
   const [showArchived, setShowArchived] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [folderDialog, setFolderDialog] = useState<
+    { mode: 'create'; parent: FolderResource | null } | { mode: 'rename'; folder: FolderResource }
+  >();
+  const [deletingFolder, setDeletingFolder] = useState<FolderResource>();
+  const [folderError, setFolderError] = useState<EngineRequestError>();
 
   const project = projects.data?.find(({ id }) => id === projectId) ?? projects.data?.[0];
   const environments = useAsync(
@@ -58,6 +72,14 @@ export function WorkflowsPage({ onNavigate }: WorkflowsPageProps) {
     [project?.id],
   );
 
+  const folders = useAsync(
+    () =>
+      project
+        ? engineRequest(RpcMethod.FoldersList, { projectId: project.id })
+        : Promise.resolve([]),
+    [project?.id],
+  );
+
   const environment =
     environments.data?.find(({ id }) => id === environmentId) ?? environments.data?.[0];
   const selected = workflows.data?.find(({ id }) => id === selectedId);
@@ -69,6 +91,23 @@ export function WorkflowsPage({ onNavigate }: WorkflowsPageProps) {
       (filterEnvironment === '' || workflow.environmentId === filterEnvironment) &&
       matchesQuery(query, workflow.name, environmentName(workflow.environmentId)),
   );
+  const searching = query.trim() !== '' || filterEnvironment !== '';
+  const folderList = folders.data ?? [];
+
+  /** Runs a folder or move request and reloads; failures are shown, not thrown. */
+  async function folderAction(action: () => Promise<unknown>): Promise<boolean> {
+    setFolderError(undefined);
+    try {
+      await action();
+      folders.reload();
+      workflows.reload();
+      return true;
+    } catch (caught) {
+      setFolderError(toEngineRequestError(caught));
+      return false;
+    }
+  }
+
   const activeFilters = (showArchived ? 1 : 0) + (filterEnvironment === '' ? 0 : 1);
 
   const recording = automation.recorder.status === RecorderStatus.Recording;
@@ -98,6 +137,7 @@ export function WorkflowsPage({ onNavigate }: WorkflowsPageProps) {
         </div>
       ) : (
         <div className="stack">
+          <ErrorBanner error={folderError && !folderDialog ? folderError : undefined} />
           {recording ? (
             <RecorderPanel
               steps={automation.liveSteps}
@@ -237,7 +277,58 @@ export function WorkflowsPage({ onNavigate }: WorkflowsPageProps) {
                   </label>
                 </FilterMenu>
               </div>
-              <nav className="project-list" aria-label={t('workflows.title')}>
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <button
+                  type="button"
+                  className="button button-small"
+                  disabled={!project}
+                  onClick={() => {
+                    setFolderError(undefined);
+                    setFolderDialog({ mode: 'create', parent: null });
+                  }}
+                >
+                  {t('folders.newFolder')}
+                </button>
+                {folderList.length > 0 && !searching ? (
+                  <span className="faint">{t('folders.dropHint')}</span>
+                ) : null}
+              </div>
+              {!searching && (folderList.length > 0 || shown.length > 0) ? (
+                <FolderTree
+                  folders={folderList}
+                  workflows={shown}
+                  selectedWorkflowId={selected?.id}
+                  environmentName={environmentName}
+                  onSelectWorkflow={setSelectedId}
+                  onMoveWorkflow={(workflowId, folderId) =>
+                    void folderAction(() =>
+                      engineRequest(RpcMethod.WorkflowsUpdate, { id: workflowId, folderId }),
+                    )
+                  }
+                  onMoveFolder={(id, parentId) =>
+                    void folderAction(() =>
+                      engineRequest(RpcMethod.FoldersUpdate, { id, parentId }),
+                    )
+                  }
+                  onCreateFolder={(parentId) => {
+                    setFolderError(undefined);
+                    setFolderDialog({
+                      mode: 'create',
+                      parent: folderList.find(({ id }) => id === parentId) ?? null,
+                    });
+                  }}
+                  onRenameFolder={(folder) => {
+                    setFolderError(undefined);
+                    setFolderDialog({ mode: 'rename', folder });
+                  }}
+                  onDeleteFolder={setDeletingFolder}
+                />
+              ) : null}
+              <nav
+                className="project-list"
+                aria-label={t('workflows.title')}
+                hidden={!searching && folderList.length + shown.length > 0}
+              >
                 {workflows.data?.length === 0 ? (
                   <p className="faint">{t('workflows.empty')}</p>
                 ) : workflows.data && shown.length === 0 ? (
@@ -257,6 +348,9 @@ export function WorkflowsPage({ onNavigate }: WorkflowsPageProps) {
                       <span className="tag tag-archived">{t('common.archived')}</span>
                     ) : null}
                     <span>
+                      {folderPath(folderList, workflow.folderId).length > 0
+                        ? `${folderPath(folderList, workflow.folderId).join(' / ')} · `
+                        : ''}
                       {environmentName(workflow.environmentId)} ·{' '}
                       {t('workflows.stepCount', { count: workflow.stepCount })} ·{' '}
                       {formatDateTime(workflow.updatedAt, i18n.language)}
@@ -269,6 +363,7 @@ export function WorkflowsPage({ onNavigate }: WorkflowsPageProps) {
               <WorkflowDetail
                 key={selected.id}
                 workflow={selected}
+                folders={folderList}
                 environment={environments.data?.find(({ id }) => id === selected.environmentId)}
                 onChanged={workflows.reload}
                 onEnvironmentChanged={environments.reload}
@@ -283,6 +378,49 @@ export function WorkflowsPage({ onNavigate }: WorkflowsPageProps) {
           </div>
         </div>
       )}
+
+      <PromptDialog
+        open={folderDialog !== undefined}
+        title={
+          folderDialog?.mode === 'rename' ? t('folders.renameTitle') : t('folders.createTitle')
+        }
+        label={t('folders.nameLabel')}
+        placeholder={t('folders.namePlaceholder')}
+        initialValue={folderDialog?.mode === 'rename' ? folderDialog.folder.name : ''}
+        confirmLabel={folderDialog?.mode === 'rename' ? t('common.save') : t('folders.create')}
+        errorKey={folderError?.issueFor('name') ?? folderError?.key}
+        onCancel={() => setFolderDialog(undefined)}
+        onConfirm={(name) => {
+          const dialog = folderDialog;
+          if (!dialog || !project) return;
+          void folderAction(() =>
+            dialog.mode === 'rename'
+              ? engineRequest(RpcMethod.FoldersUpdate, { id: dialog.folder.id, name })
+              : engineRequest(RpcMethod.FoldersCreate, {
+                  projectId: project.id,
+                  parentId: dialog.parent?.id ?? null,
+                  name,
+                }),
+          ).then((ok) => {
+            if (ok) setFolderDialog(undefined);
+          });
+        }}
+      />
+      <ConfirmDialog
+        open={deletingFolder !== undefined}
+        title={t('folders.deleteTitle')}
+        confirmLabel={t('common.delete')}
+        onConfirm={() => {
+          const folder = deletingFolder;
+          setDeletingFolder(undefined);
+          if (folder) {
+            void folderAction(() => engineRequest(RpcMethod.FoldersDelete, { id: folder.id }));
+          }
+        }}
+        onCancel={() => setDeletingFolder(undefined)}
+      >
+        {t('folders.deleteBody', { name: deletingFolder?.name ?? '' })}
+      </ConfirmDialog>
     </div>
   );
 }

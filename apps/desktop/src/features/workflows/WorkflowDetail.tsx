@@ -7,6 +7,7 @@ import {
   RunStatus,
   runStatusLabel,
   type EnvironmentResource,
+  type FolderResource,
   type WorkflowSummaryResource,
 } from '@vibetesting/contracts';
 import type { Step } from '@vibetesting/workflow-schema';
@@ -15,6 +16,8 @@ import { ConfirmDialog } from '../../components/ConfirmDialog.tsx';
 import { ErrorBanner } from '../../components/ErrorBanner.tsx';
 import { Field } from '../../components/Field.tsx';
 import { DatasetPanel } from './DatasetPanel.tsx';
+import { InfoTip } from '../../components/InfoTip.tsx';
+import { folderOptions, folderPath } from '../../lib/folder-tree.ts';
 import { StepEditor } from './StepEditor.tsx';
 import { StepList } from '../../components/StepList.tsx';
 import {
@@ -29,6 +32,8 @@ import { RunView, runTones } from './RunView.tsx';
 
 interface WorkflowDetailProps {
   workflow: WorkflowSummaryResource;
+  /** Folders of the project, for the "move to" control. */
+  folders?: readonly FolderResource[];
   environment: EnvironmentResource | undefined;
   onChanged: () => void;
   /** Variables of the environment changed (e.g. created from a page's form fields). */
@@ -38,6 +43,7 @@ interface WorkflowDetailProps {
 
 export function WorkflowDetail({
   workflow,
+  folders = [],
   environment,
   onChanged,
   onEnvironmentChanged,
@@ -264,10 +270,37 @@ export function WorkflowDetail({
         </div>
         <div className="panel-body stack">
           <p className="faint" style={{ margin: 0 }}>
+            {folderPath(folders, workflow.folderId).length > 0
+              ? `${t('folders.path', { path: folderPath(folders, workflow.folderId).join(' / ') })} · `
+              : ''}
             {environment ? `${environment.name} · ` : ''}
             {t('workflows.stepCount', { count: workflow.stepCount })} ·{' '}
             {t('workflows.version', { version: workflow.latestVersion })}
           </p>
+          {folders.length > 0 ? (
+            <label className="row" style={{ gap: 8 }}>
+              <span>{t('folders.moveTo')}</span>
+              <select
+                className="input"
+                style={{ width: 'auto' }}
+                value={workflow.folderId ?? ''}
+                onChange={(event) =>
+                  void engineRequest(RpcMethod.WorkflowsUpdate, {
+                    id: workflow.id,
+                    folderId: event.target.value === '' ? null : event.target.value,
+                  }).then(onChanged, (caught: unknown) => setError(toEngineRequestError(caught)))
+                }
+              >
+                <option value="">{t('folders.root')}</option>
+                {folderOptions(folders).map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <InfoTip text={t('folders.moveToTip')} />
+            </label>
+          ) : null}
           <ErrorBanner error={error?.issueFor('name') ? undefined : error} />
           <ErrorBanner error={automation.error} />
           <div className="row">

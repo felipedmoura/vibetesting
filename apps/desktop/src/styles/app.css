@@ -1380,3 +1380,88 @@ span.crumb[aria-current='page'] {
 .project-card[data-archived='true'] {
   opacity: 0.65;
 }
+
+/* ---------- Folder tree (phase 8) ---------- */
+
+.tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree-children {
+  margin-left: 14px;
+  padding-left: 6px;
+  border-left: 1px solid var(--line);
+}
+
+.tree[data-drop] {
+  outline: 1px dashed var(--signal);
+  outline-offset: 2px;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 5px var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+}
+
+.tree-row:hover {
+  background: var(--ink-3);
+}
+
+.tree-workflow {
+  cursor: pointer;
+}
+
+.tree-workflow[aria-current='true'] {
+  border-color: var(--signal);
+  background: linear-gradient(90deg, var(--signal-glow), transparent 70%);
+}
+
+.tree-workflow[data-archived='true'] {
+  opacity: 0.65;
+}
+
+.tree-folder[data-drop] {
+  border-color: var(--signal);
+  background: var(--signal-glow);
+}
+
+.tree-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-folder .tree-name {
+  font-weight: 600;
+}
+
+.tree-toggle {
+  width: 20px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.tree-actions {
+  display: none;
+  gap: 2px;
+}
+
+.tree-folder:hover .tree-actions,
+.tree-folder:focus-within .tree-actions {
+  display: inline-flex;
+}
