@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "run": "pnpm --filter @vibetesting/engine cli:run",
     "engine:browser-install": "pnpm --filter @vibetesting/engine browser:install"
   },
   "devDependencies": {

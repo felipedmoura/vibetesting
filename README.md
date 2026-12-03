@@ -97,7 +97,8 @@ Windows notes are in [docs/development.md](docs/development.md).
 4. **Observability** (done): network inspector, assertions, screenshots, reports.
 5. **Data-driven runs** (done): datasets, one run per row.
 6. **Playwright export** (done): download a workflow as a standalone `@playwright/test` file.
-7. **Advanced**: reusable flows, CLI, CI/CD.
+7. **Terminal runner** (done): run workflows from a terminal or CI, see [docs/ci.md](docs/ci.md).
+8. **Advanced**: reusable flows.
 
 ## Contributing
 

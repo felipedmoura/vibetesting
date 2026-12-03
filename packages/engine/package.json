@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "start": "node --disable-warning=ExperimentalWarning --import tsx src/main.ts",
     "build": "node scripts/build.mjs",
+    "cli:run": "node --disable-warning=ExperimentalWarning --import tsx src/cli/run.ts",
     "browser:install": "node --disable-warning=ExperimentalWarning --import tsx src/cli/install-browser.ts"
   },
   "dependencies": {
