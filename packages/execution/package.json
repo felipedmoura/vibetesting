@@ -14,6 +14,6 @@
   "dependencies": {
     "@vibetesting/contracts": "workspace:*",
     "@vibetesting/workflow-schema": "workspace:*",
-    "playwright-core": "~1.65.2"
+    "playwright-core": "~1.66.1"
   }
 }
